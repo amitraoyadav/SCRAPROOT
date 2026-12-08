@@ -1,0 +1,6 @@
+{
+  "name": "Best 2 Wheeler Scrap Dealer in Delhi NCR | SCRAP ROOT",
+  "description": "SCRAP ROOT offers free pickup, instant payment, and applicable scrapping certificates for bike, scooty and vehicle scrapping in Delhi NCR. Book your pickup today.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
