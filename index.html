@@ -9,11 +9,15 @@
       content="SCRAP ROOT offers free doorstep pickup, payment at pickup, transparent valuation, and a 100% No-Misuse Commitment for bike, scooty, and motorcycle scrapping in Delhi NCR."
     />
     <meta
-      name="keywords"
-      content="2 Wheeler Scrapping Delhi, Bike Scrap Dealer Delhi NCR, Scooty Scrap Dealer Delhi, Motorcycle Scrapping Mayapuri, Old Bike Scrap Pickup Delhi, Sell Old Bike for Scrap, Bike Scrapping Noida, Scooty Scrapping Gurugram"
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
     />
-    <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://scraproot.in/" />
+    <link rel="alternate" hreflang="en-IN" href="https://scraproot.in/" />
+
+    <!-- Search Console & GA4 Verification Placeholders (Replace [GSC_VERIFICATION_CODE] and [GA_ID] in production) -->
+    <meta name="google-site-verification" content="[GSC_VERIFICATION_CODE]" />
+    <meta name="ga4-measurement-id" content="[GA_ID]" />
 
     <!-- Open Graph / Social Sharing -->
     <meta property="og:type" content="website" />
@@ -24,6 +28,10 @@
       content="SCRAP ROOT offers free doorstep pickup, payment at pickup, transparent valuation, and a 100% No-Misuse Commitment for bike, scooty, and motorcycle scrapping in Delhi NCR."
     />
     <meta property="og:url" content="https://scraproot.in/" />
+    <meta
+      property="og:image"
+      content="https://scraproot.in/src/assets/images/scooter_motorcycle_recycling_1796712366196.jpg"
+    />
     <meta property="og:locale" content="en_IN" />
 
     <!-- Twitter Card -->
@@ -32,6 +40,10 @@
     <meta
       name="twitter:description"
       content="SCRAP ROOT offers free doorstep pickup, payment at pickup, transparent valuation, and a 100% No-Misuse Commitment for bike, scooty, and motorcycle scrapping in Delhi NCR."
+    />
+    <meta
+      name="twitter:image"
+      content="https://scraproot.in/src/assets/images/scooter_motorcycle_recycling_1796712366196.jpg"
     />
 
     <!-- Typography: Space Grotesk for headings, Inter for body text -->
@@ -42,33 +54,71 @@
       rel="stylesheet"
     />
 
-    <!-- LocalBusiness Schema.org JSON-LD (Verified factual information only) -->
+    <!-- Phase 5: Connected Schema.org JSON-LD @graph with stable @id references (Zero fabricated ratings) -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "AutoPartsStore",
-        "name": "SCRAP ROOT",
-        "slogan": "The Smarter Way to Retire Your Vehicle.",
-        "description": "SCRAP ROOT provides responsible two-wheeler, bike, scooty, scooter, and motorcycle retirement across Delhi NCR with a 100% No-Misuse Commitment, free doorstep pickup, payment at pickup, and transparent handover documentation.",
-        "url": "https://scraproot.in/",
-        "address": {
-          "@type": "PostalAddress",
-          "streetAddress": "E-114, Mayapuri",
-          "addressLocality": "New Delhi",
-          "addressRegion": "Delhi",
-          "addressCountry": "IN"
-        },
-        "areaServed": [
-          { "@type": "City", "name": "Delhi" },
-          { "@type": "Place", "name": "Mayapuri" },
-          { "@type": "Place", "name": "Dwarka" },
-          { "@type": "Place", "name": "Najafgarh" },
-          { "@type": "Place", "name": "Uttam Nagar" },
-          { "@type": "City", "name": "Noida" },
-          { "@type": "City", "name": "Greater Noida" },
-          { "@type": "City", "name": "Gurugram" },
-          { "@type": "City", "name": "Ghaziabad" },
-          { "@type": "City", "name": "Faridabad" }
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://scraproot.in/#organization",
+            "name": "SCRAP ROOT",
+            "alternateName": "Scrapping from Root",
+            "slogan": "The Best Way to Retire Your Vehicle.",
+            "url": "https://scraproot.in/",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://scraproot.in/src/assets/images/scooter_motorcycle_recycling_1796712366196.jpg"
+            },
+            "contactPoint": {
+              "@type": "ContactPoint",
+              "@id": "https://scraproot.in/#contactpoint",
+              "contactType": "customer service",
+              "areaServed": "IN",
+              "availableLanguage": ["en", "hi"]
+            }
+          },
+          {
+            "@type": ["RecyclingCenter", "LocalBusiness"],
+            "@id": "https://scraproot.in/#localbusiness",
+            "name": "SCRAP ROOT",
+            "parentOrganization": {
+              "@id": "https://scraproot.in/#organization"
+            },
+            "description": "SCRAP ROOT provides responsible two-wheeler, bike, scooty, scooter, and motorcycle scrapping and recycling across Delhi NCR with a 100% No-Misuse Commitment, free doorstep pickup, instant payment at pickup, and transparent handover documentation.",
+            "url": "https://scraproot.in/",
+            "image": "https://scraproot.in/src/assets/images/scooter_motorcycle_recycling_1796712366196.jpg",
+            "address": {
+              "@type": "PostalAddress",
+              "streetAddress": "E-114, Mayapuri",
+              "addressLocality": "New Delhi",
+              "addressRegion": "Delhi",
+              "postalCode": "110064",
+              "addressCountry": "IN"
+            },
+            "areaServed": [
+              { "@type": "City", "name": "Delhi" },
+              { "@type": "Place", "name": "Mayapuri" },
+              { "@type": "Place", "name": "Dwarka" },
+              { "@type": "Place", "name": "Najafgarh" },
+              { "@type": "Place", "name": "Uttam Nagar" },
+              { "@type": "City", "name": "Noida" },
+              { "@type": "City", "name": "Greater Noida" },
+              { "@type": "City", "name": "Gurugram" },
+              { "@type": "City", "name": "Ghaziabad" },
+              { "@type": "Place", "name": "Indirapuram" },
+              { "@type": "City", "name": "Faridabad" }
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://scraproot.in/#website",
+            "url": "https://scraproot.in/",
+            "name": "SCRAP ROOT — Two-Wheeler Scrapping Delhi NCR",
+            "publisher": {
+              "@id": "https://scraproot.in/#organization"
+            }
+          }
         ]
       }
     </script>

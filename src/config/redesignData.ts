@@ -6,6 +6,12 @@ export type PageId =
   | 'bike-scrapping'
   | 'scooty-scrapping'
   | 'motorcycle-scrapping'
+  | 'scooter-recycling'
+  | 'old-vehicle-pickup'
+  | 'bike-scrap-price-guide'
+  | 'scooty-scrap-price-guide'
+  | 'model-guides'
+  | 'customer-reviews'
   | 'how-it-works'
   | 'no-misuse-commitment'
   | 'certificate-video-proof'
@@ -15,10 +21,15 @@ export type PageId =
   | 'mayapuri-scrapping'
   | 'dwarka-scrapping'
   | 'najafgarh-scrapping'
+  | 'uttam-nagar-scrapping'
+  | 'indirapuram-scrapping'
   | 'noida-scrapping'
+  | 'scooty-scrapping-noida'
   | 'greater-noida-scrapping'
   | 'gurugram-scrapping'
+  | 'scooty-scrapping-gurugram'
   | 'ghaziabad-scrapping'
+  | 'scooty-scrapping-ghaziabad'
   | 'faridabad-scrapping'
   | 'guides'
   | 'journal'
@@ -289,6 +300,105 @@ export const PAGE_SEO_REGISTRY: Record<PageId, PageSeoMeta> = {
       'Complete technical SEO audit, 30-page canonical URL index, internal linking map, schema verification, and Google Search Console indexing readiness report for SCRAP ROOT.',
     canonicalPath: '/seo-audit-report',
     parentPage: 'home',
+  },
+  'scooter-recycling': {
+    id: 'scooter-recycling',
+    label: 'Scooter Recycling',
+    title: 'Scooter Recycling in Delhi NCR | Depollution & Material Recovery | SCRAP ROOT',
+    description:
+      'Responsible gearless and geared scooter recycling across Delhi NCR. Safe oil and battery depollution, permanent chassis dismantling, free doorstep pickup & 100% No-Misuse.',
+    canonicalPath: '/services/scooter-recycling',
+    parentPage: 'services',
+  },
+  'old-vehicle-pickup': {
+    id: 'old-vehicle-pickup',
+    label: 'Old Vehicle Pickup',
+    title: 'Free Doorstep Old Bike & Scooty Pickup in Delhi NCR | SCRAP ROOT',
+    description:
+      'Book free doorstep pickup for non-running, 15-year-old, or damaged bikes and scooties across Delhi, Noida, Greater Noida, Gurugram, Ghaziabad & Faridabad.',
+    canonicalPath: '/services/old-vehicle-pickup',
+    parentPage: 'services',
+  },
+  'bike-scrap-price-guide': {
+    id: 'bike-scrap-price-guide',
+    label: 'Bike Scrap Price Guide',
+    title: 'Old Bike Scrap Price Guide in Delhi NCR | Kerb-Weight Valuation | SCRAP ROOT',
+    description:
+      'Understand how old bike and motorcycle scrap price is calculated in Delhi NCR based on kerb weight, steel/aluminium composition, and completeness—with zero hidden pickup deductions.',
+    canonicalPath: '/guides/bike-scrap-price-guide',
+    parentPage: 'guides',
+  },
+  'scooty-scrap-price-guide': {
+    id: 'scooty-scrap-price-guide',
+    label: 'Scooty Scrap Price Guide',
+    title: 'Scooty Scrap Price Guide in Delhi NCR | Metal vs Fibre Valuation | SCRAP ROOT',
+    description:
+      'Learn how old scooty and gearless scooter scrap value is determined in Delhi NCR for Honda Activa, Dio, TVS Jupiter, Scooty Pep+ & Access 125.',
+    canonicalPath: '/guides/scooty-scrap-price-guide',
+    parentPage: 'guides',
+  },
+  'model-guides': {
+    id: 'model-guides',
+    label: '23 Model Valuation Guides',
+    title: 'Two-Wheeler Model Scrapping Guides | Activa, Splendor, Pulsar, Bullet | SCRAP ROOT',
+    description:
+      'Model-by-model two-wheeler scrapping eligibility, kerb-weight valuation factors, and document checklists for Honda, TVS, Hero, Bajaj, Suzuki, Yamaha & Royal Enfield in Delhi NCR.',
+    canonicalPath: '/models',
+    parentPage: 'services',
+  },
+  'customer-reviews': {
+    id: 'customer-reviews',
+    label: 'Customer Reviews',
+    title: 'Customer Reviews & Verified Handover Feedback | SCRAP ROOT',
+    description:
+      'Read verified customer experiences and submit genuine post-pickup feedback for SCRAP ROOT bike and scooty scrapping across Delhi NCR. Zero fabricated testimonials.',
+    canonicalPath: '/customer-reviews',
+    parentPage: 'home',
+  },
+  'uttam-nagar-scrapping': {
+    id: 'uttam-nagar-scrapping',
+    label: 'Bike Scrapping Uttam Nagar',
+    title: 'Bike & Scooty Scrap Dealer in Uttam Nagar, West Delhi | SCRAP ROOT',
+    description:
+      'Free doorstep old bike and scooty scrapping pickup across Uttam Nagar East/West, Bindapur, Mohan Garden, Nawada & Vikaspuri with instant payment & 100% No-Misuse.',
+    canonicalPath: '/locations/bike-scrapping-uttam-nagar',
+    parentPage: 'service-areas',
+  },
+  'indirapuram-scrapping': {
+    id: 'indirapuram-scrapping',
+    label: 'Bike Scrapping Indirapuram',
+    title: 'Bike & Scooty Scrapping in Indirapuram, Ghaziabad | Free Pickup | SCRAP ROOT',
+    description:
+      'Doorstep bike and scooty scrapping across Indirapuram (Ahinsa Khand, Vaibhav Khand, Nyay Khand, Niti Khand & Shakti Khand) with society gate coordination & 100% No-Misuse.',
+    canonicalPath: '/locations/bike-scrapping-indirapuram',
+    parentPage: 'service-areas',
+  },
+  'scooty-scrapping-noida': {
+    id: 'scooty-scrapping-noida',
+    label: 'Scooty Scrapping Noida',
+    title: 'Scooty & Scooter Scrapping in Noida | Free Society Pickup | SCRAP ROOT',
+    description:
+      'Scrap your old Honda Activa, TVS Jupiter, Dio, or Access 125 across Noida Sectors 1–168 with free high-rise society pickup, spot payment & 100% No-Misuse.',
+    canonicalPath: '/locations/scooty-scrapping-noida',
+    parentPage: 'service-areas',
+  },
+  'scooty-scrapping-ghaziabad': {
+    id: 'scooty-scrapping-ghaziabad',
+    label: 'Scooty Scrapping Ghaziabad',
+    title: 'Scooty & Scooter Scrapping in Ghaziabad | Doorstep Pickup | SCRAP ROOT',
+    description:
+      'Retire your old Honda Activa, TVS Jupiter, or Scooty Pep+ across Ghaziabad (Indirapuram, Vaishali, Vasundhara, Raj Nagar) with free doorstep pickup & 100% No-Misuse.',
+    canonicalPath: '/locations/scooty-scrapping-ghaziabad',
+    parentPage: 'service-areas',
+  },
+  'scooty-scrapping-gurugram': {
+    id: 'scooty-scrapping-gurugram',
+    label: 'Scooty Scrapping Gurugram',
+    title: 'Scooty & Scooter Scrapping in Gurugram | Gated Society Pickup | SCRAP ROOT',
+    description:
+      'Scrap your old Honda Activa, Dio, TVS Jupiter, or Access 125 in Gurugram (DLF, Sushant Lok, Sohna Road, Palam Vihar) with free society basement pickup & 100% No-Misuse.',
+    canonicalPath: '/locations/scooty-scrapping-gurugram',
+    parentPage: 'service-areas',
   },
   'not-found-404': {
     id: 'not-found-404',
@@ -637,6 +747,306 @@ export const SERVICE_BLUEPRINTS: Record<string, DetailedServiceBlueprint> = {
       'what-determines-old-bike-scrap-value',
       'how-to-scrap-an-old-bike-in-delhi',
       'how-to-protect-yourself-during-vehicle-handover',
+    ],
+  },
+  'scooter-recycling': {
+    pageId: 'scooter-recycling',
+    kicker: 'ECO-RESPONSIBLE DEPOLLUTION & MATERIAL RECOVERY',
+    headline: 'RESPONSIBLE SCOOTER RECYCLING & DEPOLLUTION IN DELHI NCR.',
+    subheadline: 'Safe Fluid Drainage, Battery Recycling & 100% Zero-Resale Metal Recovery.',
+    description:
+      'Every retired gearless scooty and classic geared scooter collected by SCRAP ROOT undergoes environmentally responsible depollution—draining residual oils and fuel into sealed containment before permanent frame cutting and raw metal segregation.',
+    heroImage: '/src/assets/images/scooter_motorcycle_recycling_1796712366196.jpg',
+    bookingCategoryValue: 'Scooty',
+    vehiclesCovered: [
+      'Gearless Scooters (Honda Activa, Dio, TVS Jupiter, Scooty Pep+, Suzuki Access 125)',
+      'Maxi-Scooters & 125cc Scooters (TVS Ntorq, Suzuki Burgman, Hero Maestro Edge)',
+      'Legacy Geared Metal-Body Scooters (Bajaj Chetak, Super, Priya, LML Vespa, Kinetic Honda)',
+      'Long-Parked, Rusted Floorboard & Non-Starting Scooters Across Delhi NCR',
+    ],
+    pickupInfo: [
+      'Free doorstep pickup from apartment stilt parking and independent houses across Delhi NCR.',
+      'Safe handling for scooters with seized rear brakes, locked handlebars, or deflated tyres.',
+      'Direct transport to our processing chain anchored at E-114, Mayapuri, New Delhi.',
+    ],
+    valuationFactors: [
+      {
+        factor: 'Steel Body vs Polymer Body Panels',
+        explanation: 'All-metal scooters (Activa, Chetak, LML) contain higher ferrous steel mass than polymer-panel scooters.',
+      },
+      {
+        factor: 'Aluminium CVT Engine & Wheel Assemblies',
+        explanation: 'Intact crankcase, variator assembly, and wheel rims drive recyclable aluminium weight.',
+      },
+      {
+        factor: 'Battery & Exhaust Completeness',
+        explanation: 'Presence of lead-acid battery and exhaust muffler contributes to complete unit valuation.',
+      },
+    ],
+    keyBenefits: [
+      {
+        title: 'Safe Oil, Fuel & Battery Depollution',
+        detail: 'Residual engine oil, gear oil, petrol, and lead-acid batteries are safely extracted before dismantling.',
+      },
+      {
+        title: '100% No-Misuse Commitment',
+        detail: 'We do not resell vehicle parts — not even tyres. Your old scooter is never patched up for illegal road use.',
+      },
+      {
+        title: 'Instant Payment & Written Handover Record',
+        detail: 'Receive full agreed payment at your doorstep along with a signed Vehicle Handover Acknowledgement.',
+      },
+    ],
+    requiredDocuments: [
+      'Original Registration Certificate (RC) of the scooter',
+      'Registered owner government photo ID',
+      'Signed doorstep handover declaration',
+    ],
+    processSummary:
+      '01 Enquire Online → 02 Transparent Scooter Valuation → 03 Free Doorstep Pickup & Spot Payment → 04 Fluid Depollution & Permanent Chassis Cutting.',
+    noMisuseStatement:
+      'We do not resell or misuse vehicle parts. Even tyres are not sold. 100% of your scooter enters the raw-material recycling stream.',
+    serviceFaqs: [
+      {
+        q: 'Do you also recycle legacy 20-year-old Bajaj Chetak or Kinetic Honda scooters?',
+        a: 'Yes. We collect and responsibly recycle both modern 4-stroke gearless scooties and older legacy scooters across Delhi NCR.',
+      },
+      {
+        q: 'What happens to the old engine oil and battery inside my scooter?',
+        a: 'During facility induction, all fluids are drained into sealed drums and the battery is separated for authorised lead-acid recycling.',
+      },
+    ],
+    relatedArticleSlugs: [
+      'how-scooty-scrapping-works',
+      'what-happens-after-a-vehicle-is-scrapped',
+      'what-determines-old-bike-scrap-value',
+    ],
+  },
+  'old-vehicle-pickup': {
+    pageId: 'old-vehicle-pickup',
+    kicker: 'ZERO TOWING FEE · DOORSTEP TWO-WHEELER COLLECTION',
+    headline: 'FREE DOORSTEP OLD TWO-WHEELER PICKUP ACROSS DELHI NCR.',
+    subheadline: 'Non-Running Bikes, Stationary Scooties & 15-Year-Old Two-Wheelers Loaded from Your Gate.',
+    description:
+      'You never need to push, jump-start, or hire a private tempo to bring a non-running bike or scooty to Mayapuri. SCRAP ROOT dispatches equipped two-wheeler pickup vans directly to your home or apartment society across Delhi, Noida, Greater Noida, Gurugram, Ghaziabad, and Faridabad.',
+    heroImage: '/src/assets/images/hero_scrap_root_pickup_1796671668421.jpg',
+    bookingCategoryValue: 'Bike',
+    vehiclesCovered: [
+      'Non-Running Bikes & Scooties Parked for 1 to 10+ Years',
+      '15-Year-Old End-of-Life Two-Wheelers Prohibited on Public Roads',
+      'Two-Wheelers with Flat Tyres, Seized Engines, Rusted Chains, or Jammed Locks',
+      'Accident-Damaged Motorcycles & Scooters Uneconomical to Repair',
+    ],
+    pickupInfo: [
+      '100% Free doorstep collection across confirmed service zones in Delhi NCR.',
+      'Crew equipped with wheel dollies and loading ramps for basement and stilt parking extraction.',
+      'Pre-shared executive & vehicle details for smooth MyGate / NoBrokerHood society entry.',
+    ],
+    valuationFactors: [
+      {
+        factor: 'Zero Deduction for Non-Starting Engine',
+        explanation: 'Because we recycle for raw metal rather than reselling parts, a seized engine has the same metal weight as a running engine.',
+      },
+      {
+        factor: 'Zero Doorstep Towing Fee',
+        explanation: 'Confirmed Delhi NCR pickups carry no transport deduction from your agreed valuation offer.',
+      },
+      {
+        factor: 'Model Kerb Weight & Completeness',
+        explanation: 'Valuation is based transparently on your exact bike or scooty model and component completeness.',
+      },
+    ],
+    keyBenefits: [
+      {
+        title: 'No Pushing or Mechanic Visits Needed',
+        detail: 'Leave your stationary bike or scooty exactly as it is—our crew loads flat-tyre and locked-wheel units safely.',
+      },
+      {
+        title: 'Payment Settled Before Loading',
+        detail: 'We complete your agreed UPI or bank payment at your doorstep before the two-wheeler moves.',
+      },
+      {
+        title: '100% No-Misuse Handover Slip on the Spot',
+        detail: 'Receive a signed Vehicle Handover Acknowledgement recording chassis and engine numbers.',
+      },
+    ],
+    requiredDocuments: [
+      'Original Registration Certificate (RC) or verifiable Vahan record',
+      'Registered owner government photo ID',
+      'Signed Vehicle Handover Acknowledgement at pickup',
+    ],
+    processSummary:
+      '01 Share Vehicle Name, Mobile, Your Name & City → 02 Confirm Valuation & Pickup Slot → 03 Doorstep Verification & Spot Payment → 04 Ramp Loading & Permanent Dismantling.',
+    noMisuseStatement:
+      'We do not resell or misuse vehicle parts. Even tyres are not sold.',
+    serviceFaqs: [
+      {
+        q: 'What if my scooty or bike is parked in an apartment basement with two flat tyres?',
+        a: 'Our pickup team brings loading equipment to roll and load non-running two-wheelers from society basements or stilt parking without hassle.',
+      },
+      {
+        q: 'How quickly can doorstep pickup be arranged in Delhi NCR?',
+        a: 'Same-day or next-day scheduled slots are available across Delhi, Dwarka, Mayapuri, Noida, Gurugram, Ghaziabad, and Faridabad once your details are confirmed.',
+      },
+    ],
+    relatedArticleSlugs: [
+      'how-to-scrap-an-old-bike-in-delhi',
+      'how-to-protect-yourself-during-vehicle-handover',
+      'documents-required-for-bike-scrapping',
+    ],
+  },
+  'bike-scrap-price-guide': {
+    pageId: 'bike-scrap-price-guide',
+    kicker: 'TRANSPARENT VALUATION GUIDE · COMMUTER & CRUISER BIKES',
+    headline: 'OLD BIKE SCRAP PRICE GUIDE: HOW VALUATION IS CALCULATED IN DELHI NCR.',
+    subheadline: 'Understand Kerb Weight, Metal Recovery & Completeness Factors for 100cc to 500cc Bikes.',
+    description:
+      'Why do legitimate recyclers never publish fake flat rates online? Because a 109 kg Hero Splendor, a 145 kg Bajaj Pulsar, and a 192 kg Royal Enfield Bullet contain vastly different amounts of recoverable steel and aluminium. Here is how SCRAP ROOT calculates a fair, honest bike scrap offer.',
+    heroImage: '/src/assets/images/two_wheeler_scrapping_1796671670355.jpg',
+    bookingCategoryValue: 'Bike',
+    vehiclesCovered: [
+      '100cc–110cc Commuter Bikes (~107–115 kg): Hero Splendor, HF Deluxe, Passion, Bajaj Platina, CT100, TVS Sport',
+      '125cc Commuter Motorcycles (~118–126 kg): Honda CB Shine, Hero Glamour, Super Splendor, Bajaj Discover 125',
+      '150cc–220cc Street & Performance Bikes (~136–156 kg): Bajaj Pulsar 150/180/220, Honda Unicorn, TVS Apache, Yamaha FZ/R15',
+      '350cc–500cc Heavy Cruisers (~185–196 kg): Royal Enfield Bullet 350, Classic 350/500, Electra, Thunderbird',
+    ],
+    pickupInfo: [
+      'Pre-dispatch valuation confirmed before our pickup van leaves for your location.',
+      'Zero hidden towing or loading deductions across confirmed Delhi NCR zones.',
+      'Full agreed amount paid at your doorstep via UPI or bank transfer before loading.',
+    ],
+    valuationFactors: [
+      {
+        factor: '1. Model Kerb Weight & Metal Mass',
+        explanation: 'Heavier motorcycles yield higher ferrous steel (frame, tank, forks) and cast aluminium (crankcase, cylinder head, alloy wheels).',
+      },
+      {
+        factor: '2. Engine, Gearbox & Wheel Completeness',
+        explanation: 'An intact engine block and both wheels represent the core recyclable metal value of any motorcycle.',
+      },
+      {
+        factor: '3. Alloy Wheels vs Spoke Rims & Battery Presence',
+        explanation: 'Cast-aluminium alloy wheels and an intact lead-acid battery add measurable recyclable material recovery.',
+      },
+      {
+        factor: '4. Clear Ownership & RC Status',
+        explanation: 'Verified RC and owner ID ensure smooth, compliant processing.',
+      },
+    ],
+    keyBenefits: [
+      {
+        title: 'No Bait-and-Switch Phone Quotes',
+        detail: 'Informal agents quote inflated numbers on the phone and slash them at your gate. We agree on a realistic, transparent offer upfront.',
+      },
+      {
+        title: 'Model-Specific Kerb-Weight Fairness',
+        detail: 'Your Royal Enfield or Pulsar is valued for its true heavy-metal mass—never lumped into a generic rate.',
+      },
+      {
+        title: '100% No-Misuse Protection Included',
+        detail: 'Your valuation comes with permanent chassis destruction and zero spare-part or tyre resale.',
+      },
+    ],
+    requiredDocuments: [
+      'Original Registration Certificate (RC)',
+      'Registered Owner Photo ID',
+      'Bank NOC if hypothecation is active on RC',
+    ],
+    processSummary:
+      'Enter your exact Bike Name, Mobile Number, Your Name & City in the form above → Receive model-specific valuation → Confirm free doorstep pickup & instant payment.',
+    noMisuseStatement:
+      'We do not resell or misuse vehicle parts. Even tyres are not sold.',
+    serviceFaqs: [
+      {
+        q: 'Why don’t you display a single fixed rupee price for all bikes on the website?',
+        a: 'Because two-wheelers range from 95 kg light commuters to 195 kg Royal Enfield cruisers, and metal recycling indices fluctuate. Sharing your exact model name gives you an accurate, honest offer in minutes.',
+      },
+      {
+        q: 'Does a non-starting bike get a lower scrap price than a running bike?',
+        a: 'No. As long as the engine block, gearbox, wheels, and frame are physically intact, whether the engine starts does not reduce its recyclable metal weight.',
+      },
+    ],
+    relatedArticleSlugs: [
+      'what-determines-old-bike-scrap-value',
+      'how-to-scrap-an-old-bike-in-delhi',
+      'scrap-or-sell-your-old-motorcycle',
+    ],
+  },
+  'scooty-scrap-price-guide': {
+    pageId: 'scooty-scrap-price-guide',
+    kicker: 'TRANSPARENT VALUATION GUIDE · GEARLESS SCOOTIES & SCOOTERS',
+    headline: 'SCOOTY SCRAP PRICE GUIDE: METAL VS FIBRE SCOOTER VALUATION EXPLAINED.',
+    subheadline: 'How Old Honda Activa, Dio, TVS Jupiter, Scooty Pep+ & Access 125 Are Valued in Delhi NCR.',
+    description:
+      'Gearless scooters differ significantly in body construction—from all-steel Honda Activa and TVS Jupiter models to polymer-panel Honda Dio and lightweight TVS Scooty Pep+ units. Learn how SCRAP ROOT determines your scooty’s true scrap value.',
+    heroImage: '/src/assets/images/scooter_motorcycle_recycling_1796712366196.jpg',
+    bookingCategoryValue: 'Scooty',
+    vehiclesCovered: [
+      'Full Metal-Body Scooters (~107–112 kg): Honda Activa (1st Gen to 5G/125), Honda Eterno, TVS Jupiter',
+      'Mixed Metal/Fibre 110cc–125cc Scooters (~103–118 kg): Suzuki Access 125, Hero Maestro, Honda Aviator, TVS Ntorq',
+      'Polymer-Body Moto-Scooters (~101–105 kg): Honda Dio, Hero Pleasure, Yamaha Ray / Fascino',
+      'Compact Lightweight Scooties (~93–96 kg): TVS Scooty Pep, Pep+, Streak, Zest',
+    ],
+    pickupInfo: [
+      'Free society stilt/basement pickup across Delhi, Noida, Greater Noida, Gurugram, Ghaziabad & Faridabad.',
+      'Zero deductions for flat tyres, rusted centre stands, or dead batteries.',
+      'Immediate UPI/bank payment at your doorstep before the scooty is loaded.',
+    ],
+    valuationFactors: [
+      {
+        factor: '1. All-Steel Panels vs Fibre Bodywork',
+        explanation: 'Metal-bodied scooters (like Honda Activa and TVS Jupiter) yield higher ferrous sheet-metal weight than fibre-bodied scooters.',
+      },
+      {
+        factor: '2. Aluminium CVT Engine & Variator Block',
+        explanation: 'The rear-mounted cast-aluminium engine and CVT transmission casing form the highest-value metal assembly on a scooty.',
+      },
+      {
+        factor: '3. Wheel Rims, Forks & Battery',
+        explanation: 'Presence of front and rear steel/alloy wheels, suspension forks, and battery ensures full valuation.',
+      },
+      {
+        factor: '4. Ownership & RC Verification',
+        explanation: 'Original RC and owner photo ID enable documented handover.',
+      },
+    ],
+    keyBenefits: [
+      {
+        title: 'Fair Recognition for Metal-Body Scooters',
+        detail: 'We account for the heavier steel body panels of Honda Activa and TVS Jupiter models.',
+      },
+      {
+        title: 'Protection Against Illegal Local Delivery Reuse',
+        detail: 'Old scooties sold to informal kabaadis are frequently used for unrecorded local deliveries in your name. SCRAP ROOT permanently dismantles every scooty.',
+      },
+      {
+        title: 'Free Doorstep Pickup & Spot Settlement',
+        detail: 'No towing deductions and zero last-minute bargaining at your gate.',
+      },
+    ],
+    requiredDocuments: [
+      'Original Registration Certificate (RC) of the scooty',
+      'Registered Owner Government Photo ID',
+      'Signed Vehicle Handover Acknowledgement',
+    ],
+    processSummary:
+      'Enter your Scooty Name (e.g. Honda Activa, TVS Jupiter), Mobile Number, Your Name & City → Get transparent valuation → Confirm free doorstep pickup.',
+    noMisuseStatement:
+      'We do not resell or misuse vehicle parts. Even tyres are not sold.',
+    serviceFaqs: [
+      {
+        q: 'Why does a metal-body Honda Activa have a different scrap valuation than a fibre-body scooty?',
+        a: 'Because SCRAP ROOT recycles strictly for raw metal recovery and never resells spare parts, full steel body panels add recoverable ferrous weight compared to plastic/fibre panels.',
+      },
+      {
+        q: 'Will you deduct money if my scooty’s rear wheel is jammed or the key is lost?',
+        a: 'No. Once ownership is verified via your RC and ID, our crew loads stationary or jammed-wheel scooties at zero extra charge.',
+      },
+    ],
+    relatedArticleSlugs: [
+      'how-scooty-scrapping-works',
+      'what-determines-old-bike-scrap-value',
+      'what-happens-after-a-vehicle-is-scrapped',
     ],
   },
 };
@@ -1089,6 +1499,229 @@ export const LOCATION_BLUEPRINTS: Record<string, LocationLandingBlueprint> = {
     relatedGuideSlugs: [
       'road-tax-concession-delhi-haryana-uttar-pradesh',
       'two-wheeler-scrapping-document-checklist',
+    ],
+  },
+  'scooty-scrapping-noida': {
+    pageId: 'scooty-scrapping-noida',
+    cityName: 'Noida (Scooty & Scooter Desk)',
+    targetKeyword: 'Scooty scrapping in Noida',
+    kicker: 'NOIDA SECTORS 1–168 · HIGH-RISE SOCIETY SCOOTY DESK',
+    headline: 'DOORSTEP SCOOTY & GEARLESS SCOOTER SCRAPPING IN NOIDA.',
+    subheadline:
+      'Scrap Your Old Honda Activa, Dio, TVS Jupiter, Scooty Pep+ & Access 125 Across All Noida Sectors.',
+    overview:
+      'Have an old gearless scooty standing unused in your Noida apartment basement or sector house? SCRAP ROOT provides Noida residents with MyGate-compliant society pickup, instant payment at handover, and permanent dismantling under our 100% No-Misuse Commitment.',
+    hinglishTip:
+      'Aasaan Samajh (Noida Scooty Owners): Noida ke high-rise towers aur sectors mein khadi purani Activa, Jupiter ya Scooty Pep+ ko SCRAP ROOT ki team bina kisi towing charge ke pickup karti hai aur spot par payment deti hai.',
+    localHighlights: [
+      'Free doorstep scooty collection across Noida Sectors 1 to 168 & Expressway societies',
+      'Accepts both UP16-registered and Delhi (DL) registered gearless scooters',
+      'Smooth loading for flat-tyre, dead-battery, or jammed-wheel scooties from basement parking',
+      '100% No-Misuse Commitment: we do not resell scooty parts or tyres',
+    ],
+    coveredAreas: [
+      'Residential Noida Sectors 11, 12, 15, 19, 22, 27, 34, 41, 50, 51, 52 & 62',
+      'Central Noida High-Rise Societies (Sectors 74, 75, 76, 77, 78, 79 & 119–122)',
+      'Noida-Greater Noida Expressway Sectors (93A, 93B, 100, 104, 128, 137, 143 & 150)',
+      'Noida Extension / Greater Noida West Adjoining Sectors',
+    ],
+    schedulingNote:
+      'Free doorstep scooty pickup across Noida is scheduled after confirming your scooty model and sector.',
+    whatsappMessage:
+      'Hello SCRAP ROOT, I want to scrap my old scooty in Noida and check free society pickup and valuation.',
+    localFaqs: [
+      {
+        q: 'Can you pick up a non-running Honda Activa from basement parking in Sector 75 or Sector 137 Noida?',
+        a: 'Yes. Our Noida pickup vehicle enters high-rise society basements with prior gate approval and loads non-running scooties safely.',
+      },
+      {
+        q: 'Do you scrap Delhi-registered (DL) scooties currently parked in Noida?',
+        a: 'Yes, we collect both UP16 and DL-registered scooties from any Noida sector doorstep.',
+      },
+    ],
+    relatedGuideSlugs: [
+      'road-tax-concession-delhi-haryana-uttar-pradesh',
+      'two-wheeler-scrapping-document-checklist',
+      '15-year-and-20-year-vehicle-rules-explained',
+    ],
+  },
+  'scooty-scrapping-ghaziabad': {
+    pageId: 'scooty-scrapping-ghaziabad',
+    cityName: 'Ghaziabad (Scooty & Scooter Desk)',
+    targetKeyword: 'Scooty scrapping in Ghaziabad',
+    kicker: 'UP14 GHAZIABAD · TRANS-HINDON & CITY SCOOTY DESK',
+    headline: 'SCOOTY & GEARLESS SCOOTER SCRAPPING IN GHAZIABAD.',
+    subheadline:
+      'Free Doorstep Scooty Pickup Across Indirapuram, Vaishali, Vasundhara, Kaushambi & Raj Nagar.',
+    overview:
+      'Retiring an old Honda Activa, TVS Jupiter, Scooty Pep+, or Hero Pleasure in Ghaziabad? SCRAP ROOT ensures your old UP14 or DL scooty is collected from your doorstep, paid for on the spot, and permanently dismantled so it is never misused in local traffic.',
+    hinglishTip:
+      'Aasaan Samajh (Ghaziabad Scooty Owners): Indirapuram, Vaishali, Vasundhara aur Raj Nagar se purani scooty scrap karne par SCRAP ROOT free pickup, spot UPI payment aur 100% No-Misuse handover slip deta hai.',
+    localHighlights: [
+      'Dedicated scooty pickup routes covering Indirapuram, Vaishali, Vasundhara & Raj Nagar Extension',
+      'Fair valuation for metal-body (Activa/Jupiter) and fibre-body gearless scooters',
+      'Zero deductions for flat tyres or non-starting engines',
+      'Written Vehicle Handover Acknowledgement and 100% No-Misuse Commitment',
+    ],
+    coveredAreas: [
+      'Indirapuram (Ahinsa Khand, Vaibhav Khand, Nyay Khand, Niti Khand & Shakti Khand)',
+      'Vaishali Sectors 1–9, Kaushambi & Ramprastha',
+      'Vasundhara Sectors 1–19, Siddharth Vihar & Pratap Vihar',
+      'Raj Nagar, Raj Nagar Extension, Kavi Nagar, Shastri Nagar & Crossings Republik',
+    ],
+    schedulingNote:
+      'Doorstep scooty pickup in Ghaziabad is scheduled upon confirming your locality and scooty details.',
+    whatsappMessage:
+      'Hello SCRAP ROOT, I want to scrap my old scooty in Ghaziabad and check doorstep pickup availability.',
+    localFaqs: [
+      {
+        q: 'Is doorstep scooty pickup free in Indirapuram, Vaishali, and Raj Nagar Extension?',
+        a: 'Yes. Confirmed Ghaziabad residential sectors enjoy free doorstep scooty collection.',
+      },
+      {
+        q: 'Will my old scooty parts or tyres be sold in Ghaziabad scrap markets?',
+        a: 'Never. Under our 100% No-Misuse Commitment, we do not resell vehicle parts — not even tyres.',
+      },
+    ],
+    relatedGuideSlugs: [
+      'road-tax-concession-delhi-haryana-uttar-pradesh',
+      'two-wheeler-scrapping-document-checklist',
+      'how-two-wheeler-rc-cancellation-works',
+    ],
+  },
+  'scooty-scrapping-gurugram': {
+    pageId: 'scooty-scrapping-gurugram',
+    cityName: 'Gurugram (Scooty & Scooter Desk)',
+    targetKeyword: 'Scooty scrapping in Gurugram',
+    kicker: 'HR26 GURUGRAM · CONDOMINIUM & SECTOR SCOOTY DESK',
+    headline: 'SCOOTY & GEARLESS SCOOTER SCRAPPING IN GURUGRAM.',
+    subheadline:
+      'Doorstep Scooty Collection Across DLF Phases 1–5, Sushant Lok, Sohna Road & New Gurugram.',
+    overview:
+      'Clear your unused 15-year-old or non-running Honda Activa, Dio, TVS Jupiter, or Suzuki Access 125 from your Gurugram condominium or sector home. SCRAP ROOT provides gated-society pickup, instant payment at handover, and 100% No-Misuse documentation.',
+    hinglishTip:
+      'Aasaan Samajh (Gurugram Scooty Owners): Gurugram ke DLF phases, Sushant Lok, Sohna Road aur Palam Vihar se purani scooty hatane ke liye SCRAP ROOT free doorstep pickup aur spot payment deta hai.',
+    localHighlights: [
+      'Seamless MyGate / NoBrokerHood gate-pass coordination for Gurugram gated societies',
+      'Covers both HR26-registered and Delhi NCR-registered gearless scooters',
+      'On-spot UPI/bank payment before the scooty is loaded onto our recovery vehicle',
+      '100% No-Misuse Commitment: zero resale of engines, panels, or tyres',
+    ],
+    coveredAreas: [
+      'DLF Phase 1, Phase 2, Phase 3, Phase 4, Phase 5 & Golf Course Road',
+      'Sushant Lok I, II, III, South City I & II, Nirvana Country & Golf Course Extension',
+      'Sohna Road Corridors (Sectors 47, 48, 49, 50, 56, 57, 65–69)',
+      'Old Gurugram Sectors 4, 7, 9, 10, 14, 15, 21, 22, 23 & Palam Vihar',
+      'New Gurugram Sectors 70–95 & Dwarka Expressway Societies',
+    ],
+    schedulingNote:
+      'Gurugram scooty pickup slots are confirmed after reviewing your sector and scooty details.',
+    whatsappMessage:
+      'Hello SCRAP ROOT, I want to scrap my old scooty in Gurugram and book society doorstep pickup.',
+    localFaqs: [
+      {
+        q: 'Can you collect a long-parked scooty from a condominium basement in Gurugram?',
+        a: 'Yes. Our crew regularly collects non-running scooties from gated condominium basements across DLF, Sohna Road, and New Gurugram.',
+      },
+      {
+        q: 'What documents are required at pickup in Gurugram?',
+        a: 'Original Registration Certificate (RC) of the scooty, registered owner photo ID, and signed doorstep handover declaration.',
+      },
+    ],
+    relatedGuideSlugs: [
+      'road-tax-concession-delhi-haryana-uttar-pradesh',
+      '15-year-and-20-year-vehicle-rules-explained',
+      'two-wheeler-scrapping-document-checklist',
+    ],
+  },
+  'uttam-nagar-scrapping': {
+    pageId: 'uttam-nagar-scrapping',
+    cityName: 'Uttam Nagar, West Delhi',
+    targetKeyword: 'Bike scrapping Uttam Nagar',
+    kicker: 'WEST DELHI LOCAL HUB · UTTAM NAGAR, VIKASPURI & MOHAN GARDEN',
+    headline: 'BIKE & SCOOTY SCRAPPING IN UTTAM NAGAR, WEST DELHI.',
+    subheadline:
+      'Fast Doorstep Two-Wheeler Pickup Across Uttam Nagar East/West, Bindapur, Mohan Garden & Nawada.',
+    overview:
+      'Located just 20 minutes from our E-114, Mayapuri headquarters, Uttam Nagar and its surrounding residential colonies (Bindapur, Mohan Garden, Vipin Garden, Matiala, and Vikaspuri) receive priority doorstep bike and scooty pickup—even from narrow builder-floor lanes and stilt parking.',
+    hinglishTip:
+      'Aasaan Samajh (Uttam Nagar & Mohan Garden): Uttam Nagar ke builder floors aur galiyon ki stilt parking mein khadi 15 saal purani bike ya scooty ko SCRAP ROOT (E-114 Mayapuri) ki team free pickup karti hai aur spot par payment deti hai.',
+    localHighlights: [
+      'Rapid dispatch from our nearby West Delhi headquarters at E-114, Mayapuri',
+      'Experienced with narrow builder-floor lanes and ground-floor stilt parking in Uttam Nagar',
+      'Instant UPI or bank payment at pickup before vehicle loading',
+      '100% No-Misuse Commitment: we do not resell vehicle parts — not even tyres',
+    ],
+    coveredAreas: [
+      'Uttam Nagar East & Uttam Nagar West Metro Corridors (Pin: 110059)',
+      'Bindapur DDA Flats, Bindapur Extension, Matiala & Chanakya Place',
+      'Mohan Garden, Vipin Garden, Bhagwati Garden, Sainik Nagar & Nawada',
+      'Om Vihar, Hastsal, Vikas Nagar, Shiv Vihar & Ranhola Road',
+      'Vikaspuri (All Blocks A to M), Janakpuri West & Pankha Road Colonies',
+    ],
+    schedulingNote:
+      'Priority same-day or next-day pickup slots are available across Uttam Nagar (110059) and adjoining West Delhi colonies.',
+    whatsappMessage:
+      'Hello SCRAP ROOT, I live in Uttam Nagar and want to get a bike/scooty scrap estimate and book free pickup.',
+    localFaqs: [
+      {
+        q: 'Can your pickup team collect a non-running bike from narrow lanes in Mohan Garden or Bindapur?',
+        a: 'Yes. Our West Delhi crew knows Uttam Nagar, Bindapur, and Mohan Garden lanes well and coordinates smooth loading from builder-floor stilt parking.',
+      },
+      {
+        q: 'Is there any pickup fee for Uttam Nagar or Nawada?',
+        a: 'No. Doorstep pickup across Uttam Nagar (110059) and all West Delhi colonies is 100% free.',
+      },
+    ],
+    relatedGuideSlugs: [
+      '15-year-and-20-year-vehicle-rules-explained',
+      'two-wheeler-scrapping-document-checklist',
+      'how-two-wheeler-rc-cancellation-works',
+    ],
+  },
+  'indirapuram-scrapping': {
+    pageId: 'indirapuram-scrapping',
+    cityName: 'Indirapuram, Ghaziabad',
+    targetKeyword: 'Bike scrapping Indirapuram',
+    kicker: 'TRANS-HINDON GHAZIABAD · INDIRAPURAM KHANDS & SOCIETIES',
+    headline: 'DOORSTEP BIKE & SCOOTY SCRAPPING IN INDIRAPURAM, GHAZIABAD.',
+    subheadline:
+      'Society-Friendly Two-Wheeler Pickup Across Ahinsa Khand, Vaibhav Khand, Nyay Khand, Niti Khand & Shakti Khand.',
+    overview:
+      'Indirapuram’s gated apartment societies and builder-floor khands are home to thousands of ageing UP14 and DL-registered bikes and scooties. SCRAP ROOT provides Indirapuram residents with scheduled society pickup, transparent kerb-weight valuation, instant payment at handover, and a strict 100% No-Misuse Commitment.',
+    hinglishTip:
+      'Aasaan Samajh (Indirapuram Khands): Ahinsa Khand, Vaibhav Khand, Niti Khand aur Shakti Khand ki societies se purani bike ya scooty scrap karne ke liye SCRAP ROOT free doorstep pickup aur likhit No-Misuse handover record deta hai.',
+    localHighlights: [
+      'Dedicated pickup coverage across all 7 khands of Indirapuram (Pin: 201014)',
+      'Accepts UP14 (Ghaziabad), UP16 (Noida), and DL (Delhi) registered bikes and scooties',
+      'Smooth society gate entry and basement loading for stationary two-wheelers',
+      '100% No-Misuse Commitment: zero resale of parts or tyres',
+    ],
+    coveredAreas: [
+      'Ahinsa Khand 1 & Ahinsa Khand 2 High-Rise Societies',
+      'Vaibhav Khand (Shipra Suncity, Windsor Street, Orange County & ATS Advantage)',
+      'Nyay Khand 1, 2 & 3 and Abhay Khand 1, 2 & 3',
+      'Niti Khand 1, 2 & 3 and Shakti Khand 1, 2, 3 & 4',
+      'Gyan Khand 1, 2, 3 & 4, Kala Pathar Road & Adjoining Vaishali / Vasundhara Sectors',
+    ],
+    schedulingNote:
+      'Daily Trans-Hindon pickup routes serve Indirapuram (201014), Vaishali, and Vasundhara.',
+    whatsappMessage:
+      'Hello SCRAP ROOT, I live in Indirapuram and want to check bike/scooty scrap valuation and society pickup.',
+    localFaqs: [
+      {
+        q: 'Do you pick up old bikes and scooties from gated societies in Vaibhav Khand and Ahinsa Khand Indirapuram?',
+        a: 'Yes. We share our pickup executive details in advance for society gate approval and load directly from your society parking area.',
+      },
+      {
+        q: 'Can I scrap a Delhi-registered bike from my flat in Indirapuram?',
+        a: 'Yes. Whether your two-wheeler is registered in Delhi (DL), Ghaziabad (UP14), or Noida (UP16), we pick it up directly from your Indirapuram address.',
+      },
+    ],
+    relatedGuideSlugs: [
+      'road-tax-concession-delhi-haryana-uttar-pradesh',
+      'two-wheeler-scrapping-document-checklist',
+      '15-year-and-20-year-vehicle-rules-explained',
     ],
   },
 };

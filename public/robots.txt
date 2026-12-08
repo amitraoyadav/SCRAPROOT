@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /404
+Disallow: /seo-audit-report
+Disallow: /*?q=
 
 Sitemap: https://scraproot.in/sitemap.xml

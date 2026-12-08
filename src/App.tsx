@@ -39,10 +39,18 @@ import {
   PAGE_SEO_REGISTRY,
 } from './config/redesignData';
 import {
-  BLOG_ARTICLES_DATA,
   GUIDES_DATA,
   URL_REDIRECT_MAP,
 } from './config/seo30PagesData';
+import { TWO_WHEELER_MODEL_PROFILES } from './config/seoMasterCommandData';
+import {
+  ALL_30_BLOG_ARTICLES,
+  findBlogArticleBySlug,
+  findModelProfileBySlug,
+  BRANDED_OG_IMAGES,
+  trackGA4Event,
+} from './config/finalSeoEngineData';
+import { captureSessionFirstTouchAttribution } from './config/phase16LeadBiEngine';
 import { ScrapRootLogo } from './components/ScrapRootLogo';
 import { ResilientImage } from './components/ResilientImage';
 import { CompactEstimateCard } from './components/CompactEstimateCard';
@@ -93,6 +101,7 @@ export default function App() {
   const [activePage, setActivePage] = useState<PageId>('home');
   const [activeGuideSlug, setActiveGuideSlug] = useState<string | null>(null);
   const [activeArticleSlug, setActiveArticleSlug] = useState<string | null>(null);
+  const [activeModelSlug, setActiveModelSlug] = useState<string | null>(null);
   const [notFoundPath, setNotFoundPath] = useState<string>('');
   const [bookingPresetCategory, setBookingPresetCategory] = useState<string | undefined>(undefined);
   const [bookingPresetCity, setBookingPresetCity] = useState<string | undefined>(undefined);
@@ -111,7 +120,7 @@ export default function App() {
   const [revLocality, setRevLocality] = useState('');
   const [revFeedback, setRevFeedback] = useState('');
 
-  // Resolve any URL pathname into our 30-page state + handle legacy redirects & 404s
+  // Resolve any URL pathname into our 100-route SEO architecture + handle legacy redirects & 404s
   const applyUrlPathname = (rawPathname: string, replaceHistory = false) => {
     const cleanPath =
       rawPathname.length > 1 && rawPathname.endsWith('/')
@@ -138,33 +147,87 @@ export default function App() {
         setActivePage('guides');
         setActiveGuideSlug(foundGuide.slug);
         setActiveArticleSlug(null);
+        setActiveModelSlug(null);
         setNotFoundPath('');
         return;
       }
     }
 
-    // 3. Check Individual Blog Slugs (/blog/:slug)
+    // 3. Check Individual Blog Slugs (/blog/:slug) across all 30 editorial articles
     if (cleanPath.startsWith('/blog/')) {
       const bSlug = cleanPath.replace('/blog/', '');
-      const foundBlog = BLOG_ARTICLES_DATA.find((b) => b.slug === bSlug);
+      const foundBlog = findBlogArticleBySlug(bSlug);
       if (foundBlog) {
         setActivePage('journal');
         setActiveArticleSlug(foundBlog.slug);
         setActiveGuideSlug(null);
+        setActiveModelSlug(null);
         setNotFoundPath('');
         return;
       }
     }
 
-    // 4. Check PAGE_SEO_REGISTRY canonical paths
-    const matchedEntry = (Object.values(PAGE_SEO_REGISTRY) as Array<
-      (typeof PAGE_SEO_REGISTRY)[PageId]
-    >).find((entry) => entry.canonicalPath === cleanPath);
+    // 4. Check Individual Two-Wheeler Model Slugs (/models/:slug) across all 23 model guides
+    if (cleanPath.startsWith('/models/')) {
+      const mSlug = cleanPath.replace('/models/', '');
+      const foundModel = findModelProfileBySlug(mSlug);
+      if (foundModel) {
+        setActivePage('model-guides');
+        setActiveModelSlug(foundModel.slug);
+        setActiveGuideSlug(null);
+        setActiveArticleSlug(null);
+        setNotFoundPath('');
+        return;
+      }
+    }
+
+    // 5. Check PAGE_SEO_REGISTRY canonical paths and clean specification route aliases
+    const CLEAN_SPEC_ROUTE_ALIASES: Record<string, PageId> = {
+      '/sell-scrap-bike': 'bike-scrapping',
+      '/bike-scrapping': 'bike-scrapping',
+      '/sell-scrap-scooty': 'scooty-scrapping',
+      '/scooty-scrapping': 'scooty-scrapping',
+      '/motorcycle-scrapping': 'motorcycle-scrapping',
+      '/scooter-recycling': 'scooter-recycling',
+      '/old-vehicle-pickup': 'old-vehicle-pickup',
+      '/delhi': 'delhi-scrapping',
+      '/service-areas/delhi': 'delhi-scrapping',
+      '/service-areas/scooty-scrap-dealer-delhi': 'scooty-scrap-dealer-delhi',
+      '/service-areas/mayapuri': 'mayapuri-scrapping',
+      '/service-areas/dwarka': 'dwarka-scrapping',
+      '/service-areas/najafgarh': 'najafgarh-scrapping',
+      '/service-areas/uttam-nagar': 'uttam-nagar-scrapping',
+      '/service-areas/indirapuram': 'indirapuram-scrapping',
+      '/noida': 'noida-scrapping',
+      '/service-areas/noida': 'noida-scrapping',
+      '/service-areas/scooty-scrapping-noida': 'scooty-scrapping-noida',
+      '/service-areas/greater-noida': 'greater-noida-scrapping',
+      '/ghaziabad': 'ghaziabad-scrapping',
+      '/service-areas/ghaziabad': 'ghaziabad-scrapping',
+      '/service-areas/scooty-scrapping-ghaziabad': 'scooty-scrapping-ghaziabad',
+      '/gurugram': 'gurugram-scrapping',
+      '/service-areas/gurugram': 'gurugram-scrapping',
+      '/service-areas/scooty-scrapping-gurugram': 'scooty-scrapping-gurugram',
+      '/faridabad': 'faridabad-scrapping',
+      '/service-areas/faridabad': 'faridabad-scrapping',
+      '/price-guide': 'bike-scrap-price-guide',
+      '/documents': 'certificate-video-proof',
+      '/terms': 'terms-and-conditions',
+      '/responsible-recycling': 'no-misuse-commitment',
+    };
+
+    const aliasPageId = CLEAN_SPEC_ROUTE_ALIASES[cleanPath];
+    const matchedEntry = aliasPageId
+      ? PAGE_SEO_REGISTRY[aliasPageId]
+      : (Object.values(PAGE_SEO_REGISTRY) as Array<
+          (typeof PAGE_SEO_REGISTRY)[PageId]
+        >).find((entry) => entry.canonicalPath === cleanPath);
 
     if (matchedEntry) {
       setActivePage(matchedEntry.id);
       setActiveGuideSlug(null);
       setActiveArticleSlug(null);
+      setActiveModelSlug(null);
       setNotFoundPath('');
       if (!replaceHistory && window.location.pathname !== cleanPath) {
         try {
@@ -176,14 +239,16 @@ export default function App() {
       return;
     }
 
-    // 5. Unknown path -> Proper 404 Page
+    // 6. Unknown path -> Proper 404 Page
     setActivePage('not-found-404');
     setActiveGuideSlug(null);
     setActiveArticleSlug(null);
+    setActiveModelSlug(null);
     setNotFoundPath(cleanPath);
   };
 
   useEffect(() => {
+    captureSessionFirstTouchAttribution();
     applyUrlPathname(window.location.pathname, true);
     const onPopState = () => {
       applyUrlPathname(window.location.pathname, true);
@@ -218,12 +283,14 @@ export default function App() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Dynamic Per-Page SEO Title, Meta Description, Open Graph & Canonical URL Update
+  // Phase 2 & Phase 8: Dynamic Per-Page Title, Description, Robots, Canonical, OG & Twitter Tags + GA4 page_view
   useEffect(() => {
     const pageMeta = PAGE_SEO_REGISTRY[activePage] || PAGE_SEO_REGISTRY.home;
     let title = pageMeta.title;
     let desc = pageMeta.description;
     let canonicalPath = pageMeta.canonicalPath;
+    let ogType: 'website' | 'article' = 'website';
+    let ogImage = BRANDED_OG_IMAGES.default;
 
     if (activeGuideSlug) {
       const guide = GUIDES_DATA.find((g) => g.slug === activeGuideSlug);
@@ -231,29 +298,64 @@ export default function App() {
         title = guide.seoTitle;
         desc = guide.seoDescription;
         canonicalPath = guide.canonicalPath;
+        ogType = 'article';
+        ogImage = BRANDED_OG_IMAGES.guides;
       }
     } else if (activeArticleSlug) {
-      const art = BLOG_ARTICLES_DATA.find((a) => a.slug === activeArticleSlug);
+      const art = findBlogArticleBySlug(activeArticleSlug);
       if (art) {
         title = art.seoTitle;
         desc = art.seoDescription;
         canonicalPath = art.canonicalPath;
+        ogType = 'article';
+        ogImage = BRANDED_OG_IMAGES.blog;
       }
+    } else if (activeModelSlug) {
+      const model = findModelProfileBySlug(activeModelSlug);
+      if (model) {
+        title = `${model.modelName} Scrapping in Delhi NCR | Scrap Price & Free Pickup | SCRAP ROOT`;
+        desc = `Scrap your old ${model.modelName} (${model.approxKerbWeightRange}) in Delhi NCR. Check scrap valuation factors, required documents, free doorstep pickup & 100% No-Misuse Commitment.`;
+        canonicalPath = `/models/${model.slug}`;
+        ogType = 'article';
+        ogImage = BRANDED_OG_IMAGES.models;
+      }
+    } else if (activePage === 'scooty-scrapping' || activePage === 'scooter-recycling') {
+      ogImage = BRANDED_OG_IMAGES.scootyScrapping;
+    } else if (activePage === 'bike-scrapping' || activePage === 'motorcycle-scrapping') {
+      ogImage = BRANDED_OG_IMAGES.bikeScrapping;
     }
+
+    const isNoIndex = activePage === 'seo-audit-report' || activePage === 'not-found-404';
+    const robotsValue = isNoIndex
+      ? 'noindex, nofollow'
+      : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 
     const canonical = `https://scraproot.in${canonicalPath}`;
     document.title = title;
-    const metaDesc = document.querySelector('meta[name="description"]');
-    if (metaDesc) metaDesc.setAttribute('content', desc);
-    const linkCanonical = document.querySelector('link[rel="canonical"]');
-    if (linkCanonical) linkCanonical.setAttribute('href', canonical);
-    const ogTitle = document.querySelector('meta[property="og:title"]');
-    if (ogTitle) ogTitle.setAttribute('content', title);
-    const ogDesc = document.querySelector('meta[property="og:description"]');
-    if (ogDesc) ogDesc.setAttribute('content', desc);
-    const ogUrl = document.querySelector('meta[property="og:url"]');
-    if (ogUrl) ogUrl.setAttribute('content', canonical);
-  }, [activePage, activeGuideSlug, activeArticleSlug]);
+
+    const setMetaTag = (selector: string, attr: string, val: string) => {
+      const el = document.querySelector(selector);
+      if (el) el.setAttribute(attr, val);
+    };
+
+    setMetaTag('meta[name="description"]', 'content', desc);
+    setMetaTag('meta[name="robots"]', 'content', robotsValue);
+    setMetaTag('link[rel="canonical"]', 'href', canonical);
+    setMetaTag('meta[property="og:title"]', 'content', title);
+    setMetaTag('meta[property="og:description"]', 'content', desc);
+    setMetaTag('meta[property="og:url"]', 'content', canonical);
+    setMetaTag('meta[property="og:type"]', 'content', ogType);
+    setMetaTag('meta[property="og:image"]', 'content', ogImage);
+    setMetaTag('meta[name="twitter:title"]', 'content', title);
+    setMetaTag('meta[name="twitter:description"]', 'content', desc);
+    setMetaTag('meta[name="twitter:image"]', 'content', ogImage);
+
+    trackGA4Event('page_view', {
+      page_path: canonicalPath,
+      page_title: title,
+      indexable: !isNoIndex,
+    });
+  }, [activePage, activeGuideSlug, activeArticleSlug, activeModelSlug]);
 
   const pushBrowserUrl = (path: string) => {
     try {
@@ -273,6 +375,7 @@ export default function App() {
     setMobileMenuOpen(false);
     setActiveArticleSlug(null);
     setActiveGuideSlug(null);
+    setActiveModelSlug(null);
     setNotFoundPath('');
     if (presetCategory) setBookingPresetCategory(presetCategory);
     if (presetCity) setBookingPresetCity(presetCity);
@@ -285,6 +388,7 @@ export default function App() {
   const handleOpenGuide = (slug: string | null) => {
     setMobileMenuOpen(false);
     setActiveArticleSlug(null);
+    setActiveModelSlug(null);
     setNotFoundPath('');
     setActivePage('guides');
     setActiveGuideSlug(slug);
@@ -295,10 +399,22 @@ export default function App() {
   const handleOpenArticle = (slug: string | null) => {
     setMobileMenuOpen(false);
     setActiveGuideSlug(null);
+    setActiveModelSlug(null);
     setNotFoundPath('');
     setActivePage('journal');
     setActiveArticleSlug(slug);
     pushBrowserUrl(slug ? `/blog/${slug}` : '/blog');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenModel = (slug: string | null) => {
+    setMobileMenuOpen(false);
+    setActiveGuideSlug(null);
+    setActiveArticleSlug(null);
+    setNotFoundPath('');
+    setActivePage('model-guides');
+    setActiveModelSlug(slug);
+    pushBrowserUrl(slug ? `/models/${slug}` : '/models');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -622,6 +738,7 @@ export default function App() {
             onBookPickupClick={() =>
               scrollToEstimateForm(undefined, undefined, 'compact-reg-no')
             }
+            onOpenModel={handleOpenModel}
           />
         </main>
       ) : activePage !== 'home' ? (
@@ -635,6 +752,8 @@ export default function App() {
             onUpdateMedia={handleUpdateMedia}
             bookingPresetCategory={bookingPresetCategory}
             bookingPresetCity={bookingPresetCity}
+            activeModelSlug={activeModelSlug}
+            onOpenModel={handleOpenModel}
           />
         </main>
       ) : (
@@ -1421,41 +1540,134 @@ export default function App() {
                   </h2>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => handleNavigatePage('guides')}
+                <div className="flex flex-wrap items-center gap-2">
+                  <a
+                    href="/guides"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavigatePage('guides');
+                    }}
                     className="px-3 py-1.5 text-[11px] font-heading font-bold text-white bg-[#0D6838] hover:bg-[#094D29] rounded-full cursor-pointer"
                   >
                     7 Guides →
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleNavigatePage('journal')}
+                  </a>
+                  <a
+                    href="/models"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavigatePage('model-guides');
+                    }}
+                    className="px-3 py-1.5 text-[11px] font-heading font-bold text-[#072318] bg-[#C7F36B] hover:bg-[#b8e855] rounded-full cursor-pointer"
+                  >
+                    23 Model Guides →
+                  </a>
+                  <a
+                    href="/blog"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavigatePage('journal');
+                    }}
                     className="px-3 py-1.5 text-[11px] font-heading font-bold text-[#072318] bg-white border border-[#CBE5D4] hover:border-[#0D6838] rounded-full cursor-pointer"
                   >
-                    7 Articles →
-                  </button>
+                    30 Articles →
+                  </a>
                 </div>
               </div>
 
-              {/* Clickable Pill-Shaped Guide Links */}
+              {/* Phase 4 Homepage Crawlable Internal Links: Services, Price Guides & Popular Two-Wheeler Models */}
               <div className="flex flex-wrap gap-1.5">
+                <a
+                  href="/bike-scrapping"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleNavigatePage('bike-scrapping');
+                  }}
+                  className="px-3 py-1.5 rounded-full bg-[#072318] text-[#C7F36B] font-heading text-[11px] font-bold transition-colors shadow-2xs"
+                >
+                  Old Bike Scrapping Delhi NCR →
+                </a>
+                <a
+                  href="/scooty-scrapping"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleNavigatePage('scooty-scrapping');
+                  }}
+                  className="px-3 py-1.5 rounded-full bg-[#072318] text-[#C7F36B] font-heading text-[11px] font-bold transition-colors shadow-2xs"
+                >
+                  Scooty &amp; Scooter Scrapping →
+                </a>
+                <a
+                  href="/guides/bike-scrap-price-guide"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleNavigatePage('bike-scrap-price-guide');
+                  }}
+                  className="px-3 py-1.5 rounded-full bg-white hover:bg-[#0D6838] text-[#072318] hover:text-white border border-[#CBE5D4] font-heading text-[11px] font-bold transition-colors shadow-2xs"
+                >
+                  Bike Scrap Price Guide →
+                </a>
+                <a
+                  href="/guides/scooty-scrap-price-guide"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleNavigatePage('scooty-scrap-price-guide');
+                  }}
+                  className="px-3 py-1.5 rounded-full bg-white hover:bg-[#0D6838] text-[#072318] hover:text-white border border-[#CBE5D4] font-heading text-[11px] font-bold transition-colors shadow-2xs"
+                >
+                  Scooty Scrap Price Guide →
+                </a>
                 {GUIDES_DATA.map((g) => (
-                  <button
+                  <a
                     key={g.slug}
-                    type="button"
-                    onClick={() => handleOpenGuide(g.slug)}
+                    href={`/guides/${g.slug}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleOpenGuide(g.slug);
+                    }}
                     className="px-3 py-1.5 rounded-full bg-white hover:bg-[#0D6838] text-[#072318] hover:text-white border border-[#CBE5D4] hover:border-[#0D6838] font-heading text-[11px] font-bold transition-colors shadow-2xs cursor-pointer"
                   >
                     {g.shortTitle} →
-                  </button>
+                  </a>
                 ))}
+              </div>
+
+              {/* Popular Two-Wheeler Model Valuation Guides Links */}
+              <div className="bg-white border border-[#CBE5D4] rounded-xl p-3.5 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono-num text-[10px] font-bold uppercase text-[#0D6838]">
+                    POPULAR TWO-WHEELER MODEL SCRAP GUIDES (23 MODELS)
+                  </span>
+                  <a
+                    href="/models"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavigatePage('model-guides');
+                    }}
+                    className="text-[11px] font-heading font-bold text-[#0D6838] hover:underline"
+                  >
+                    All 23 Models →
+                  </a>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {TWO_WHEELER_MODEL_PROFILES.slice(0, 10).map((m) => (
+                    <a
+                      key={m.slug}
+                      href={`/models/${m.slug}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleOpenModel(m.slug);
+                      }}
+                      className="px-2.5 py-1 rounded-lg bg-[#F4FAF6] hover:bg-[#E6F7EB] border border-[#CBE5D4] text-[11px] font-heading font-bold text-[#072318]"
+                    >
+                      {m.modelName} Scrap Value
+                    </a>
+                  ))}
+                </div>
               </div>
 
               {/* Featured 3 Blog Articles */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-                {BLOG_ARTICLES_DATA.slice(0, 3).map((b) => (
+                {ALL_30_BLOG_ARTICLES.slice(0, 3).map((b) => (
                   <article
                     key={b.slug}
                     className="bg-white border border-[#CBE5D4] rounded-xl p-4 flex flex-col justify-between shadow-2xs"
@@ -1465,20 +1677,32 @@ export default function App() {
                         {b.category} · {b.readingTime}
                       </span>
                       <h3 className="font-heading text-xs sm:text-sm font-extrabold text-[#072318] mt-1 mb-1.5">
-                        {b.title}
+                        <a
+                          href={`/blog/${b.slug}`}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            handleOpenArticle(b.slug);
+                          }}
+                          className="hover:text-[#0D6838] hover:underline"
+                        >
+                          {b.title}
+                        </a>
                       </h3>
                       <p className="text-[11px] text-[#4F6659] leading-snug line-clamp-2">
                         {b.excerpt}
                       </p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => handleOpenArticle(b.slug)}
+                    <a
+                      href={`/blog/${b.slug}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleOpenArticle(b.slug);
+                      }}
                       className="mt-3 inline-flex items-center gap-1 text-[11px] font-heading font-bold text-[#0D6838] hover:underline cursor-pointer"
                     >
                       <span>Read Article</span>
                       <ArrowRight className="w-3 h-3" />
-                    </button>
+                    </a>
                   </article>
                 ))}
               </div>

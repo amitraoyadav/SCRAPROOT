@@ -13,12 +13,17 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import {
-  BLOG_ARTICLES_DATA,
   GUIDES_DATA,
   REUSABLE_BLOG_TEMPLATE_EXAMPLE,
   ReusableBlogArticleSchema,
 } from '../config/seo30PagesData';
-import { PageId } from '../config/redesignData';
+import { THIRTY_ARTICLE_CONTENT_PLAN } from '../config/seoMasterCommandData';
+import {
+  ALL_30_BLOG_ARTICLES,
+  findBlogArticleBySlug,
+  trackGA4Event,
+} from '../config/finalSeoEngineData';
+import { PageId, PAGE_SEO_REGISTRY } from '../config/redesignData';
 import { BusinessConfig, buildWhatsAppLink } from '../config/businessConfig';
 import { ResilientImage } from './ResilientImage';
 
@@ -38,6 +43,7 @@ interface RedesignJournalViewProps {
   onOpenGuide: (guideSlug: string) => void;
   onNavigatePage: (page: PageId) => void;
   onBookPickupClick: () => void;
+  onOpenModel?: (modelSlug: string) => void;
 }
 
 export const RedesignJournalView: React.FC<RedesignJournalViewProps> = ({
@@ -47,17 +53,18 @@ export const RedesignJournalView: React.FC<RedesignJournalViewProps> = ({
   onOpenGuide,
   onNavigatePage,
   onBookPickupClick,
+  onOpenModel,
 }) => {
   const [selectedCategory, setSelectedCategory] = useState<string>('All Articles');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [showReusableTemplate, setShowReusableTemplate] = useState<boolean>(false);
 
-  const activeArticle: ReusableBlogArticleSchema | undefined = activeArticleSlug
-    ? BLOG_ARTICLES_DATA.find((a) => a.slug === activeArticleSlug)
-    : undefined;
+  const activeArticle: ReusableBlogArticleSchema | undefined = findBlogArticleBySlug(
+    activeArticleSlug
+  );
 
-  const filteredArticles = BLOG_ARTICLES_DATA.filter((art) => {
+  const filteredArticles = ALL_30_BLOG_ARTICLES.filter((art) => {
     const matchesCategory =
       selectedCategory === 'All Articles' || art.category === selectedCategory;
     const q = searchQuery.trim().toLowerCase();
@@ -78,64 +85,69 @@ export const RedesignJournalView: React.FC<RedesignJournalViewProps> = ({
   // INDIVIDUAL BLOG ARTICLE VIEW (/blog/:slug)
   // ==========================================================================
   if (activeArticle) {
-    const relatedArticles = BLOG_ARTICLES_DATA.filter((a) =>
+    const relatedArticles = ALL_30_BLOG_ARTICLES.filter((a) =>
       activeArticle.relatedBlogSlugs.includes(a.slug)
     );
     const relatedGuides = GUIDES_DATA.filter((g) =>
       activeArticle.relatedGuideSlugs.includes(g.slug)
     );
 
-    const articleJsonLd = {
+    const articleGraphJsonLd = {
       '@context': 'https://schema.org',
-      '@type': 'BlogPosting',
-      headline: activeArticle.h1,
-      description: activeArticle.seoDescription,
-      author: {
-        '@type': 'Organization',
-        name: activeArticle.author,
-      },
-      publisher: {
-        '@type': 'Organization',
-        name: 'SCRAP ROOT',
-      },
-      datePublished: '2026-12-07',
-      mainEntityOfPage: `https://scraproot.in${activeArticle.canonicalPath}`,
-    };
-
-    const faqJsonLd = {
-      '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      mainEntity: activeArticle.faqs.map((f) => ({
-        '@type': 'Question',
-        name: f.q,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: f.a,
-        },
-      })),
-    };
-
-    const breadcrumbJsonLd = {
-      '@context': 'https://schema.org',
-      '@type': 'BreadcrumbList',
-      itemListElement: [
+      '@graph': [
         {
-          '@type': 'ListItem',
-          position: 1,
-          name: 'Home',
-          item: 'https://scraproot.in/',
+          '@type': 'BlogPosting',
+          '@id': `https://scraproot.in${activeArticle.canonicalPath}#article`,
+          headline: activeArticle.h1,
+          description: activeArticle.seoDescription,
+          image: `https://scraproot.in${activeArticle.heroImage}`,
+          author: {
+            '@type': 'Organization',
+            '@id': 'https://scraproot.in/#organization',
+            name: activeArticle.author,
+          },
+          publisher: {
+            '@id': 'https://scraproot.in/#organization',
+          },
+          datePublished: '2026-12-08',
+          dateModified: '2026-12-08',
+          mainEntityOfPage: `https://scraproot.in${activeArticle.canonicalPath}`,
         },
         {
-          '@type': 'ListItem',
-          position: 2,
-          name: 'Blog & Resources',
-          item: 'https://scraproot.in/blog',
+          '@type': 'BreadcrumbList',
+          '@id': `https://scraproot.in${activeArticle.canonicalPath}#breadcrumb`,
+          itemListElement: [
+            {
+              '@type': 'ListItem',
+              position: 1,
+              name: 'Home',
+              item: 'https://scraproot.in/',
+            },
+            {
+              '@type': 'ListItem',
+              position: 2,
+              name: 'Blog & Resources',
+              item: 'https://scraproot.in/blog',
+            },
+            {
+              '@type': 'ListItem',
+              position: 3,
+              name: activeArticle.title,
+              item: `https://scraproot.in${activeArticle.canonicalPath}`,
+            },
+          ],
         },
         {
-          '@type': 'ListItem',
-          position: 3,
-          name: activeArticle.title,
-          item: `https://scraproot.in${activeArticle.canonicalPath}`,
+          '@type': 'FAQPage',
+          '@id': `https://scraproot.in${activeArticle.canonicalPath}#faq`,
+          mainEntity: activeArticle.faqs.map((f) => ({
+            '@type': 'Question',
+            name: f.q,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: f.a,
+            },
+          })),
         },
       ],
     };
@@ -144,50 +156,51 @@ export const RedesignJournalView: React.FC<RedesignJournalViewProps> = ({
       <div className="bg-gradient-to-b from-white via-[#F5FBF7] to-[#E9F6EE] min-h-screen pb-16">
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(articleGraphJsonLd) }}
         />
 
         {/* Breadcrumb Bar */}
         <div className="bg-white border-b border-[#CBE5D4] py-3.5">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-3">
             <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#4F6659]">
-              <button
-                type="button"
-                onClick={() => onNavigatePage('home')}
+              <a
+                href="/"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigatePage('home');
+                }}
                 className="font-heading font-bold text-[#0D6838] hover:underline cursor-pointer"
               >
                 Home
-              </button>
+              </a>
               <span aria-hidden="true">/</span>
-              <button
-                type="button"
-                onClick={() => onSelectArticle(null)}
+              <a
+                href="/blog"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onSelectArticle(null);
+                }}
                 className="font-heading font-bold text-[#0D6838] hover:underline cursor-pointer"
               >
                 Blog &amp; Resources
-              </button>
+              </a>
               <span aria-hidden="true">/</span>
               <span className="font-semibold text-[#072318] truncate max-w-xs">
                 {activeArticle.title}
               </span>
             </nav>
 
-            <button
-              type="button"
-              onClick={() => onSelectArticle(null)}
+            <a
+              href="/blog"
+              onClick={(e) => {
+                e.preventDefault();
+                onSelectArticle(null);
+              }}
               className="inline-flex items-center gap-1.5 text-xs font-heading font-bold text-[#0D6838] hover:underline cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>All 7 Blog Articles</span>
-            </button>
+              <span>All 30 Blog Articles</span>
+            </a>
           </div>
         </div>
 
@@ -263,22 +276,53 @@ export const RedesignJournalView: React.FC<RedesignJournalViewProps> = ({
               {/* Related Guides Box */}
               <div className="bg-white border border-[#CBE5D4] rounded-2xl p-5 space-y-3 shadow-2xs">
                 <p className="font-mono-num text-xs font-bold uppercase text-[#0D6838]">
-                  RELATED REGULATORY GUIDES
+                  RELATED REGULATORY &amp; MODEL GUIDES
                 </p>
                 <div className="space-y-2">
                   {relatedGuides.map((g) => (
-                    <button
+                    <a
                       key={g.slug}
-                      type="button"
-                      onClick={() => onOpenGuide(g.slug)}
+                      href={`/guides/${g.slug}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onOpenGuide(g.slug);
+                      }}
                       className="w-full p-3 rounded-xl bg-[#F4FAF6] hover:bg-[#E6F7EB] border border-[#CBE5D4] text-left flex items-center justify-between gap-2 cursor-pointer"
                     >
                       <span className="font-heading text-xs font-bold text-[#072318]">
                         {g.shortTitle}
                       </span>
                       <ArrowRight className="w-3.5 h-3.5 text-[#0D6838] shrink-0" />
-                    </button>
+                    </a>
                   ))}
+                  <a
+                    href="/models/honda-activa-scrapping"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      if (onOpenModel) onOpenModel('honda-activa-scrapping');
+                      else onNavigatePage('model-guides');
+                    }}
+                    className="w-full p-3 rounded-xl bg-[#F4FAF6] hover:bg-[#E6F7EB] border border-[#CBE5D4] text-left flex items-center justify-between gap-2 cursor-pointer"
+                  >
+                    <span className="font-heading text-xs font-bold text-[#072318]">
+                      Honda Activa Scrapping Valuation Guide
+                    </span>
+                    <ArrowRight className="w-3.5 h-3.5 text-[#0D6838] shrink-0" />
+                  </a>
+                  <a
+                    href="/models/hero-splendor-scrapping"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      if (onOpenModel) onOpenModel('hero-splendor-scrapping');
+                      else onNavigatePage('model-guides');
+                    }}
+                    className="w-full p-3 rounded-xl bg-[#F4FAF6] hover:bg-[#E6F7EB] border border-[#CBE5D4] text-left flex items-center justify-between gap-2 cursor-pointer"
+                  >
+                    <span className="font-heading text-xs font-bold text-[#072318]">
+                      Hero Splendor Scrapping Valuation Guide
+                    </span>
+                    <ArrowRight className="w-3.5 h-3.5 text-[#0D6838] shrink-0" />
+                  </a>
                 </div>
               </div>
 
@@ -294,29 +338,43 @@ export const RedesignJournalView: React.FC<RedesignJournalViewProps> = ({
                   We do not resell vehicle parts — not even tyres. Payment completed at your
                   doorstep at pickup.
                 </p>
-                <button
-                  type="button"
-                  onClick={onBookPickupClick}
-                  className="w-full py-3 px-4 text-xs font-heading font-extrabold text-[#072318] bg-[#C7F36B] hover:bg-[#b8e855] rounded-xl transition-colors cursor-pointer"
+                <a
+                  href="/contact"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onBookPickupClick();
+                  }}
+                  className="w-full py-3 px-4 text-xs font-heading font-extrabold text-[#072318] bg-[#C7F36B] hover:bg-[#b8e855] rounded-xl transition-colors text-center block cursor-pointer"
                 >
                   Book Free Doorstep Pickup →
-                </button>
+                </a>
                 <a
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() =>
+                    trackGA4Event('click_whatsapp', {
+                      source_page: activeArticle.canonicalPath,
+                    })
+                  }
                   className="w-full py-2.5 px-4 text-xs font-heading font-bold text-white bg-[#0D6838] hover:bg-[#094D29] rounded-xl flex items-center justify-center gap-1.5"
                 >
                   <MessageSquare className="w-3.5 h-3.5 text-[#C7F36B]" />
                   <span>Chat on WhatsApp</span>
                 </a>
-                <button
-                  type="button"
-                  onClick={() => onNavigatePage(activeArticle.relatedServicePage as PageId)}
-                  className="w-full py-2.5 px-4 text-xs font-semibold text-white bg-white/10 hover:bg-white/15 rounded-xl transition-colors cursor-pointer"
+                <a
+                  href={
+                    PAGE_SEO_REGISTRY[activeArticle.relatedServicePage as PageId]?.canonicalPath ||
+                    '/bike-scrapping'
+                  }
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigatePage(activeArticle.relatedServicePage as PageId);
+                  }}
+                  className="w-full py-2.5 px-4 text-xs font-semibold text-white bg-white/10 hover:bg-white/15 rounded-xl transition-colors text-center block cursor-pointer"
                 >
                   View Related Service Page →
-                </button>
+                </a>
               </div>
             </aside>
 
@@ -433,13 +491,24 @@ export const RedesignJournalView: React.FC<RedesignJournalViewProps> = ({
                       {rel.category} · {rel.readingTime}
                     </p>
                     <h3 className="font-heading font-bold text-base text-[#072318] mb-2">
-                      {rel.title}
+                      <a
+                        href={`/blog/${rel.slug}`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          onSelectArticle(rel.slug);
+                          window.scrollTo({ top: 0, behavior: 'smooth' });
+                        }}
+                        className="hover:text-[#0D6838] hover:underline"
+                      >
+                        {rel.title}
+                      </a>
                     </h3>
                     <p className="text-xs text-[#4F6659] leading-relaxed mb-4">{rel.excerpt}</p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => {
+                  <a
+                    href={`/blog/${rel.slug}`}
+                    onClick={(e) => {
+                      e.preventDefault();
                       onSelectArticle(rel.slug);
                       window.scrollTo({ top: 0, behavior: 'smooth' });
                     }}
@@ -447,7 +516,7 @@ export const RedesignJournalView: React.FC<RedesignJournalViewProps> = ({
                   >
                     <span>Read Article</span>
                     <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
+                  </a>
                 </article>
               ))}
             </div>
@@ -470,15 +539,18 @@ export const RedesignJournalView: React.FC<RedesignJournalViewProps> = ({
       <div className="bg-white border-b border-[#CBE5D4] py-3.5">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-3">
           <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#4F6659]">
-            <button
-              type="button"
-              onClick={() => onNavigatePage('home')}
+            <a
+              href="/"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigatePage('home');
+              }}
               className="font-heading font-bold text-[#0D6838] hover:underline cursor-pointer"
             >
               Home
-            </button>
+            </a>
             <span aria-hidden="true">/</span>
-            <span className="font-semibold text-[#072318]">Blog &amp; Resources</span>
+            <span className="font-semibold text-[#072318]">Blog &amp; Resources (30 Articles)</span>
           </nav>
 
           <div className="flex items-center gap-2">
@@ -490,13 +562,16 @@ export const RedesignJournalView: React.FC<RedesignJournalViewProps> = ({
               <FileCode2 className="w-3.5 h-3.5 text-[#0D6838]" />
               <span>{showReusableTemplate ? 'Hide Blog Template' : 'Reusable Blog Template'}</span>
             </button>
-            <button
-              type="button"
-              onClick={() => onNavigatePage('guides')}
+            <a
+              href="/guides"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigatePage('guides');
+              }}
               className="px-3 py-1.5 text-xs font-heading font-bold text-white bg-[#0D6838] rounded-lg cursor-pointer"
             >
               Explore 7 Guides →
-            </button>
+            </a>
           </div>
         </div>
       </div>
@@ -505,7 +580,7 @@ export const RedesignJournalView: React.FC<RedesignJournalViewProps> = ({
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
           <div className="max-w-3xl">
             <span className="font-mono-num text-xs font-bold tracking-widest uppercase text-[#0D6838]">
-              SCRAP ROOT EDITORIAL · TWO-WHEELER KNOWLEDGE HUB
+              SCRAP ROOT EDITORIAL · 30 TWO-WHEELER ARTICLES LIVE
             </span>
             <h1
               id="scrap-root-blog-heading"
@@ -514,8 +589,8 @@ export const RedesignJournalView: React.FC<RedesignJournalViewProps> = ({
               Blog &amp; Resources
             </h1>
             <p className="mt-3 text-sm sm:text-lg text-[#2E4A3B] leading-relaxed">
-              Original, practical articles on bike scrapping in Delhi, two-wheeler scrap valuation,
-              scooty retirement, handover safeguards, and pending challan checks.
+              30 original, practical articles on bike scrapping in Delhi NCR, two-wheeler scrap
+              valuation, scooty retirement, handover safeguards, and pending challan checks.
             </p>
           </div>
 
@@ -526,7 +601,7 @@ export const RedesignJournalView: React.FC<RedesignJournalViewProps> = ({
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search 7 blog articles..."
+                placeholder="Search 30 blog articles..."
                 aria-label="Search SCRAP ROOT Blog"
                 className="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm bg-white border border-[#CBE5D4] rounded-full focus:outline-none focus:ring-2 focus:ring-[#0D6838]"
               />
@@ -551,10 +626,10 @@ export const RedesignJournalView: React.FC<RedesignJournalViewProps> = ({
               </span>
             </div>
             <p className="text-xs sm:text-sm text-[#4F6659] leading-relaxed">
-              Every future article added to <code>BLOG_ARTICLES_DATA</code> automatically inherits
-              breadcrumb JSON-LD, <code>BlogPosting</code> &amp; <code>FAQPage</code> schema,
-              H1/H2/H3 structure, Hindi/Hinglish summary block, related guide links, and Book
-              Pickup + WhatsApp CTAs:
+              Every article in <code>ALL_30_BLOG_ARTICLES</code> automatically inherits connected
+              <code>@graph</code> JSON-LD (<code>BlogPosting</code>, <code>BreadcrumbList</code>,{' '}
+              <code>FAQPage</code>), H1/H2/H3 structure, Hindi/Hinglish summary block, related guide
+              links, and Book Pickup + WhatsApp CTAs:
             </p>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
               <div className="p-3.5 rounded-xl bg-[#F4FAF6] border border-[#CBE5D4]">
@@ -606,7 +681,7 @@ export const RedesignJournalView: React.FC<RedesignJournalViewProps> = ({
           ))}
         </div>
 
-        {/* 7 Approved Blog Articles Grid */}
+        {/* All 30 Blog Articles Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredArticles.map((art) => (
             <article
@@ -629,7 +704,17 @@ export const RedesignJournalView: React.FC<RedesignJournalViewProps> = ({
                     <span>{art.readingTime}</span>
                   </div>
                   <h2 className="font-heading font-extrabold text-base sm:text-lg text-[#072318] leading-snug mb-2">
-                    {art.title}
+                    <a
+                      href={`/blog/${art.slug}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onSelectArticle(art.slug);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className="hover:text-[#0D6838] hover:underline"
+                    >
+                      {art.title}
+                    </a>
                   </h2>
                   <p className="text-xs sm:text-sm text-[#4F6659] leading-relaxed line-clamp-3">
                     {art.excerpt}
@@ -639,9 +724,10 @@ export const RedesignJournalView: React.FC<RedesignJournalViewProps> = ({
 
               <div className="px-5 pb-5 pt-3 border-t border-[#E2EFE6] flex items-center justify-between">
                 <span className="text-[11px] text-[#4F6659]">{art.date}</span>
-                <button
-                  type="button"
-                  onClick={() => {
+                <a
+                  href={`/blog/${art.slug}`}
+                  onClick={(e) => {
+                    e.preventDefault();
                     onSelectArticle(art.slug);
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
@@ -649,10 +735,89 @@ export const RedesignJournalView: React.FC<RedesignJournalViewProps> = ({
                 >
                   <span>Read Article</span>
                   <ArrowRight className="w-3.5 h-3.5" />
-                </button>
+                </a>
               </div>
             </article>
           ))}
+        </div>
+
+        {/* SECTION 10: 30-ARTICLE EDITORIAL CONTENT SYSTEM & OUTLINES */}
+        <div className="mt-12 bg-white border border-[#CBE5D4] rounded-2xl p-5 sm:p-7 space-y-5 shadow-2xs">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span className="font-mono-num text-[10px] font-bold uppercase text-[#0D6838]">
+                SECTION 10 · 30-ARTICLE EDITORIAL CONTENT SYSTEM &amp; FACTUAL OUTLINES
+              </span>
+              <h2 className="font-heading text-xl sm:text-2xl font-extrabold text-[#072318] mt-0.5">
+                Complete 30-Article Two-Wheeler SEO Content Calendar &amp; Outlines
+              </h2>
+              <p className="text-xs text-[#4F6659] mt-1">
+                All 30 editorial topics covering Delhi NCR bike &amp; scooty scrapping, model guides,
+                valuation factors, and legal handover protection—fact-checked with zero fabricated
+                claims.
+              </p>
+            </div>
+            <a
+              href="/models"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigatePage('model-guides');
+              }}
+              className="px-3.5 py-2 rounded-xl bg-[#072318] text-[#C7F36B] font-heading text-xs font-bold cursor-pointer"
+            >
+              Open 23 Model Valuation Guides →
+            </a>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            {THIRTY_ARTICLE_CONTENT_PLAN.map((plan) => (
+              <div
+                key={plan.articleNumber}
+                className="p-4 rounded-xl bg-[#F4FAF6] border border-[#CBE5D4] flex flex-col justify-between space-y-2.5"
+              >
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono-num text-[10px] font-bold text-[#0D6838]">
+                      ARTICLE #{String(plan.articleNumber).padStart(2, '0')} · {plan.category}
+                    </span>
+                    <span className="px-2 py-0.5 rounded bg-[#E6F7EB] text-[#0D6838] font-mono-num text-[9px] font-bold">
+                      LIVE
+                    </span>
+                  </div>
+                  <h3 className="font-heading text-xs sm:text-sm font-bold text-[#072318]">
+                    {plan.title}
+                  </h3>
+                  <p className="font-mono-num text-[10px] text-[#4F6659]">
+                    Target Keyword: <strong className="text-[#072318]">{plan.targetKeyword}</strong>
+                  </p>
+                  <ul className="space-y-0.5 text-[11px] text-[#2E4A3B] pt-1">
+                    {plan.h2Outline.map((h2) => (
+                      <li key={h2} className="truncate">
+                        {h2}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="pt-2 border-t border-[#CBE5D4]/70 flex items-center justify-between gap-2">
+                  <span className="text-[10px] text-[#4F6659] truncate">
+                    {plan.factualComplianceNote}
+                  </span>
+                  <a
+                    href={`/blog/${plan.slug}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onSelectArticle(plan.slug);
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    className="shrink-0 text-[11px] font-heading font-bold text-[#0D6838] hover:underline cursor-pointer"
+                  >
+                    Read Article →
+                  </a>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </section>

@@ -3,38 +3,156 @@ import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
-import {SEO_30_PAGES_MANIFEST} from './src/config/seo30PagesData';
+import {COMPLETE_URL_INVENTORY} from './src/config/finalSeoEngineData';
+
+const CLEAN_ROUTE_PRERENDER_ALIASES: Record<
+  string,
+  {
+    targetPath: string;
+    seoTitle: string;
+    metaDescription: string;
+  }
+> = {
+  '/sell-scrap-bike': {
+    targetPath: '/bike-scrapping',
+    seoTitle: 'Sell Scrap Bike in Delhi NCR | Free Pickup | SCRAP ROOT',
+    metaDescription:
+      'Scrap your old, damaged, or non-running bike in Delhi NCR. Free doorstep pickup, competitive scrap valuation, instant payment at pickup & safe document handling.',
+  },
+  '/sell-scrap-scooty': {
+    targetPath: '/scooty-scrapping',
+    seoTitle: 'Sell Scrap Scooty in Delhi NCR | Free Pickup | SCRAP ROOT',
+    metaDescription:
+      'Retire your old scooty or gearless scooter in Delhi NCR. Free doorstep pickup, competitive scrap valuation, instant payment at pickup & responsible recycling.',
+  },
+  '/delhi': {
+    targetPath: '/service-areas/delhi',
+    seoTitle: 'Scrap Bike & Scooty Pickup in Delhi | SCRAP ROOT Mayapuri',
+    metaDescription:
+      'Doorstep old bike and scooty scrapping pickup across Delhi from E-114, Mayapuri, New Delhi. Free pickup, instant payment at handover & safe document handling.',
+  },
+  '/noida': {
+    targetPath: '/service-areas/noida',
+    seoTitle: 'Scrap Bike & Scooty Pickup in Noida | SCRAP ROOT',
+    metaDescription:
+      'Request doorstep pickup for old bikes and scooties in Noida, subject to pickup availability. Competitive valuation, instant payment & responsible recycling.',
+  },
+  '/ghaziabad': {
+    targetPath: '/service-areas/ghaziabad',
+    seoTitle: 'Scrap Bike & Scooty Pickup in Ghaziabad | SCRAP ROOT',
+    metaDescription:
+      'Doorstep old bike and scooty scrapping pickup in Ghaziabad, subject to pickup availability. Free pickup, instant payment at handover & transparent process.',
+  },
+  '/gurugram': {
+    targetPath: '/service-areas/gurugram',
+    seoTitle: 'Scrap Bike & Scooty Pickup in Gurugram | SCRAP ROOT',
+    metaDescription:
+      'Doorstep old bike and scooty scrapping pickup in Gurugram, subject to pickup availability. Free pickup, competitive valuation & instant payment at pickup.',
+  },
+  '/faridabad': {
+    targetPath: '/service-areas/faridabad',
+    seoTitle: 'Scrap Bike & Scooty Pickup in Faridabad | SCRAP ROOT',
+    metaDescription:
+      'Doorstep old bike and scooty scrapping pickup in Faridabad, subject to pickup availability. Free pickup, instant payment at pickup & responsible recycling.',
+  },
+  '/price-guide': {
+    targetPath: '/guides/bike-scrap-price-guide',
+    seoTitle: 'Two-Wheeler Scrap Price Guide Delhi NCR | SCRAP ROOT',
+    metaDescription:
+      'Learn what affects a bike or scooty scrap valuation in Delhi NCR: model, age, condition, documents, metal weight, and current scrap rates calculated at pickup.',
+  },
+  '/documents': {
+    targetPath: '/guides/two-wheeler-scrapping-documents',
+    seoTitle: 'Documents Needed for Bike & Scooty Scrapping | SCRAP ROOT',
+    metaDescription:
+      'Checklist of documents typically needed for two-wheeler scrapping in Delhi NCR. Verify current requirements with official sources before relying on this.',
+  },
+  '/terms': {
+    targetPath: '/terms-and-conditions',
+    seoTitle: 'Terms of Service | Two-Wheeler Scrapping | SCRAP ROOT',
+    metaDescription:
+      'Review SCRAP ROOT terms for two-wheeler scrapping pickup requests, ownership verification, valuation at pickup, and responsible recycling in Delhi NCR.',
+  },
+  '/responsible-recycling': {
+    targetPath: '/no-misuse-commitment',
+    seoTitle: 'Responsible Two-Wheeler Recycling Process | SCRAP ROOT',
+    metaDescription:
+      'How SCRAP ROOT responsibly recycles end-of-life bikes and scooties at E-114, Mayapuri, New Delhi with safe depollution and documented vehicle handling.',
+  },
+};
 
 function injectRouteSeoIntoHtml(html: string, routePath: string): string {
   const cleanPath =
     routePath.length > 1 && routePath.endsWith('/')
       ? routePath.slice(0, -1)
       : routePath || '/';
-  const matched = SEO_30_PAGES_MANIFEST.find((p) => p.canonicalPath === cleanPath);
+
+  const aliasSpec = CLEAN_ROUTE_PRERENDER_ALIASES[cleanPath];
+  const matched =
+    COMPLETE_URL_INVENTORY.find((p) => p.path === cleanPath) ||
+    (aliasSpec
+      ? COMPLETE_URL_INVENTORY.find((p) => p.path === aliasSpec.targetPath)
+      : undefined);
+
   if (!matched) {
     return html;
   }
+
+  const finalTitle = aliasSpec ? aliasSpec.seoTitle : matched.seoTitle;
+  const finalDesc = aliasSpec ? aliasSpec.metaDescription : matched.metaDescription;
+  const finalCanonical = aliasSpec
+    ? `https://scraproot.in${cleanPath}`
+    : matched.canonicalUrl;
+
   return html
-    .replace(/<title>[\s\S]*?<\/title>/, `<title>${matched.seoTitle}</title>`)
+    .replace(/<title>[\s\S]*?<\/title>/, `<title>${finalTitle}</title>`)
     .replace(
       /<meta\s+name="description"\s+content="[^"]*"\s*\/>/,
-      `<meta name="description" content="${matched.metaDescription}" />`
+      `<meta name="description" content="${finalDesc}" />`
+    )
+    .replace(
+      /<meta\s+name="robots"\s+content="[^"]*"\s*\/>/,
+      `<meta name="robots" content="${matched.robotsMeta}" />`
     )
     .replace(
       /<link\s+rel="canonical"\s+href="[^"]*"\s*\/>/,
-      `<link rel="canonical" href="${matched.fullCanonicalUrl}" />`
+      `<link rel="canonical" href="${finalCanonical}" />`
+    )
+    .replace(
+      /<link\s+rel="alternate"\s+hreflang="en-IN"\s+href="[^"]*"\s*\/>/,
+      `<link rel="alternate" hreflang="en-IN" href="${finalCanonical}" />`
+    )
+    .replace(
+      /<meta\s+property="og:type"\s+content="[^"]*"\s*\/>/,
+      `<meta property="og:type" content="${matched.ogType}" />`
     )
     .replace(
       /<meta\s+property="og:title"\s+content="[^"]*"\s*\/>/,
-      `<meta property="og:title" content="${matched.seoTitle}" />`
+      `<meta property="og:title" content="${finalTitle}" />`
     )
     .replace(
       /<meta\s+property="og:description"\s+content="[^"]*"\s*\/>/,
-      `<meta property="og:description" content="${matched.metaDescription}" />`
+      `<meta property="og:description" content="${finalDesc}" />`
     )
     .replace(
       /<meta\s+property="og:url"\s+content="[^"]*"\s*\/>/,
-      `<meta property="og:url" content="${matched.fullCanonicalUrl}" />`
+      `<meta property="og:url" content="${finalCanonical}" />`
+    )
+    .replace(
+      /<meta\s+property="og:image"\s+content="[^"]*"\s*\/>/,
+      `<meta property="og:image" content="${matched.ogImage}" />`
+    )
+    .replace(
+      /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/>/,
+      `<meta name="twitter:title" content="${finalTitle}" />`
+    )
+    .replace(
+      /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/>/,
+      `<meta name="twitter:description" content="${finalDesc}" />`
+    )
+    .replace(
+      /<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/>/,
+      `<meta name="twitter:image" content="${matched.ogImage}" />`
     );
 }
 
@@ -44,7 +162,7 @@ export default defineConfig(() => {
       react(),
       tailwindcss(),
       {
-        name: 'scrap-root-30-page-seo-injector',
+        name: 'scrap-root-100-route-seo-prerenderer',
         transformIndexHtml(html, ctx) {
           const reqPath = (ctx.originalUrl || '/').split('?')[0];
           return injectRouteSeoIntoHtml(html, reqPath);
@@ -59,12 +177,16 @@ export default defineConfig(() => {
             return;
           }
           const baseHtml = fs.readFileSync(baseIndexPath, 'utf-8');
-          for (const page of SEO_30_PAGES_MANIFEST) {
-            if (page.canonicalPath === '/') continue;
-            const relDir = page.canonicalPath.replace(/^\//, '');
+          const allPrerenderPaths = new Set<string>([
+            ...COMPLETE_URL_INVENTORY.map((p) => p.path),
+            ...Object.keys(CLEAN_ROUTE_PRERENDER_ALIASES),
+          ]);
+          for (const routePath of allPrerenderPaths) {
+            if (routePath === '/') continue;
+            const relDir = routePath.replace(/^\//, '');
             const targetDir = path.resolve(distDir, relDir);
             fs.mkdirSync(targetDir, {recursive: true});
-            const pageHtml = injectRouteSeoIntoHtml(baseHtml, page.canonicalPath);
+            const pageHtml = injectRouteSeoIntoHtml(baseHtml, routePath);
             fs.writeFileSync(path.resolve(targetDir, 'index.html'), pageHtml, 'utf-8');
           }
         },

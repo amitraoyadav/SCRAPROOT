@@ -17,6 +17,8 @@ import {
   buildWhatsAppLink,
   buildTelLink,
 } from '../config/businessConfig';
+import { trackGA4Event } from '../config/finalSeoEngineData';
+import { recordAttributedEnquiryLead } from '../config/phase16LeadBiEngine';
 
 export interface RedesignBookingFields {
   vehicleCategory: string;
@@ -120,6 +122,29 @@ export const RedesignBookingPanel: React.FC<RedesignBookingPanelProps> = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!validate()) return;
+
+    const cleanCategory: 'Scooty / Scooter' | 'Bike / Motorcycle' =
+      fields.vehicleCategory.toLowerCase().includes('scoot') ||
+      fields.vehicleName.toLowerCase().includes('activa') ||
+      fields.vehicleName.toLowerCase().includes('jupiter') ||
+      fields.vehicleName.toLowerCase().includes('scoot')
+        ? 'Scooty / Scooter'
+        : 'Bike / Motorcycle';
+
+    recordAttributedEnquiryLead({
+      vehicleCategory: cleanCategory,
+      vehicleName: fields.vehicleName.trim(),
+      mobileNumber: fields.mobileNumber.replace(/[^\d]/g, '').slice(0, 10),
+      personName: fields.personName.trim(),
+      cityLocation: fields.city.trim(),
+      sourceFormComponent: 'RedesignBookingPanel',
+    });
+
+    trackGA4Event('generate_lead', {
+      vehicle_category: cleanCategory,
+      city_region: fields.city.trim(),
+      source_component: 'RedesignBookingPanel',
+    });
 
     const text = buildPrefilledText();
     setSubmittedSummary(text);

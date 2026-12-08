@@ -18,6 +18,8 @@ import {
   buildWhatsAppLink,
   buildTelLink,
 } from '../config/businessConfig';
+import { trackGA4Event } from '../config/finalSeoEngineData';
+import { recordAttributedEnquiryLead } from '../config/phase16LeadBiEngine';
 
 export type WizardVehicleCategory = 'Scooty / Scooter' | 'Bike / Motorcycle';
 
@@ -171,6 +173,21 @@ export const SmartEnquiryWizard: React.FC<SmartEnquiryWizardProps> = ({
     setIsSubmitting(true);
     const message = buildPrefilledEnquiryText();
     let endpointSaved = false;
+
+    recordAttributedEnquiryLead({
+      vehicleCategory: data.vehicleType,
+      vehicleName: data.vehicleName.trim(),
+      mobileNumber: data.mobileNumber.replace(/[^\d]/g, '').slice(0, 10),
+      personName: data.personName.trim(),
+      cityLocation: data.city.trim(),
+      sourceFormComponent: 'SmartEnquiryWizard',
+    });
+
+    trackGA4Event('generate_lead', {
+      vehicle_category: data.vehicleType,
+      city_region: data.city.trim(),
+      source_component: 'SmartEnquiryWizard',
+    });
 
     if (config.leadEndpointUrl && config.leadEndpointUrl.trim().startsWith('http')) {
       try {

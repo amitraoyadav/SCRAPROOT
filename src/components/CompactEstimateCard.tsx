@@ -16,6 +16,9 @@ import {
   buildWhatsAppLink,
   buildTelLink,
 } from '../config/businessConfig';
+import { trackScrapRootConversion } from '../config/seoMasterCommandData';
+import { trackGA4Event } from '../config/finalSeoEngineData';
+import { recordAttributedEnquiryLead } from '../config/phase16LeadBiEngine';
 
 export type CompactVehicleOption = 'Scooty' | 'Bike';
 
@@ -39,6 +42,9 @@ const QUICK_NCR_CITIES = [
   'Najafgarh',
 ];
 
+const LAST_SUBMIT_TS_KEY = 'scrap_root_last_pickup_submit_ts';
+const RATE_LIMIT_COOLDOWN_MS = 30_000; // 30 seconds spam rate limit
+
 export const CompactEstimateCard: React.FC<CompactEstimateCardProps> = ({
   config,
   presetCategory,
@@ -50,9 +56,23 @@ export const CompactEstimateCard: React.FC<CompactEstimateCardProps> = ({
   const [mobileNumber, setMobileNumber] = useState<string>('');
   const [personName, setPersonName] = useState<string>('');
   const [cityLocation, setCityLocation] = useState<string>(presetCity || 'Delhi');
+  // Honeypot anti-spam field (must remain empty for human visitors)
+  const [honeypotWebsite, setHoneypotWebsite] = useState<string>('');
+  const [isSending, setIsSending] = useState<boolean>(false);
   const [error, setError] = useState<string>('');
   const [submittedText, setSubmittedText] = useState<string | null>(null);
   const [copied, setCopied] = useState<boolean>(false);
+  const [formStarted, setFormStarted] = useState<boolean>(false);
+
+  const triggerFormStartOnce = () => {
+    if (!formStarted) {
+      setFormStarted(true);
+      trackGA4Event('form_start', {
+        form_id: 'compact_4_field_estimate',
+        vehicle_category: vehicleType,
+      });
+    }
+  };
 
   useEffect(() => {
     if (!presetCategory) return;
@@ -82,19 +102,53 @@ export const CompactEstimateCard: React.FC<CompactEstimateCardProps> = ({
     }
   }, [focusInputId]);
 
+  const buildPrefilledWhatsAppText = () => {
+    const vName = vehicleName.trim() || `${vehicleType} (Model to be shared)`;
+    const pName = personName.trim() || 'Customer';
+    const cLoc = cityLocation.trim() || 'Delhi NCR';
+    const mNum = mobileNumber.replace(/[^\d]/g, '');
+    return [
+      'Hello SCRAP ROOT,',
+      '',
+      'I want to request a doorstep pickup and scrap valuation for my two-wheeler:',
+      `• Vehicle Name: ${vName} (${vehicleType})`,
+      mNum ? `• Mobile Number: +91 ${mNum}` : '• Mobile Number: [Sharing on WhatsApp]',
+      `• Your Name: ${pName}`,
+      `• Location / City: ${cLoc}`,
+    ].join('\n');
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
 
+    // 1. Honeypot spam protection check
+    if (honeypotWebsite.trim().length > 0) {
+      setError('Spam check triggered. Please clear automated fields and try again.');
+      return;
+    }
+
+    // 2. Rate-limiting spam protection check (30s cooldown)
+    try {
+      const lastTs = Number(sessionStorage.getItem(LAST_SUBMIT_TS_KEY) || '0');
+      if (lastTs > 0 && Date.now() - lastTs < RATE_LIMIT_COOLDOWN_MS) {
+        const waitSec = Math.ceil((RATE_LIMIT_COOLDOWN_MS - (Date.now() - lastTs)) / 1000);
+        setError(`Please wait ${waitSec} seconds before sending another pickup request.`);
+        return;
+      }
+    } catch {
+      // ignore storage restrictions
+    }
+
     const cleanVehicleName = vehicleName.trim();
     if (!cleanVehicleName || cleanVehicleName.length < 2) {
-      setError('Please enter your Vehicle Name (e.g. Honda Activa, Hero Splendor, Bajaj Pulsar).');
+      setError('Please enter your Vehicle Name (e.g. Honda Activa 2015, Hero Splendor).');
       return;
     }
 
     const cleanMobile = mobileNumber.replace(/[^\d]/g, '');
-    if (cleanMobile.length !== 10) {
-      setError('Please enter a valid 10-digit Mobile Number.');
+    if (!/^[6-9]\d{9}$/.test(cleanMobile) && cleanMobile.length !== 10) {
+      setError('Please enter a valid 10-digit Indian Mobile Number.');
       return;
     }
 
@@ -110,6 +164,8 @@ export const CompactEstimateCard: React.FC<CompactEstimateCardProps> = ({
       return;
     }
 
+    setIsSending(true);
+
     const message = [
       'Hello SCRAP ROOT,',
       '',
@@ -121,16 +177,17 @@ export const CompactEstimateCard: React.FC<CompactEstimateCardProps> = ({
       `• Person Name: ${cleanPersonName}`,
       `• Location / City: ${cleanCity}`,
       '',
-      'Please share the transparent valuation under your 100% No-Misuse Commitment.',
+      'Please share the transparent valuation and pickup schedule.',
     ].join('\n');
 
+    // Placeholder / configurable backend endpoint submission before showing success state
     if (config.leadEndpointUrl && config.leadEndpointUrl.trim().startsWith('http')) {
       try {
         await fetch(config.leadEndpointUrl.trim(), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            source: 'SCRAP ROOT Two-Wheeler Estimate Form',
+            source: 'SCRAP ROOT Two-Wheeler Pickup Form',
             vehicleType,
             vehicleName: cleanVehicleName,
             mobileNumber: cleanMobile,
@@ -140,20 +197,54 @@ export const CompactEstimateCard: React.FC<CompactEstimateCardProps> = ({
           }),
         });
       } catch {
-        // fallback to WhatsApp
+        // Fallback to local attributed lead store + WhatsApp handoff
       }
     }
 
-    setSubmittedText(message);
+    recordAttributedEnquiryLead({
+      vehicleCategory: vehicleType === 'Scooty' ? 'Scooty / Scooter' : 'Bike / Motorcycle',
+      vehicleName: cleanVehicleName,
+      mobileNumber: cleanMobile,
+      personName: cleanPersonName,
+      cityLocation: cleanCity,
+      sourceFormComponent: 'CompactEstimateCard',
+    });
 
-    const waUrl = buildWhatsAppLink(config.whatsappNumber, message);
-    const link = document.createElement('a');
-    link.href = waUrl;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    trackScrapRootConversion('Lead', {
+      vehicleCategory: `${vehicleType} (${cleanVehicleName})`,
+      city: cleanCity,
+      sourceComponent: 'CompactEstimateCard',
+    });
+    trackScrapRootConversion('PickupBookingSubmission', {
+      vehicleCategory: `${vehicleType} (${cleanVehicleName})`,
+      city: cleanCity,
+      sourceComponent: 'CompactEstimateCard',
+    });
+
+    // PII-safe GA4 events (never sends mobile number or person name)
+    trackGA4Event('form_submit', {
+      form_id: 'compact_4_field_estimate',
+      vehicle_category: vehicleType,
+      city_region: cleanCity,
+    });
+    trackGA4Event('generate_lead', {
+      vehicle_category: vehicleType,
+      city_region: cleanCity,
+      lead_channel: 'whatsapp_and_web',
+    });
+    trackGA4Event('pickup_booking', {
+      vehicle_category: vehicleType,
+      city_region: cleanCity,
+    });
+
+    try {
+      sessionStorage.setItem(LAST_SUBMIT_TS_KEY, String(Date.now()));
+    } catch {
+      // ignore
+    }
+
+    setIsSending(false);
+    setSubmittedText(message);
   };
 
   const vehicleOptions: Array<{
@@ -267,6 +358,12 @@ export const CompactEstimateCard: React.FC<CompactEstimateCardProps> = ({
               href={buildWhatsAppLink(config.whatsappNumber, submittedText)}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() =>
+                trackGA4Event('click_whatsapp', {
+                  source_component: 'CompactEstimateCard_PostSubmit',
+                  vehicle_category: vehicleType,
+                })
+              }
               className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 text-xs font-heading font-bold text-white bg-[#0D6838] hover:bg-[#094D29] rounded-xl transition-colors"
             >
               <MessageSquare className="w-3.5 h-3.5 text-[#C7F36B]" />
@@ -275,6 +372,12 @@ export const CompactEstimateCard: React.FC<CompactEstimateCardProps> = ({
 
             <a
               href={buildTelLink(config.phoneDial)}
+              onClick={() =>
+                trackGA4Event('click_phone', {
+                  source_component: 'CompactEstimateCard_PostSubmit',
+                  vehicle_category: vehicleType,
+                })
+              }
               className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 text-xs font-heading font-bold text-[#0B3829] bg-[#C7F36B] hover:bg-[#b8e855] rounded-xl transition-colors"
             >
               <PhoneCall className="w-3.5 h-3.5" />
@@ -325,6 +428,10 @@ export const CompactEstimateCard: React.FC<CompactEstimateCardProps> = ({
                   onClick={() => {
                     setVehicleType(opt.id);
                     setError('');
+                    trackGA4Event('vehicle_category_selection', {
+                      vehicle_category: opt.id,
+                      source_component: 'CompactEstimateCard',
+                    });
                   }}
                   className={`py-2 px-2.5 rounded-xl border font-heading text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                     isSelected
@@ -355,6 +462,7 @@ export const CompactEstimateCard: React.FC<CompactEstimateCardProps> = ({
                 id="compact-vehicle-name"
                 type="text"
                 value={vehicleName}
+                onFocus={triggerFormStartOnce}
                 onChange={(e) => {
                   setVehicleName(e.target.value);
                   setError('');
@@ -389,6 +497,7 @@ export const CompactEstimateCard: React.FC<CompactEstimateCardProps> = ({
                   inputMode="numeric"
                   maxLength={10}
                   value={mobileNumber}
+                  onFocus={triggerFormStartOnce}
                   onChange={(e) => {
                     setMobileNumber(e.target.value.replace(/[^\d]/g, '').slice(0, 10));
                     setError('');
@@ -414,6 +523,7 @@ export const CompactEstimateCard: React.FC<CompactEstimateCardProps> = ({
                   type="text"
                   autoComplete="name"
                   value={personName}
+                  onFocus={triggerFormStartOnce}
                   onChange={(e) => {
                     setPersonName(e.target.value);
                     setError('');
@@ -439,6 +549,7 @@ export const CompactEstimateCard: React.FC<CompactEstimateCardProps> = ({
                 id="compact-city-location"
                 type="text"
                 value={cityLocation}
+                onFocus={triggerFormStartOnce}
                 onChange={(e) => {
                   setCityLocation(e.target.value);
                   setError('');
@@ -474,6 +585,20 @@ export const CompactEstimateCard: React.FC<CompactEstimateCardProps> = ({
             </div>
           </div>
 
+          {/* Hidden Honeypot Anti-Spam Field (ignored by screen readers and human users) */}
+          <div className="sr-only" aria-hidden="true">
+            <label htmlFor="compact-hp-website">Company Website (Leave blank)</label>
+            <input
+              id="compact-hp-website"
+              type="text"
+              name="company_website_hp"
+              tabIndex={-1}
+              autoComplete="off"
+              value={honeypotWebsite}
+              onChange={(e) => setHoneypotWebsite(e.target.value)}
+            />
+          </div>
+
           {error && (
             <div
               role="alert"
@@ -483,14 +608,54 @@ export const CompactEstimateCard: React.FC<CompactEstimateCardProps> = ({
             </div>
           )}
 
-          {/* Primary CTA Button */}
+          {/* Primary CTA Button: Request Pickup */}
           <button
             type="submit"
-            className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#0B5D34] to-[#0D6838] hover:from-[#094D2B] hover:to-[#0B5D34] text-white font-heading text-xs sm:text-sm font-bold shadow-sm flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+            disabled={isSending}
+            className="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#0B5D34] to-[#0D6838] hover:from-[#094D2B] hover:to-[#0B5D34] text-white font-heading text-xs sm:text-sm font-bold shadow-sm flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-60"
           >
-            <span>Check Pickup &amp; Get Estimate</span>
+            <span>{isSending ? 'Submitting Request...' : 'Request Pickup'}</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
+
+          {/* Direct WhatsApp Us & Call Now Buttons */}
+          <div className="grid grid-cols-2 gap-2 pt-0.5">
+            <a
+              href={buildWhatsAppLink(config.whatsappNumber, buildPrefilledWhatsAppText())}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() =>
+                trackGA4Event('click_whatsapp', {
+                  source_component: 'CompactEstimateCard_DirectButton',
+                  vehicle_category: vehicleType,
+                })
+              }
+              className="min-h-[44px] inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-[#E6F7EB] hover:bg-[#CBE5D4] text-[#0B3829] border border-[#0D6838]/30 font-heading text-xs font-bold transition-colors"
+            >
+              <MessageSquare className="w-3.5 h-3.5 text-[#0D6838]" />
+              <span>WhatsApp Us</span>
+            </a>
+
+            <a
+              href={buildTelLink(config.phoneDial)}
+              onClick={() =>
+                trackGA4Event('click_phone', {
+                  source_component: 'CompactEstimateCard_DirectButton',
+                  vehicle_category: vehicleType,
+                })
+              }
+              className="min-h-[44px] inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-[#F4FAF6] hover:bg-[#E6F7EB] text-[#0B3829] border border-[#CBE5D4] font-heading text-xs font-bold transition-colors"
+            >
+              <PhoneCall className="w-3.5 h-3.5 text-[#0D6838]" />
+              <span>Call Now</span>
+            </a>
+          </div>
+
+          {/* Short Privacy Note */}
+          <p className="text-[10px] text-[#4F6659] text-center leading-snug pt-0.5">
+            Privacy Note: Your details are used only to coordinate your two-wheeler valuation and
+            doorstep pickup. Never shared or sold.
+          </p>
         </form>
       )}
     </div>

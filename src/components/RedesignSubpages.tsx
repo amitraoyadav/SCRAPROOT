@@ -26,6 +26,14 @@ import {
 } from '../config/redesignData';
 import { GUIDES_DATA } from '../config/seo30PagesData';
 import {
+  TWO_WHEELER_MODEL_PROFILES,
+  trackScrapRootConversion,
+} from '../config/seoMasterCommandData';
+import {
+  findModelProfileBySlug,
+  trackGA4Event,
+} from '../config/finalSeoEngineData';
+import {
   BusinessConfig,
   SERVICE_AREA_CARDS,
   buildWhatsAppLink,
@@ -49,6 +57,8 @@ interface RedesignSubpagesProps {
   onUpdateMedia: (updates: Partial<BusinessConfig['mediaAssets']>) => void;
   bookingPresetCategory?: string;
   bookingPresetCity?: string;
+  activeModelSlug?: string | null;
+  onOpenModel?: (slug: string | null) => void;
 }
 
 export const RedesignSubpages: React.FC<RedesignSubpagesProps> = ({
@@ -60,9 +70,17 @@ export const RedesignSubpages: React.FC<RedesignSubpagesProps> = ({
   onUpdateMedia,
   bookingPresetCategory,
   bookingPresetCity,
+  activeModelSlug,
+  onOpenModel,
 }) => {
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const [contactFormMode, setContactFormMode] = useState<'compact' | 'wizard' | 'direct'>('compact');
+  const [selectedBrandFilter, setSelectedBrandFilter] = useState<string>('All');
+  const [selectedModelSlug, setSelectedModelSlug] = useState<string | null>(null);
+  const [reviewCustomerName, setReviewCustomerName] = useState('');
+  const [reviewCustomerPhone, setReviewCustomerPhone] = useState('');
+  const [reviewVehicleModel, setReviewVehicleModel] = useState('');
+  const [reviewGoogleLink, setReviewGoogleLink] = useState('https://g.page/r/scrap-root-mayapuri/review');
   const meta = PAGE_SEO_REGISTRY[pageId];
 
   const breadcrumbSchema = {
@@ -225,22 +243,27 @@ export const RedesignSubpages: React.FC<RedesignSubpagesProps> = ({
           </div>
         </section>
 
-        {/* Sub-Navigation Switcher for All 6 Vehicle Category Pages */}
-        <div className="bg-white border-b border-[#D9E2D9] py-3">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-2 overflow-x-auto">
+        {/* Sub-Navigation Switcher for All Service & Price Guide Pages */}
+        <div className="bg-white border-b border-[#D9E2D9] py-2.5">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-1.5 overflow-x-auto">
             {(
               [
                 'two-wheeler-scrapping',
                 'bike-scrapping',
                 'scooty-scrapping',
                 'motorcycle-scrapping',
+                'scooter-recycling',
+                'old-vehicle-pickup',
+                'bike-scrap-price-guide',
+                'scooty-scrap-price-guide',
+                'model-guides',
               ] as PageId[]
             ).map((sid) => (
               <button
                 key={sid}
                 type="button"
                 onClick={() => onNavigatePage(sid)}
-                className={`px-4 py-2 text-xs font-heading font-bold rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`px-3 py-1.5 text-[11px] font-heading font-bold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   sid === pageId
                     ? 'bg-[#102A24] text-[#C7F36B]'
                     : 'bg-[#F5F2E9] text-[#18211D] hover:bg-[#D9E2D9]'
@@ -537,13 +560,27 @@ export const RedesignSubpages: React.FC<RedesignSubpagesProps> = ({
             <div className="lg:col-span-6">
               <CompactEstimateCard
                 config={config}
-                presetCategory={pageId === 'scooty-scrap-dealer-delhi' ? 'Scooty' : 'Bike'}
+                presetCategory={
+                  pageId === 'scooty-scrap-dealer-delhi' ||
+                  pageId === 'scooty-scrapping-noida' ||
+                  pageId === 'scooty-scrapping-ghaziabad' ||
+                  pageId === 'scooty-scrapping-gurugram'
+                    ? 'Scooty'
+                    : 'Bike'
+                }
                 presetCity={
                   loc.cityName.includes('Delhi') ||
                   loc.cityName.includes('Mayapuri') ||
                   loc.cityName.includes('Dwarka') ||
-                  loc.cityName.includes('Najafgarh')
+                  loc.cityName.includes('Najafgarh') ||
+                  loc.cityName.includes('Uttam Nagar')
                     ? 'Delhi'
+                    : loc.cityName.includes('Noida') && !loc.cityName.includes('Greater')
+                    ? 'Noida'
+                    : loc.cityName.includes('Ghaziabad') || loc.cityName.includes('Indirapuram')
+                    ? 'Ghaziabad'
+                    : loc.cityName.includes('Gurugram')
+                    ? 'Gurugram'
                     : loc.cityName
                 }
               />
@@ -551,9 +588,9 @@ export const RedesignSubpages: React.FC<RedesignSubpagesProps> = ({
           </div>
         </section>
 
-        {/* Location Sub-Switcher Across All 10 Local SEO Pages */}
-        <div className="bg-white border-b border-[#D9E2D9] py-3">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-2 overflow-x-auto">
+        {/* Location Sub-Switcher Across All 15 City & Local SEO Pages */}
+        <div className="bg-white border-b border-[#D9E2D9] py-2.5">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-1.5 overflow-x-auto">
             {(
               [
                 'delhi-scrapping',
@@ -561,10 +598,15 @@ export const RedesignSubpages: React.FC<RedesignSubpagesProps> = ({
                 'mayapuri-scrapping',
                 'dwarka-scrapping',
                 'najafgarh-scrapping',
+                'uttam-nagar-scrapping',
                 'noida-scrapping',
-                'ghaziabad-scrapping',
-                'gurugram-scrapping',
+                'scooty-scrapping-noida',
                 'greater-noida-scrapping',
+                'ghaziabad-scrapping',
+                'scooty-scrapping-ghaziabad',
+                'indirapuram-scrapping',
+                'gurugram-scrapping',
+                'scooty-scrapping-gurugram',
                 'faridabad-scrapping',
               ] as PageId[]
             ).map((lid) => (
@@ -572,7 +614,7 @@ export const RedesignSubpages: React.FC<RedesignSubpagesProps> = ({
                 key={lid}
                 type="button"
                 onClick={() => onNavigatePage(lid)}
-                className={`px-3.5 py-2 text-xs font-heading font-bold rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`px-3 py-1.5 text-[11px] font-heading font-bold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   lid === pageId
                     ? 'bg-[#102A24] text-[#C7F36B]'
                     : 'bg-[#F5F2E9] text-[#18211D] hover:bg-[#D9E2D9]'
@@ -648,20 +690,124 @@ export const RedesignSubpages: React.FC<RedesignSubpagesProps> = ({
                 </h3>
                 <div className="space-y-2">
                   {relatedGuides.map((g) => (
-                    <button
+                    <a
                       key={g.slug}
-                      type="button"
-                      onClick={() => onOpenGuide(g.slug)}
+                      href={`/guides/${g.slug}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onOpenGuide(g.slug);
+                      }}
                       className="w-full p-3 rounded-xl bg-[#EFF9F2] hover:bg-[#E2F4E7] border border-[#CBE5D4] flex items-center justify-between text-left cursor-pointer"
                     >
                       <span className="font-heading text-xs font-bold text-[#072318]">
                         {g.title}
                       </span>
                       <ArrowRight className="w-3.5 h-3.5 text-[#0D6838] shrink-0" />
-                    </button>
+                    </a>
                   ))}
                 </div>
               </div>
+            </div>
+          </div>
+
+          {/* Phase 4 Crawlable Internal Links: Model Guides, Price Guides, Related City Pages & Blog Articles */}
+          <div className="bg-white border border-[#D9E2D9] rounded-2xl p-5 sm:p-6 space-y-3">
+            <h2 className="font-heading text-base sm:text-lg font-bold text-[#102A24]">
+              Explore {loc.cityName} Two-Wheeler Model Valuation, Price Guides &amp; Resources
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+              <a
+                href="/guides/bike-scrap-price-guide"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigatePage('bike-scrap-price-guide');
+                }}
+                className="p-2.5 rounded-xl bg-[#F5F2E9] hover:bg-[#E6F7EB] border border-[#D9E2D9] font-heading font-bold text-[#072318] flex items-center justify-between"
+              >
+                <span>Old Bike Scrap Price Guide in {loc.cityName}</span>
+                <ArrowRight className="w-3.5 h-3.5 text-[#0D6838] shrink-0" />
+              </a>
+              <a
+                href="/guides/scooty-scrap-price-guide"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigatePage('scooty-scrap-price-guide');
+                }}
+                className="p-2.5 rounded-xl bg-[#F5F2E9] hover:bg-[#E6F7EB] border border-[#D9E2D9] font-heading font-bold text-[#072318] flex items-center justify-between"
+              >
+                <span>Scooty Scrap Price &amp; Valuation Factors</span>
+                <ArrowRight className="w-3.5 h-3.5 text-[#0D6838] shrink-0" />
+              </a>
+              <a
+                href="/models/honda-activa-scrapping"
+                onClick={(e) => {
+                  e.preventDefault();
+                  if (onOpenModel) onOpenModel('honda-activa-scrapping');
+                  else onNavigatePage('model-guides');
+                }}
+                className="p-2.5 rounded-xl bg-[#F5F2E9] hover:bg-[#E6F7EB] border border-[#D9E2D9] font-heading font-bold text-[#072318] flex items-center justify-between"
+              >
+                <span>Honda Activa Scrapping Guide</span>
+                <ArrowRight className="w-3.5 h-3.5 text-[#0D6838] shrink-0" />
+              </a>
+              <a
+                href="/models/hero-splendor-scrapping"
+                onClick={(e) => {
+                  e.preventDefault();
+                  if (onOpenModel) onOpenModel('hero-splendor-scrapping');
+                  else onNavigatePage('model-guides');
+                }}
+                className="p-2.5 rounded-xl bg-[#F5F2E9] hover:bg-[#E6F7EB] border border-[#D9E2D9] font-heading font-bold text-[#072318] flex items-center justify-between"
+              >
+                <span>Hero Splendor Scrap Valuation Guide</span>
+                <ArrowRight className="w-3.5 h-3.5 text-[#0D6838] shrink-0" />
+              </a>
+              <a
+                href="/models/bajaj-pulsar-scrapping"
+                onClick={(e) => {
+                  e.preventDefault();
+                  if (onOpenModel) onOpenModel('bajaj-pulsar-scrapping');
+                  else onNavigatePage('model-guides');
+                }}
+                className="p-2.5 rounded-xl bg-[#F5F2E9] hover:bg-[#E6F7EB] border border-[#D9E2D9] font-heading font-bold text-[#072318] flex items-center justify-between"
+              >
+                <span>Bajaj Pulsar Scrapping &amp; Pickup</span>
+                <ArrowRight className="w-3.5 h-3.5 text-[#0D6838] shrink-0" />
+              </a>
+              <a
+                href="/models/tvs-jupiter-scrapping"
+                onClick={(e) => {
+                  e.preventDefault();
+                  if (onOpenModel) onOpenModel('tvs-jupiter-scrapping');
+                  else onNavigatePage('model-guides');
+                }}
+                className="p-2.5 rounded-xl bg-[#F5F2E9] hover:bg-[#E6F7EB] border border-[#D9E2D9] font-heading font-bold text-[#072318] flex items-center justify-between"
+              >
+                <span>TVS Jupiter Scooter Scrapping Guide</span>
+                <ArrowRight className="w-3.5 h-3.5 text-[#0D6838] shrink-0" />
+              </a>
+              <a
+                href="/blog/how-bike-scrapping-works-in-delhi"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onOpenArticle('how-bike-scrapping-works-in-delhi');
+                }}
+                className="p-2.5 rounded-xl bg-[#F5F2E9] hover:bg-[#E6F7EB] border border-[#D9E2D9] font-heading font-bold text-[#072318] flex items-center justify-between"
+              >
+                <span>How Two-Wheeler Scrapping Works in Delhi NCR</span>
+                <ArrowRight className="w-3.5 h-3.5 text-[#0D6838] shrink-0" />
+              </a>
+              <a
+                href="/blog/bike-scrap-value-calculation-factors"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onOpenArticle('bike-scrap-value-calculation-factors');
+                }}
+                className="p-2.5 rounded-xl bg-[#F5F2E9] hover:bg-[#E6F7EB] border border-[#D9E2D9] font-heading font-bold text-[#072318] flex items-center justify-between"
+              >
+                <span>Bike &amp; Scooty Scrap Value Calculation Factors</span>
+                <ArrowRight className="w-3.5 h-3.5 text-[#0D6838] shrink-0" />
+              </a>
             </div>
           </div>
 
@@ -1278,6 +1424,698 @@ export const RedesignSubpages: React.FC<RedesignSubpagesProps> = ({
               />
             </div>
           </div>
+        </div>
+      </div>
+    );
+  }
+
+  // PAGE: 23 MODEL-SPECIFIC TWO-WHEELER SEO GUIDES (/models and /models/:slug)
+  if (pageId === 'model-guides') {
+    const dedicatedModel = findModelProfileBySlug(activeModelSlug);
+
+    // DEDICATED INDIVIDUAL MODEL SEO PAGE (/models/:slug)
+    if (dedicatedModel) {
+      const relatedModels = TWO_WHEELER_MODEL_PROFILES.filter(
+        (m) => m.slug !== dedicatedModel.slug && (m.brand === dedicatedModel.brand || m.category === dedicatedModel.category)
+      ).slice(0, 6);
+
+      const mainServicePageId: PageId =
+        dedicatedModel.category === 'Scooty' ? 'scooty-scrapping' : 'bike-scrapping';
+      const priceGuidePageId: PageId =
+        dedicatedModel.category === 'Scooty'
+          ? 'scooty-scrap-price-guide'
+          : 'bike-scrap-price-guide';
+
+      const modelFaqs = [
+        {
+          q: `How is the scrap value of an old ${dedicatedModel.modelName} calculated in Delhi NCR?`,
+          a: `Your ${dedicatedModel.modelName} (${dedicatedModel.approxKerbWeightRange} approximate kerb weight, ${dedicatedModel.bodyConstruction}) scrap valuation is determined transparently based on chassis and engine completeness, condition (${dedicatedModel.conditionAcceptance}), document availability, and pickup locality across Delhi NCR.`,
+        },
+        {
+          q: `Can SCRAP ROOT pick up a non-running or accidental ${dedicatedModel.modelName}?`,
+          a: `Yes. ${dedicatedModel.conditionAcceptance}. Our pickup team loads non-running ${dedicatedModel.modelName} vehicles directly from your doorstep across confirmed Delhi NCR localities.`,
+        },
+        {
+          q: `What documents are required to scrap a ${dedicatedModel.modelName}?`,
+          a: `Required documents include: ${dedicatedModel.documentRequirements.join(', ')}. You receive a written Vehicle Handover Acknowledgement and doorstep payment at pickup.`,
+        },
+      ];
+
+      const modelGraphSchema = {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'Service',
+            '@id': `https://scraproot.in/models/${dedicatedModel.slug}#service`,
+            name: `${dedicatedModel.modelName} Scrapping & Doorstep Pickup in Delhi NCR`,
+            serviceType: `${dedicatedModel.category} Scrapping and Recycling`,
+            provider: {
+              '@id': 'https://scraproot.in/#organization',
+            },
+            areaServed: ['Delhi', 'Noida', 'Greater Noida', 'Ghaziabad', 'Gurugram', 'Faridabad'],
+            description: dedicatedModel.eligibilitySummary,
+          },
+          {
+            '@type': 'BreadcrumbList',
+            '@id': `https://scraproot.in/models/${dedicatedModel.slug}#breadcrumb`,
+            itemListElement: [
+              {
+                '@type': 'ListItem',
+                position: 1,
+                name: 'Home',
+                item: 'https://scraproot.in/',
+              },
+              {
+                '@type': 'ListItem',
+                position: 2,
+                name: '23 Two-Wheeler Model Valuation Guides',
+                item: 'https://scraproot.in/models',
+              },
+              {
+                '@type': 'ListItem',
+                position: 3,
+                name: `${dedicatedModel.modelName} Scrapping Guide`,
+                item: `https://scraproot.in/models/${dedicatedModel.slug}`,
+              },
+            ],
+          },
+          {
+            '@type': 'FAQPage',
+            '@id': `https://scraproot.in/models/${dedicatedModel.slug}#faq`,
+            mainEntity: modelFaqs.map((f) => ({
+              '@type': 'Question',
+              name: f.q,
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: f.a,
+              },
+            })),
+          },
+        ],
+      };
+
+      return (
+        <div className="bg-[#F5F2E9] min-h-screen pb-20">
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(modelGraphSchema) }}
+          />
+          <div className="bg-white border-b border-[#D9E2D9] py-3.5">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-3">
+              <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#77827A] overflow-x-auto">
+                <a
+                  href="/"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigatePage('home');
+                  }}
+                  className="inline-flex items-center gap-1 font-heading font-bold text-[#176B52] hover:underline shrink-0"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Home</span>
+                </a>
+                <span aria-hidden="true">/</span>
+                <a
+                  href="/models"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    if (onOpenModel) onOpenModel(null);
+                    else onNavigatePage('model-guides');
+                  }}
+                  className="font-heading font-bold text-[#176B52] hover:underline shrink-0"
+                >
+                  23 Model Guides
+                </a>
+                <span aria-hidden="true">/</span>
+                <span className="font-semibold text-[#18211D] truncate">
+                  {dedicatedModel.modelName} Scrapping
+                </span>
+              </nav>
+              <a
+                href="/models"
+                onClick={(e) => {
+                  e.preventDefault();
+                  if (onOpenModel) onOpenModel(null);
+                }}
+                className="px-3.5 py-1.5 text-xs font-heading font-bold text-[#102A24] bg-[#C7F36B] hover:bg-[#b8e855] rounded-lg transition-colors shrink-0"
+              >
+                ← View All 23 Model Guides
+              </a>
+            </div>
+          </div>
+
+          <section className="bg-gradient-to-b from-[#072318] to-[#0B3829] text-white py-8 sm:py-10 border-b border-[#176B52]/40">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              <div className="lg:col-span-6 space-y-3">
+                <span className="font-mono-num text-[10px] font-bold tracking-widest uppercase text-[#C7F36B]">
+                  {dedicatedModel.brand} {dedicatedModel.category} SCRAPPING GUIDE · DELHI NCR
+                </span>
+                <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                  {dedicatedModel.modelName} Scrapping in Delhi NCR — Scrap Value, Pickup &amp; Documents
+                </h1>
+                <p className="text-xs sm:text-sm text-white/85 leading-relaxed">
+                  {dedicatedModel.eligibilitySummary} Approximate kerb weight:{' '}
+                  <strong className="text-[#C7F36B]">{dedicatedModel.approxKerbWeightRange}</strong> (
+                  {dedicatedModel.bodyConstruction}).
+                </p>
+                <div className="rounded-xl bg-[#0B3829]/90 border border-[#36A66A]/50 px-3.5 py-2.5 flex items-center gap-2.5">
+                  <ShieldCheck className="w-4 h-4 text-[#C7F36B] shrink-0" />
+                  <p className="text-xs text-white/95">
+                    <strong className="text-[#C7F36B]">100% NO-MISUSE COMMITMENT:</strong>{' '}
+                    {dedicatedModel.noMisuseNote}
+                  </p>
+                </div>
+              </div>
+              <div className="lg:col-span-6">
+                <CompactEstimateCard
+                  config={config}
+                  presetCategory={dedicatedModel.category}
+                />
+              </div>
+            </div>
+          </section>
+
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-8">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div className="lg:col-span-7 bg-white border border-[#D9E2D9] rounded-2xl p-6 space-y-5">
+                <h2 className="font-heading text-xl font-bold text-[#102A24]">
+                  {dedicatedModel.modelName} Scrap Valuation &amp; Metal Recovery Factors
+                </h2>
+                <p className="text-xs sm:text-sm text-[#526058] leading-relaxed">
+                  SCRAP ROOT calculates your {dedicatedModel.modelName} scrap offer based on actual
+                  recoverable metal weight ({dedicatedModel.approxKerbWeightRange}), structural
+                  completeness, and verified ownership records:
+                </p>
+                <div className="space-y-3">
+                  {dedicatedModel.valuationFactors.map((vf) => (
+                    <div
+                      key={vf}
+                      className="p-3.5 rounded-xl bg-[#F5F2E9] border border-[#D9E2D9] flex items-start gap-2.5"
+                    >
+                      <CheckCircle2 className="w-4 h-4 text-[#0D6838] shrink-0 mt-0.5" />
+                      <div>
+                        <h3 className="font-heading text-xs sm:text-sm font-bold text-[#18211D]">
+                          {vf}
+                        </h3>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="pt-2 space-y-2">
+                  <h2 className="font-heading text-lg font-bold text-[#102A24]">
+                    Accepted Condition &amp; Doorstep Pickup Procedure
+                  </h2>
+                  <p className="text-xs sm:text-sm text-[#526058] leading-relaxed">
+                    <strong className="text-[#18211D]">Condition Accepted:</strong>{' '}
+                    {dedicatedModel.conditionAcceptance}.
+                  </p>
+                  <p className="text-xs sm:text-sm text-[#526058] leading-relaxed">
+                    <strong className="text-[#18211D]">Doorstep Pickup Procedure:</strong>{' '}
+                    {dedicatedModel.pickupProcedure}
+                  </p>
+                </div>
+              </div>
+
+              <div className="lg:col-span-5 bg-white border border-[#D9E2D9] rounded-2xl p-6 space-y-5">
+                <div>
+                  <h2 className="font-heading text-lg font-bold text-[#102A24] mb-3">
+                    Required Documents for {dedicatedModel.modelName}
+                  </h2>
+                  <ul className="space-y-2 text-xs sm:text-sm text-[#18211D]">
+                    {dedicatedModel.documentRequirements.map((docItem) => (
+                      <li key={docItem} className="flex items-start gap-2">
+                        <FileCheck2 className="w-4 h-4 text-[#0D6838] shrink-0 mt-0.5" />
+                        <span>{docItem}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* Phase 4 Crawlable Internal Links from Model Page */}
+                <div className="pt-4 border-t border-[#D9E2D9] space-y-2.5">
+                  <h3 className="font-heading text-sm font-bold text-[#102A24]">
+                    Main Services, Price Guides &amp; Documentation Links
+                  </h3>
+                  <div className="space-y-2 text-xs">
+                    <a
+                      href={PAGE_SEO_REGISTRY[mainServicePageId].canonicalPath}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onNavigatePage(mainServicePageId);
+                      }}
+                      className="w-full p-2.5 rounded-xl bg-[#EFF9F2] hover:bg-[#E2F4E7] border border-[#CBE5D4] font-heading font-bold text-[#072318] flex items-center justify-between"
+                    >
+                      <span>{PAGE_SEO_REGISTRY[mainServicePageId].label} Service Page</span>
+                      <ArrowRight className="w-3.5 h-3.5 text-[#0D6838]" />
+                    </a>
+                    <a
+                      href={PAGE_SEO_REGISTRY[priceGuidePageId].canonicalPath}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onNavigatePage(priceGuidePageId);
+                      }}
+                      className="w-full p-2.5 rounded-xl bg-[#EFF9F2] hover:bg-[#E2F4E7] border border-[#CBE5D4] font-heading font-bold text-[#072318] flex items-center justify-between"
+                    >
+                      <span>{PAGE_SEO_REGISTRY[priceGuidePageId].label}</span>
+                      <ArrowRight className="w-3.5 h-3.5 text-[#0D6838]" />
+                    </a>
+                    <a
+                      href="/guides/two-wheeler-scrapping-documents"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onOpenGuide('two-wheeler-scrapping-documents');
+                      }}
+                      className="w-full p-2.5 rounded-xl bg-[#EFF9F2] hover:bg-[#E2F4E7] border border-[#CBE5D4] font-heading font-bold text-[#072318] flex items-center justify-between"
+                    >
+                      <span>Two-Wheeler Scrapping Document Checklist Guide</span>
+                      <ArrowRight className="w-3.5 h-3.5 text-[#0D6838]" />
+                    </a>
+                    <a
+                      href="/guides/how-two-wheeler-rc-cancellation-works"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onOpenGuide('how-two-wheeler-rc-cancellation-works');
+                      }}
+                      className="w-full p-2.5 rounded-xl bg-[#EFF9F2] hover:bg-[#E2F4E7] border border-[#CBE5D4] font-heading font-bold text-[#072318] flex items-center justify-between"
+                    >
+                      <span>How Two-Wheeler RC Cancellation Works</span>
+                      <ArrowRight className="w-3.5 h-3.5 text-[#0D6838]" />
+                    </a>
+                  </div>
+                </div>
+
+                <div className="pt-3 border-t border-[#D9E2D9] space-y-2">
+                  <h3 className="font-heading text-xs font-bold uppercase text-[#526058]">
+                    Delhi NCR Pickup Locations for {dedicatedModel.modelName}
+                  </h3>
+                  <div className="flex flex-wrap gap-1.5 text-[11px]">
+                    {(
+                      [
+                        'delhi-scrapping',
+                        'mayapuri-scrapping',
+                        'dwarka-scrapping',
+                        'noida-scrapping',
+                        'ghaziabad-scrapping',
+                        'gurugram-scrapping',
+                      ] as PageId[]
+                    ).map((cid) => (
+                      <a
+                        key={cid}
+                        href={PAGE_SEO_REGISTRY[cid].canonicalPath}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          onNavigatePage(cid);
+                        }}
+                        className="px-2.5 py-1 rounded-lg bg-[#F5F2E9] hover:bg-[#D9E2D9] text-[#102A24] font-heading font-bold border border-[#D9E2D9]"
+                      >
+                        {PAGE_SEO_REGISTRY[cid].label}
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Model FAQs */}
+            <div className="bg-white border border-[#D9E2D9] rounded-2xl p-6 space-y-4">
+              <h2 className="font-heading text-xl font-bold text-[#102A24]">
+                Frequently Asked Questions — {dedicatedModel.modelName} Scrapping
+              </h2>
+              <div className="space-y-3">
+                {modelFaqs.map((faq) => (
+                  <div
+                    key={faq.q}
+                    className="p-4 rounded-xl bg-[#F5F2E9]/70 border border-[#D9E2D9] space-y-1.5"
+                  >
+                    <h3 className="font-heading text-sm font-bold text-[#18211D]">{faq.q}</h3>
+                    <p className="text-xs sm:text-sm text-[#526058] leading-relaxed">{faq.a}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Related Two-Wheeler Model Guides */}
+            <div className="bg-white border border-[#D9E2D9] rounded-2xl p-6 space-y-4">
+              <h2 className="font-heading text-xl font-bold text-[#102A24]">
+                Related {dedicatedModel.brand} &amp; {dedicatedModel.category} Scrapping Model Guides
+              </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {relatedModels.map((rm) => (
+                  <a
+                    key={rm.slug}
+                    href={`/models/${rm.slug}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      if (onOpenModel) onOpenModel(rm.slug);
+                    }}
+                    className="p-3.5 rounded-xl bg-[#F5F2E9] hover:bg-[#EFF9F2] border border-[#D9E2D9] flex items-center justify-between gap-2"
+                  >
+                    <div>
+                      <p className="font-mono-num text-[10px] font-bold text-[#0D6838]">
+                        {rm.brand} · {rm.approxKerbWeightRange}
+                      </p>
+                      <h3 className="font-heading text-xs sm:text-sm font-bold text-[#102A24]">
+                        {rm.modelName} Scrapping Guide
+                      </h3>
+                    </div>
+                    <ArrowRight className="w-4 h-4 text-[#0D6838] shrink-0" />
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    const brands = ['All', 'Honda', 'TVS', 'Hero', 'Bajaj', 'Suzuki', 'Yamaha', 'Royal Enfield'];
+    const filteredModels =
+      selectedBrandFilter === 'All'
+        ? TWO_WHEELER_MODEL_PROFILES
+        : TWO_WHEELER_MODEL_PROFILES.filter((m) => m.brand === selectedBrandFilter);
+    const activeModel =
+      TWO_WHEELER_MODEL_PROFILES.find((m) => m.slug === selectedModelSlug) || filteredModels[0];
+
+    return (
+      <div className="bg-[#F5F2E9] min-h-screen pb-20">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+        />
+        {renderBreadcrumbBar()}
+
+        <section className="bg-gradient-to-b from-[#072318] to-[#0B3829] text-white py-8 sm:py-10 border-b border-[#176B52]/40">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div className="lg:col-span-6 space-y-3">
+              <span className="font-mono-num text-[10px] font-bold tracking-widest uppercase text-[#C7F36B]">
+                SECTION 4 · 23 POPULAR TWO-WHEELER MODEL VALUATION GUIDES
+              </span>
+              <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                MODEL-SPECIFIC BIKE &amp; SCOOTY SCRAPPING GUIDES — DELHI NCR
+              </h1>
+              <p className="text-xs sm:text-sm text-white/85 leading-relaxed">
+                Explore model-by-model eligibility, kerb-weight scrap valuation factors, condition
+                rules, required documents, and doorstep pickup procedure for Honda, TVS, Hero,
+                Bajaj, Suzuki, Yamaha, and Royal Enfield two-wheelers.
+              </p>
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {brands.map((b) => (
+                  <button
+                    key={b}
+                    type="button"
+                    onClick={() => {
+                      setSelectedBrandFilter(b);
+                      setSelectedModelSlug(null);
+                    }}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-heading font-bold transition-colors cursor-pointer ${
+                      selectedBrandFilter === b
+                        ? 'bg-[#C7F36B] text-[#072318]'
+                        : 'bg-white/10 text-white hover:bg-white/20'
+                    }`}
+                  >
+                    {b}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="lg:col-span-6">
+              <CompactEstimateCard
+                config={config}
+                presetCategory={activeModel ? activeModel.category : 'Bike'}
+              />
+            </div>
+          </div>
+        </section>
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {filteredModels.map((model) => (
+              <article
+                key={model.slug}
+                className="bg-white border border-[#D9E2D9] rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-3 hover:border-[#0D6838] transition-colors"
+              >
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="px-2 py-0.5 rounded bg-[#EFF9F2] text-[#0D6838] font-mono-num text-[10px] font-bold">
+                      {model.brand} · {model.category}
+                    </span>
+                    <span className="font-mono-num text-[10px] font-bold text-[#526058]">
+                      Kerb Weight: {model.approxKerbWeightRange}
+                    </span>
+                  </div>
+                  <h2 className="font-heading text-sm sm:text-base font-bold text-[#102A24]">
+                    <a
+                      href={`/models/${model.slug}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        if (onOpenModel) onOpenModel(model.slug);
+                      }}
+                      className="hover:text-[#0D6838] hover:underline"
+                    >
+                      {model.modelName} Scrapping Guide
+                    </a>
+                  </h2>
+                  <p className="text-[11px] text-[#526058] leading-relaxed">
+                    <strong className="text-[#18211D]">Eligibility:</strong> {model.eligibilitySummary}
+                  </p>
+                  <div className="p-2.5 rounded-xl bg-[#F5F2E9] border border-[#D9E2D9] space-y-1">
+                    <p className="font-heading text-[11px] font-bold text-[#102A24]">
+                      Scrap Valuation Factors ({model.bodyConstruction}):
+                    </p>
+                    <ul className="space-y-0.5 text-[11px] text-[#526058]">
+                      {model.valuationFactors.map((vf) => (
+                        <li key={vf} className="flex items-start gap-1.5">
+                          <span className="text-[#0D6838] font-bold">•</span>
+                          <span>{vf}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  <p className="text-[11px] text-[#526058]">
+                    <strong className="text-[#18211D]">Condition Accepted:</strong>{' '}
+                    {model.conditionAcceptance}
+                  </p>
+                  <p className="text-[11px] text-[#526058]">
+                    <strong className="text-[#18211D]">Documents:</strong>{' '}
+                    {model.documentRequirements.join(' · ')}
+                  </p>
+                  <p className="text-[11px] text-[#0D6838] font-semibold">
+                    ✓ {model.noMisuseNote}
+                  </p>
+                </div>
+
+                <div className="pt-2 border-t border-[#D9E2D9] grid grid-cols-2 gap-2">
+                  <a
+                    href={`/models/${model.slug}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      if (onOpenModel) onOpenModel(model.slug);
+                    }}
+                    className="py-2 px-2.5 rounded-lg bg-[#EFF9F2] hover:bg-[#E2F4E7] border border-[#CBE5D4] text-[#072318] font-heading text-[11px] font-bold text-center transition-colors"
+                  >
+                    Full {model.brand} Guide →
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      trackScrapRootConversion('ViewContent', {
+                        vehicleCategory: model.modelName,
+                        city: 'Delhi NCR',
+                        sourceComponent: 'ModelGuidesCatalog',
+                      });
+                      trackGA4Event('vehicle_category_selection', {
+                        vehicle_category: model.category,
+                        model_slug: model.slug,
+                      });
+                      onNavigatePage('contact', model.category);
+                    }}
+                    className="py-2 px-2.5 rounded-lg bg-[#0D6838] hover:bg-[#094D29] text-white font-heading text-[11px] font-bold transition-colors cursor-pointer"
+                  >
+                    Get Scrap Quote
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // PAGE 14: CUSTOMER REVIEWS & POST-PICKUP REVIEW REQUEST WORKFLOW (/customer-reviews)
+  if (pageId === 'customer-reviews') {
+    const postPickupWhatsAppText = `Namaste ${
+      reviewCustomerName.trim() || 'Sir/Madam'
+    }, thank you for choosing SCRAP ROOT (E-114, Mayapuri, New Delhi) for retiring your old ${
+      reviewVehicleModel.trim() || 'two-wheeler'
+    } under our 100% No-Misuse Commitment. Your handover and doorstep pickup are complete. We would be grateful if you could share your genuine feedback on our official Google profile: ${reviewGoogleLink}`;
+
+    const customerPhoneDigits = reviewCustomerPhone.replace(/\D/g, '').slice(-10);
+    const postPickupReviewHref =
+      customerPhoneDigits.length === 10
+        ? `https://wa.me/91${customerPhoneDigits}?text=${encodeURIComponent(postPickupWhatsAppText)}`
+        : buildWhatsAppLink(config.whatsappNumber, postPickupWhatsAppText);
+
+    return (
+      <div className="bg-[#F5F2E9] min-h-screen pb-20">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+        />
+        {renderBreadcrumbBar()}
+
+        <section className="bg-[#102A24] text-white py-10 sm:py-12 border-b border-[#176B52]/40">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-3">
+            <span className="font-mono-num text-[10px] font-bold tracking-widest uppercase text-[#C7F36B]">
+              SECTION 9 · VERIFIED CUSTOMER REVIEWS &amp; ETHICAL FEEDBACK POLICY
+            </span>
+            <h1 className="font-heading text-2xl sm:text-4xl font-bold text-white tracking-tight">
+              VERIFIED CUSTOMER REVIEWS &amp; POST-PICKUP FEEDBACK.
+            </h1>
+            <p className="text-xs sm:text-sm text-white/85 max-w-3xl leading-relaxed">
+              SCRAP ROOT follows a strict zero-fabrication policy: we never publish fake star
+              ratings, invented testimonials, or self-serving aggregate rating schema. Every review
+              on our platform is submitted by a genuine two-wheeler owner after a completed pickup
+              across Delhi NCR.
+            </p>
+          </div>
+        </section>
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            {/* Post-Pickup Review Request Generator (WhatsApp Workflow) */}
+            <div className="lg:col-span-7 bg-white border border-[#D9E2D9] rounded-2xl p-5 sm:p-6 space-y-4">
+              <div>
+                <span className="font-mono-num text-[10px] font-bold uppercase text-[#0D6838]">
+                  POST-PICKUP REVIEW COLLECTION WORKFLOW
+                </span>
+                <h2 className="font-heading text-lg font-bold text-[#102A24] mt-0.5">
+                  Send Post-Pickup Google Review Request via WhatsApp
+                </h2>
+                <p className="text-xs text-[#526058] mt-1">
+                  For SCRAP ROOT pickup executives: generate a personalised WhatsApp review invite
+                  immediately after completing doorstep two-wheeler handover and payment.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-heading text-[11px] font-bold text-[#18211D] mb-1">
+                    Customer Name
+                  </label>
+                  <input
+                    type="text"
+                    value={reviewCustomerName}
+                    onChange={(e) => setReviewCustomerName(e.target.value)}
+                    placeholder="e.g. Rajesh Sharma"
+                    className="w-full px-3 py-2 text-xs rounded-lg border border-[#D9E2D9] bg-[#F5F2E9]/50"
+                  />
+                </div>
+                <div>
+                  <label className="block font-heading text-[11px] font-bold text-[#18211D] mb-1">
+                    Customer 10-Digit Mobile (Optional)
+                  </label>
+                  <input
+                    type="tel"
+                    maxLength={10}
+                    value={reviewCustomerPhone}
+                    onChange={(e) =>
+                      setReviewCustomerPhone(e.target.value.replace(/\D/g, '').slice(0, 10))
+                    }
+                    placeholder="98XXXXXXXX"
+                    className="w-full px-3 py-2 text-xs rounded-lg border border-[#D9E2D9] bg-[#F5F2E9]/50"
+                  />
+                </div>
+                <div>
+                  <label className="block font-heading text-[11px] font-bold text-[#18211D] mb-1">
+                    Scrapped Two-Wheeler Model
+                  </label>
+                  <input
+                    type="text"
+                    value={reviewVehicleModel}
+                    onChange={(e) => setReviewVehicleModel(e.target.value)}
+                    placeholder="e.g. Honda Activa / Hero Splendor"
+                    className="w-full px-3 py-2 text-xs rounded-lg border border-[#D9E2D9] bg-[#F5F2E9]/50"
+                  />
+                </div>
+                <div>
+                  <label className="block font-heading text-[11px] font-bold text-[#18211D] mb-1">
+                    Official Google Review Shortlink
+                  </label>
+                  <input
+                    type="url"
+                    value={reviewGoogleLink}
+                    onChange={(e) => setReviewGoogleLink(e.target.value)}
+                    className="w-full px-3 py-2 text-xs rounded-lg border border-[#D9E2D9] bg-[#F5F2E9]/50"
+                  />
+                </div>
+              </div>
+
+              <div className="p-3 rounded-xl bg-[#EFF9F2] border border-[#CBE5D4] text-xs text-[#072318] space-y-1">
+                <p className="font-mono-num text-[10px] font-bold text-[#0D6838]">
+                  MESSAGE PREVIEW:
+                </p>
+                <p className="leading-relaxed">{postPickupWhatsAppText}</p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <a
+                  href={postPickupReviewHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0D6838] hover:bg-[#094D29] text-white font-heading text-xs font-bold transition-colors"
+                >
+                  <MessageSquare className="w-3.5 h-3.5" />
+                  <span>Send WhatsApp Review Invite</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => onNavigatePage('home')}
+                  className="px-4 py-2.5 rounded-xl bg-[#F5F2E9] hover:bg-[#D9E2D9] text-[#102A24] font-heading text-xs font-bold transition-colors cursor-pointer"
+                >
+                  Submit Feedback on Homepage Review Wall →
+                </button>
+              </div>
+            </div>
+
+            {/* Moderation & Schema Policy Card */}
+            <div className="lg:col-span-5 bg-white border border-[#D9E2D9] rounded-2xl p-5 sm:p-6 space-y-4">
+              <h2 className="font-heading text-lg font-bold text-[#102A24]">
+                Review Moderation &amp; Google Schema Compliance
+              </h2>
+              <ul className="space-y-2.5 text-xs text-[#526058]">
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-[#0D6838] shrink-0 mt-0.5" />
+                  <span>
+                    <strong className="text-[#18211D]">Zero Fabricated Testimonials:</strong> We
+                    never invent customer names, star ratings, or review counts.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-[#0D6838] shrink-0 mt-0.5" />
+                  <span>
+                    <strong className="text-[#18211D]">No Self-Serving AggregateRating Spam:</strong>{' '}
+                    In accordance with Google Search Central structured data rules, we do not inject
+                    unverified AggregateRating JSON-LD on LocalBusiness pages.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-[#0D6838] shrink-0 mt-0.5" />
+                  <span>
+                    <strong className="text-[#18211D]">Handover Receipt Verification:</strong>{' '}
+                    Reviews submitted on our website record the customer’s name, two-wheeler model,
+                    and Delhi NCR pickup locality.
+                  </span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <CustomerTrustSection
+            config={config}
+            onStartEstimate={() => onNavigatePage('contact')}
+          />
         </div>
       </div>
     );
