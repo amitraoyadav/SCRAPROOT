@@ -39,6 +39,7 @@ import {
   buildWhatsAppLink,
   buildTelLink,
 } from '../config/businessConfig';
+import { NCR_282_LOCATION_DATABASE } from '../config/masterNcr240LocationStrategy';
 import { ResilientImage } from './ResilientImage';
 import { CompactEstimateCard } from './CompactEstimateCard';
 import { SmartEnquiryWizard } from './SmartEnquiryWizard';
@@ -81,6 +82,9 @@ export const RedesignSubpages: React.FC<RedesignSubpagesProps> = ({
   const [reviewCustomerPhone, setReviewCustomerPhone] = useState('');
   const [reviewVehicleModel, setReviewVehicleModel] = useState('');
   const [reviewGoogleLink, setReviewGoogleLink] = useState('https://g.page/r/scrap-root-mayapuri/review');
+  const [ncrRegionFilter, setNcrRegionFilter] = useState<string>('All');
+  const [ncrStatusFilter, setNcrStatusFilter] = useState<string>('All');
+  const [ncrSearchQuery, setNcrSearchQuery] = useState<string>('');
   const meta = PAGE_SEO_REGISTRY[pageId];
 
   const breadcrumbSchema = {
@@ -1262,6 +1266,142 @@ export const RedesignSubpages: React.FC<RedesignSubpagesProps> = ({
                       className="px-3.5 py-2 text-xs font-heading font-bold text-[#102A24] bg-[#C7F36B] hover:bg-[#b8e855] rounded-xl cursor-pointer"
                     >
                       Check Pickup Availability
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* 282-Location Delhi NCR Hub-and-Cluster Coverage Directory */}
+          <div className="mt-12 bg-white border border-[#D9E2D9] rounded-2xl p-6 sm:p-8 space-y-6">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#D9E2D9] pb-5">
+              <div className="space-y-1.5 max-w-2xl">
+                <span className="inline-block font-mono-num text-[11px] font-bold uppercase tracking-wider text-[#176B52] bg-[#F5F2E9] px-2.5 py-1 rounded">
+                  Anti-Doorway Hub-and-Cluster Directory • {NCR_282_LOCATION_DATABASE.length} Verified Localities
+                </span>
+                <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-[#18211D]">
+                  Delhi NCR &amp; Surrounding Regions Locality Lookup
+                </h2>
+                <p className="text-xs sm:text-sm text-[#77827A] leading-relaxed">
+                  Instead of publishing hundreds of thin doorway pages, SCRAP ROOT maps {NCR_282_LOCATION_DATABASE.length} genuine neighbourhoods, sectors, and industrial zones across Delhi, Noida, Greater Noida, Ghaziabad, Gurugram, Faridabad, and outer NCR towns to their verified parent city hub with transparent pickup availability status.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  type="text"
+                  value={ncrSearchQuery}
+                  onChange={(e) => setNcrSearchQuery(e.target.value)}
+                  placeholder="Search colony, sector, or PIN code..."
+                  className="px-3.5 py-2 rounded-xl border border-[#D9E2D9] bg-[#F5F2E9]/50 text-xs sm:text-sm text-[#18211D] focus:outline-none focus:border-[#176B52] w-full sm:w-64"
+                />
+                <select
+                  value={ncrStatusFilter}
+                  onChange={(e) => setNcrStatusFilter(e.target.value)}
+                  className="px-3 py-2 rounded-xl border border-[#D9E2D9] bg-white text-xs font-heading font-bold text-[#18211D]"
+                >
+                  <option value="All">All Availability Statuses</option>
+                  <option value="Active service area">Active service area</option>
+                  <option value="Requires operational confirmation">Requires operational confirmation</option>
+                  <option value="Future expansion">Future expansion</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              {[
+                'All',
+                'West Delhi',
+                'South Delhi',
+                'North & Northwest Delhi',
+                'East & Northeast Delhi',
+                'Central & New Delhi',
+                'Noida (Gautam Buddha Nagar)',
+                'Greater Noida & Noida Extension',
+                'Ghaziabad (UP-14)',
+                'Gurugram / Gurgaon (HR-26/98)',
+                'Faridabad (HR-51/29)',
+                'Meerut Corridor',
+                'Sonipat & Kundli Corridor',
+                'Bahadurgarh & Rohtak Corridor',
+                'Outer NCR Expansion Ring',
+              ].map((region) => (
+                <button
+                  key={region}
+                  type="button"
+                  onClick={() => setNcrRegionFilter(region)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-heading font-bold transition-colors cursor-pointer ${
+                    ncrRegionFilter === region
+                      ? 'bg-[#102A24] text-[#C7F36B]'
+                      : 'bg-[#F5F2E9] text-[#18211D] hover:bg-[#E7E2D4]'
+                  }`}
+                >
+                  {region}
+                </button>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[540px] overflow-y-auto pr-1">
+              {NCR_282_LOCATION_DATABASE.filter((loc) => {
+                if (ncrRegionFilter !== 'All' && loc.parentRegion !== ncrRegionFilter) return false;
+                if (ncrStatusFilter !== 'All' && loc.serviceAvailabilityStatus !== ncrStatusFilter) return false;
+                if (ncrSearchQuery.trim()) {
+                  const q = ncrSearchQuery.toLowerCase();
+                  return (
+                    loc.localityName.toLowerCase().includes(q) ||
+                    loc.city.toLowerCase().includes(q) ||
+                    loc.parentRegion.toLowerCase().includes(q) ||
+                    loc.verifiedPostalPin.toLowerCase().includes(q) ||
+                    loc.primaryTargetKeyword.toLowerCase().includes(q)
+                  );
+                }
+                return true;
+              }).map((loc) => (
+                <div
+                  key={loc.locationId}
+                  className="p-4 rounded-xl border border-[#D9E2D9] bg-[#F5F2E9]/40 flex flex-col justify-between gap-3"
+                >
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono-num text-[10px] font-bold uppercase text-[#176B52]">
+                        {loc.parentRegion} • {loc.state}
+                      </span>
+                      <span
+                        className={`text-[10px] font-mono-num font-bold px-2 py-0.5 rounded ${
+                          loc.serviceAvailabilityStatus === 'Active service area'
+                            ? 'bg-[#E5F6EC] text-[#0D6838]'
+                            : loc.serviceAvailabilityStatus === 'Requires operational confirmation'
+                              ? 'bg-amber-100 text-amber-900'
+                              : 'bg-slate-200 text-slate-800'
+                        }`}
+                      >
+                        {loc.serviceAvailabilityStatus}
+                      </span>
+                    </div>
+                    <div className="flex items-baseline justify-between gap-2">
+                      <h3 className="font-heading text-sm font-bold text-[#18211D]">
+                        {loc.localityName}
+                      </h3>
+                      {loc.verifiedPostalPin !== 'Not verified in public index' && (
+                        <span className="font-mono-num text-[11px] text-[#77827A]">
+                          PIN: {loc.verifiedPostalPin}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-[11px] text-[#77827A] leading-snug">
+                      {loc.parentChildRelationship}
+                    </p>
+                  </div>
+                  <div className="pt-2 border-t border-[#D9E2D9]/60 flex items-center justify-between gap-2">
+                    <span className="font-mono-num text-[10px] text-[#77827A] truncate">
+                      Hub: {loc.recommendedLandingPage}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => onNavigatePage('contact', undefined, `${loc.localityName}, ${loc.city}`)}
+                      className="px-2.5 py-1 rounded-lg bg-[#102A24] text-[#C7F36B] font-heading text-[11px] font-bold shrink-0 cursor-pointer"
+                    >
+                      Request Pickup →
                     </button>
                   </div>
                 </div>

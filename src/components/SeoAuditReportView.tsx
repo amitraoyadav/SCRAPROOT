@@ -80,6 +80,11 @@ import {
   maskMobileNumber,
   computePhase16BusinessIntelligence,
 } from '../config/phase16LeadBiEngine';
+import {
+  NCR_282_LOCATION_DATABASE,
+  TWENTY_LOCAL_KEYWORD_TEMPLATES,
+  TEN_MASTER_AGENCY_REPORTS,
+} from '../config/masterNcr240LocationStrategy';
 import { PageId } from '../config/redesignData';
 
 interface SeoAuditReportViewProps {
@@ -145,6 +150,12 @@ export const SeoAuditReportView: React.FC<SeoAuditReportViewProps> = ({
   const [compNameInput, setCompNameInput] = useState<string>('');
   const [compChangeInput, setCompChangeInput] = useState<string>('');
   const [compResponseInput, setCompResponseInput] = useState<string>('');
+
+  // Master NCR 282-Location & 10 Agency Reports Explorer State
+  const [masterLocRegionFilter, setMasterLocRegionFilter] = useState<string>('All');
+  const [masterLocPriorityFilter, setMasterLocPriorityFilter] = useState<string>('All');
+  const [masterLocSearch, setMasterLocSearch] = useState<string>('');
+  const [selectedLocFor20Keywords, setSelectedLocFor20Keywords] = useState<string>('Mayapuri');
 
   const totalUrlsCount = COMPLETE_URL_INVENTORY.length;
   const indexableUrlsCount = COMPLETE_URL_INVENTORY.filter((u) => u.isIndexable).length;
@@ -2840,6 +2851,239 @@ RewriteRule . /index.html [L]`;
                   <li key={c}>• {c}</li>
                 ))}
               </ul>
+            </div>
+          </div>
+        </div>
+
+        {/* MASTER PROJECT: 10 INTERNATIONAL DIGITAL GROWTH AGENCY REPORTS (REPORT 1 – REPORT 10) */}
+        <div className="bg-white border border-[#CBE5D4] rounded-2xl p-5 sm:p-7 space-y-6 shadow-2xs">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#CBE5D4] pb-5">
+            <div className="space-y-1.5">
+              <span className="inline-block font-mono-num text-[11px] font-bold uppercase tracking-wider text-[#0D6838] bg-[#E5F6EC] px-2.5 py-1 rounded">
+                Master Project Deliverable • 10 Executive Agency Reports
+              </span>
+              <h2 className="font-heading text-xl sm:text-2xl font-extrabold text-[#072318]">
+                International SEO &amp; Digital Growth Agency Blueprint (REPORT 1 – REPORT 10)
+              </h2>
+              <p className="text-xs sm:text-sm text-[#4F6659] max-w-3xl">
+                Every recommendation includes Priority, Expected Benefit, Implementation Effort, Required Data, Automation Feasibility, and Success Measurement—while challenging doorway-page assumptions and preserving your verified single physical location at E-114, Mayapuri, New Delhi.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 text-xs font-mono-num">
+              <span className="px-3 py-1.5 rounded-lg bg-[#072318] text-[#C7F36B] font-bold">
+                {NCR_282_LOCATION_DATABASE.length} Verified NCR Locations
+              </span>
+              <span className="px-3 py-1.5 rounded-lg bg-[#F4FAF6] border border-[#CBE5D4] text-[#0D6838] font-bold">
+                {TWENTY_LOCAL_KEYWORD_TEMPLATES.length} Local Keyword Templates
+              </span>
+              <span className="px-3 py-1.5 rounded-lg bg-[#F4FAF6] border border-[#CBE5D4] text-[#0D6838] font-bold">
+                27 Commercial Keyword Pillars
+              </span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {TEN_MASTER_AGENCY_REPORTS.map((rep) => (
+              <div
+                key={rep.reportNumber}
+                className="p-4 sm:p-5 rounded-xl border border-[#CBE5D4] bg-[#F4FAF6]/40 flex flex-col justify-between space-y-3"
+              >
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-mono-num text-xs font-extrabold text-[#0D6838]">
+                      {rep.title}
+                    </span>
+                    <span className="text-[10px] font-mono-num font-bold px-2 py-0.5 rounded bg-[#072318] text-[#C7F36B]">
+                      {rep.priority} • Effort: {rep.implementationEffort}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] bg-white p-2.5 rounded-lg border border-[#CBE5D4]">
+                    <div>
+                      <span className="font-bold text-[#072318]">Expected Benefit:</span>{' '}
+                      <span className="text-[#4F6659]">{rep.expectedBenefit}</span>
+                    </div>
+                    <div>
+                      <span className="font-bold text-[#072318]">Required Data:</span>{' '}
+                      <span className="text-[#4F6659]">{rep.requiredData}</span>
+                    </div>
+                    <div>
+                      <span className="font-bold text-[#072318]">Can Be Automated:</span>{' '}
+                      <span className="text-[#0D6838] font-semibold">{rep.canBeAutomated}</span>
+                    </div>
+                    <div>
+                      <span className="font-bold text-[#072318]">How Success Is Measured:</span>{' '}
+                      <span className="text-[#4F6659]">{rep.successMeasurement}</span>
+                    </div>
+                  </div>
+                </div>
+                <ul className="space-y-1 text-[11px] text-[#072318] pt-1">
+                  {rep.executiveChallengeAndFindings.map((item) => (
+                    <li key={item} className="flex items-start gap-1.5">
+                      <span className="text-[#0D6838] font-bold">✓</span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* MASTER NCR 282-LOCATION DATABASE & 20-TEMPLATE LOCAL KEYWORD ENGINE */}
+        <div className="bg-white border border-[#CBE5D4] rounded-2xl p-5 sm:p-7 space-y-6 shadow-2xs">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#CBE5D4] pb-5">
+            <div className="space-y-1.5">
+              <span className="inline-block font-mono-num text-[11px] font-bold uppercase tracking-wider text-[#0D6838] bg-[#E5F6EC] px-2.5 py-1 rounded">
+                REPORT 2 &amp; REPORT 3 • Geographical SEO Database ({NCR_282_LOCATION_DATABASE.length} Genuine Locations)
+              </span>
+              <h2 className="font-heading text-xl sm:text-2xl font-extrabold text-[#072318]">
+                282-Location Delhi NCR Database &amp; 20-Template Local Keyword Engine
+              </h2>
+              <p className="text-xs sm:text-sm text-[#4F6659] max-w-3xl">
+                Includes West Delhi, South Delhi, North &amp; NW Delhi, East &amp; NE Delhi, Central &amp; New Delhi, Noida, Greater Noida, Ghaziabad, Gurugram, Faridabad, Meerut, Sonipat/Kundli, Bahadurgarh/Rohtak, and Outer NCR towns. Zero fabricated search volumes or fake branch addresses.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                type="text"
+                value={masterLocSearch}
+                onChange={(e) => setMasterLocSearch(e.target.value)}
+                placeholder="Filter 282 locations by name, PIN, keyword..."
+                className="px-3 py-1.5 rounded-xl border border-[#CBE5D4] bg-[#F4FAF6] text-xs text-[#072318] w-full sm:w-64"
+              />
+              <select
+                value={masterLocRegionFilter}
+                onChange={(e) => setMasterLocRegionFilter(e.target.value)}
+                className="px-3 py-1.5 rounded-xl border border-[#CBE5D4] bg-white text-xs font-heading font-bold text-[#072318]"
+              >
+                <option value="All">All 14 Parent Regions ({NCR_282_LOCATION_DATABASE.length})</option>
+                <option value="West Delhi">West Delhi</option>
+                <option value="South Delhi">South Delhi</option>
+                <option value="North & Northwest Delhi">North &amp; Northwest Delhi</option>
+                <option value="East & Northeast Delhi">East &amp; Northeast Delhi</option>
+                <option value="Central & New Delhi">Central &amp; New Delhi</option>
+                <option value="Noida (Gautam Buddha Nagar)">Noida (Gautam Buddha Nagar)</option>
+                <option value="Greater Noida & Noida Extension">Greater Noida &amp; Noida Extension</option>
+                <option value="Ghaziabad (UP-14)">Ghaziabad (UP-14)</option>
+                <option value="Gurugram / Gurgaon (HR-26/98)">Gurugram / Gurgaon (HR-26/98)</option>
+                <option value="Faridabad (HR-51/29)">Faridabad (HR-51/29)</option>
+                <option value="Meerut Corridor">Meerut Corridor</option>
+                <option value="Sonipat & Kundli Corridor">Sonipat &amp; Kundli Corridor</option>
+                <option value="Bahadurgarh & Rohtak Corridor">Bahadurgarh &amp; Rohtak Corridor</option>
+                <option value="Outer NCR Expansion Ring">Outer NCR Expansion Ring</option>
+              </select>
+              <select
+                value={masterLocPriorityFilter}
+                onChange={(e) => setMasterLocPriorityFilter(e.target.value)}
+                className="px-3 py-1.5 rounded-xl border border-[#CBE5D4] bg-white text-xs font-heading font-bold text-[#072318]"
+              >
+                <option value="All">All Priorities</option>
+                <option value="P0 - Core HQ & High-Density">P0 - Core HQ &amp; High-Density</option>
+                <option value="P1 - Major NCR Hub">P1 - Major NCR Hub</option>
+                <option value="P2 - Cluster Neighbourhood">P2 - Cluster Neighbourhood</option>
+                <option value="P3 - Expansion Corridor">P3 - Expansion Corridor</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="max-h-96 overflow-y-auto border border-[#CBE5D4] rounded-xl">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead className="bg-[#072318] text-white sticky top-0">
+                <tr>
+                  <th className="p-2.5 font-heading">Locality &amp; PIN</th>
+                  <th className="p-2.5 font-heading">Region / City / State</th>
+                  <th className="p-2.5 font-heading">Availability &amp; Priority</th>
+                  <th className="p-2.5 font-heading">Primary Keyword &amp; Intent</th>
+                  <th className="p-2.5 font-heading">Canonical Hub &amp; Rule</th>
+                  <th className="p-2.5 font-heading">20-Pattern Generator</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E2EFE6]">
+                {NCR_282_LOCATION_DATABASE.filter((loc) => {
+                  if (masterLocRegionFilter !== 'All' && loc.parentRegion !== masterLocRegionFilter) return false;
+                  if (masterLocPriorityFilter !== 'All' && loc.priority !== masterLocPriorityFilter) return false;
+                  if (masterLocSearch.trim()) {
+                    const q = masterLocSearch.toLowerCase();
+                    return (
+                      loc.localityName.toLowerCase().includes(q) ||
+                      loc.city.toLowerCase().includes(q) ||
+                      loc.verifiedPostalPin.toLowerCase().includes(q) ||
+                      loc.primaryTargetKeyword.toLowerCase().includes(q)
+                    );
+                  }
+                  return true;
+                }).map((loc) => (
+                  <tr key={loc.locationId} className="hover:bg-[#F4FAF6]">
+                    <td className="p-2.5 font-bold text-[#072318]">
+                      <div>{loc.localityName}</div>
+                      <div className="font-mono-num text-[10px] text-[#4F6659]">
+                        PIN: {loc.verifiedPostalPin}
+                      </div>
+                    </td>
+                    <td className="p-2.5 text-[#4F6659]">
+                      <div className="font-semibold text-[#072318]">{loc.parentRegion}</div>
+                      <div className="text-[11px]">{loc.city}, {loc.state}</div>
+                    </td>
+                    <td className="p-2.5">
+                      <span className="inline-block px-2 py-0.5 rounded bg-[#E5F6EC] text-[#0D6838] font-mono-num text-[10px] font-bold">
+                        {loc.serviceAvailabilityStatus}
+                      </span>
+                      <div className="text-[10px] text-[#4F6659] mt-0.5">{loc.priority}</div>
+                    </td>
+                    <td className="p-2.5">
+                      <div className="font-semibold text-[#072318]">{loc.primaryTargetKeyword}</div>
+                      <div className="text-[10px] text-[#4F6659]">{loc.searchIntent}</div>
+                    </td>
+                    <td className="p-2.5">
+                      <button
+                        type="button"
+                        onClick={() => onNavigateCanonicalPath(loc.recommendedLandingPage)}
+                        className="font-mono-num text-[11px] font-bold text-[#0D6838] hover:underline cursor-pointer"
+                      >
+                        {loc.recommendedLandingPage}
+                      </button>
+                      <div className="text-[10px] text-[#4F6659]">{loc.indexingArchitectureRule}</div>
+                    </td>
+                    <td className="p-2.5">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedLocFor20Keywords(loc.localityName)}
+                        className="px-2.5 py-1 rounded-lg bg-[#072318] text-[#C7F36B] font-heading text-[11px] font-bold cursor-pointer"
+                      >
+                        Inspect 20 Queries
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="p-4 rounded-xl bg-[#F4FAF6] border border-[#CBE5D4] space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="font-heading text-sm font-extrabold text-[#072318]">
+                20-Template Local Keyword Matrix for: <span className="text-[#0D6838]">{selectedLocFor20Keywords}</span>
+              </h3>
+              <span className="font-mono-num text-[11px] text-[#4F6659]">
+                Search volume &amp; rankings strictly measured via live GSC (never fabricated)
+              </span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+              {TWENTY_LOCAL_KEYWORD_TEMPLATES.map((tpl) => {
+                const resolvedKeyword = tpl.template.replace('[Location]', selectedLocFor20Keywords);
+                return (
+                  <div
+                    key={resolvedKeyword}
+                    className="p-2.5 rounded-lg bg-white border border-[#CBE5D4] text-[11px] space-y-1"
+                  >
+                    <div className="font-bold text-[#072318]">{resolvedKeyword}</div>
+                    <div className="text-[10px] text-[#4F6659]">{tpl.intentCategory}</div>
+                    <div className="font-mono-num text-[10px] text-[#0D6838]">
+                      Target: {tpl.targetCanonicalRoutePattern}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>
