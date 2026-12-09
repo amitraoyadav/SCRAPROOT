@@ -64,7 +64,7 @@ export const GUIDES_DATA: GuideBlueprint[] = [
     shortTitle: 'Certificate of Deposit (CoD)',
     category: 'Certificates (CoD & CVS)',
     seoTitle:
-      'Certificate of Deposit (CoD) Explained for Bike & Scooty Scrapping | SCRAP ROOT',
+      'Certificate of Deposit (CoD) Explained | SCRAP ROOT',
     seoDescription:
       'Understand what a Certificate of Deposit (CoD) is under India’s vehicle scrapping framework, how authorised RVSFs issue it on Vahan, and how two-wheeler owners verify eligibility.',
     canonicalPath: '/guides/certificate-of-deposit-cod-explained',
@@ -173,7 +173,7 @@ export const GUIDES_DATA: GuideBlueprint[] = [
     shortTitle: 'Certificate of Vehicle Scrapping (CVS)',
     category: 'Certificates (CoD & CVS)',
     seoTitle:
-      'Certificate of Vehicle Scrapping (CVS) Explained | Final Deregistration Proof | SCRAP ROOT',
+      'Certificate of Vehicle Scrapping (CVS) | SCRAP ROOT',
     seoDescription:
       'Learn what a Certificate of Vehicle Scrapping (CVS) is, how it differs from a Certificate of Deposit (CoD), and how final two-wheeler deregistration is recorded.',
     canonicalPath: '/guides/certificate-of-vehicle-scrapping-cvs-explained',
@@ -270,7 +270,7 @@ export const GUIDES_DATA: GuideBlueprint[] = [
     shortTitle: 'Two-Wheeler RC Cancellation',
     category: 'RC & Legal Rules',
     seoTitle:
-      'How Two-Wheeler RC Cancellation Works After Bike or Scooty Scrapping | SCRAP ROOT',
+      'How Two-Wheeler RC Cancellation Works | SCRAP ROOT',
     seoDescription:
       'Complete guide to two-wheeler RC cancellation under Section 55 of the Motor Vehicles Act and Vahan digital deregistration in Delhi, Noida, Gurugram & Ghaziabad.',
     canonicalPath: '/guides/how-two-wheeler-rc-cancellation-works',
@@ -366,7 +366,7 @@ export const GUIDES_DATA: GuideBlueprint[] = [
     shortTitle: 'Road Tax Concession (Delhi, HR, UP)',
     category: 'Road Tax & Finance',
     seoTitle:
-      'Road Tax Concession on Vehicle Scrapping in Delhi, Haryana & UP | Two-Wheeler Guide | SCRAP ROOT',
+      'Road Tax Concession: Delhi, Haryana & UP | SCRAP ROOT',
     seoDescription:
       'Factual guide to MoRTH road-tax concession notifications and state policy rules in Delhi, Haryana (Gurugram/Faridabad), and Uttar Pradesh (Noida/Ghaziabad) for two-wheeler owners.',
     canonicalPath: '/guides/road-tax-concession-delhi-haryana-uttar-pradesh',
@@ -472,7 +472,7 @@ export const GUIDES_DATA: GuideBlueprint[] = [
     shortTitle: 'Scrapping a Financed Bike/Scooty',
     category: 'Road Tax & Finance',
     seoTitle:
-      'Scrapping a Financed Bike or Scooty in Delhi NCR | Hypothecation & Bank NOC Guide | SCRAP ROOT',
+      'Scrapping a Financed Bike or Scooty | SCRAP ROOT',
     seoDescription:
       'Can you scrap a bike or scooty with loan hypothecation on the RC? Learn how Bank NOC, Form 35, and hypothecation termination work before two-wheeler scrapping.',
     canonicalPath: '/guides/scrapping-a-financed-bike-or-scooty',
@@ -561,7 +561,7 @@ export const GUIDES_DATA: GuideBlueprint[] = [
     shortTitle: '15-Year & 20-Year Vehicle Rules',
     category: 'RC & Legal Rules',
     seoTitle:
-      '15-Year and 20-Year Two-Wheeler Rules Explained | Delhi NCR vs National Fitness Rules | SCRAP ROOT',
+      '15-Year & 20-Year Two-Wheeler Rules | SCRAP ROOT',
     seoDescription:
       'Understand the difference between Delhi NCR’s strict 15-year petrol two-wheeler plying ban (NGT/Supreme Court orders) and the 15-year / 20-year national fitness renewal rules.',
     canonicalPath: '/guides/15-year-and-20-year-vehicle-rules-explained',
@@ -660,7 +660,7 @@ export const GUIDES_DATA: GuideBlueprint[] = [
     shortTitle: 'Document Checklist',
     category: 'Document Checklists',
     seoTitle:
-      'Two-Wheeler Scrapping Document Checklist | Bike & Scooty Handover Papers | SCRAP ROOT',
+      'Two-Wheeler Scrapping Document Checklist | SCRAP ROOT',
     seoDescription:
       'Complete two-wheeler scrapping document checklist for Delhi NCR: original RC, owner ID proof, missing RC procedure, deceased owner cases, and handover undertaking.',
     canonicalPath: '/guides/two-wheeler-scrapping-document-checklist',
@@ -848,7 +848,7 @@ export const BLOG_ARTICLES_DATA: ReusableBlogArticleSchema[] = [
     authorRole: 'Two-Wheeler Retirement Advisory · E-114 Mayapuri',
     date: 'December 2026',
     readingTime: '6 min read',
-    seoTitle: 'How to Scrap an Old Bike in Delhi | Step-by-Step Guide | SCRAP ROOT',
+    seoTitle: 'How to Scrap an Old Bike in Delhi | SCRAP ROOT',
     seoDescription:
       'Learn how to scrap an old or 15-year-old bike in Delhi safely with free doorstep pickup, transparent valuation, payment at pickup, and 100% No-Misuse protection.',
     canonicalPath: '/blog/how-to-scrap-an-old-bike-in-delhi',
@@ -938,7 +938,7 @@ export const BLOG_ARTICLES_DATA: ReusableBlogArticleSchema[] = [
     authorRole: 'Two-Wheeler Material & Kerb-Weight Analysts',
     date: 'December 2026',
     readingTime: '5 min read',
-    seoTitle: 'What Determines Old Bike & Scooty Scrap Value in Delhi NCR? | SCRAP ROOT',
+    seoTitle: 'What Determines Old Bike Scrap Value? | SCRAP ROOT',
     seoDescription:
       'Discover how old bike, scooty, and motorcycle scrap value is calculated transparently based on kerb weight, metal composition, and component completeness.',
     canonicalPath: '/blog/what-determines-old-bike-scrap-value',
@@ -1019,7 +1019,7 @@ export const BLOG_ARTICLES_DATA: ReusableBlogArticleSchema[] = [
     authorRole: 'Two-Wheeler Retirement Specialists',
     date: 'December 2026',
     readingTime: '5 min read',
-    seoTitle: 'How Scooty & Scooter Scrapping Works in Delhi NCR | SCRAP ROOT',
+    seoTitle: 'How Scooty Scrapping Works in Delhi NCR | SCRAP ROOT',
     seoDescription:
       'Step-by-step guide to scrapping an old Honda Activa, Dio, TVS Jupiter, Scooty Pep+, or Suzuki Access in Delhi NCR with free doorstep pickup and 100% No-Misuse.',
     canonicalPath: '/blog/how-scooty-scrapping-works',
@@ -1087,7 +1087,7 @@ export const BLOG_ARTICLES_DATA: ReusableBlogArticleSchema[] = [
     authorRole: 'Two-Wheeler Lifecycle Analysts',
     date: 'December 2026',
     readingTime: '5 min read',
-    seoTitle: 'Should You Scrap or Sell Your Old Motorcycle in Delhi NCR? | SCRAP ROOT',
+    seoTitle: 'Scrap or Sell Your Old Motorcycle? | SCRAP ROOT',
     seoDescription:
       'Compare scrapping vs selling an old motorcycle in Delhi NCR. Understand the 15-year rule, uncompleted RC transfer risks, and when scrapping is safer.',
     canonicalPath: '/blog/scrap-or-sell-your-old-motorcycle',
@@ -1157,7 +1157,7 @@ export const BLOG_ARTICLES_DATA: ReusableBlogArticleSchema[] = [
     authorRole: 'Customer Protection Advisory · E-114 Mayapuri',
     date: 'December 2026',
     readingTime: '5 min read',
-    seoTitle: 'How to Protect Yourself During Two-Wheeler Scrap Handover | SCRAP ROOT',
+    seoTitle: 'Safe Two-Wheeler Scrap Handover Guide | SCRAP ROOT',
     seoDescription:
       'Follow these 5 essential safeguards when handing over your old bike or scooty for scrapping in Delhi NCR to guarantee zero misuse and proper documentation.',
     canonicalPath: '/blog/how-to-protect-yourself-during-vehicle-handover',
@@ -1229,7 +1229,7 @@ export const BLOG_ARTICLES_DATA: ReusableBlogArticleSchema[] = [
     authorRole: 'Dismantling & Material Recovery Team · Mayapuri',
     date: 'December 2026',
     readingTime: '5 min read',
-    seoTitle: 'What Happens After a Two-Wheeler Is Scrapped? | Recycling Process | SCRAP ROOT',
+    seoTitle: 'What Happens After a Bike Is Scrapped? | SCRAP ROOT',
     seoDescription:
       'Trace what happens after your old bike or scooty is picked up: chassis logging, fluid depollution, permanent frame cutting, and raw-material recycling.',
     canonicalPath: '/blog/what-happens-after-a-two-wheeler-is-scrapped',
@@ -1293,7 +1293,7 @@ export const BLOG_ARTICLES_DATA: ReusableBlogArticleSchema[] = [
     authorRole: 'Documentation & Vahan Verification Team',
     date: 'December 2026',
     readingTime: '5 min read',
-    seoTitle: 'How to Check Pending Challans Before Bike or Scooty Scrapping | SCRAP ROOT',
+    seoTitle: 'Check Pending Challans Before Scrapping | SCRAP ROOT',
     seoDescription:
       'Learn how to check and clear pending traffic e-challans on Parivahan or Delhi Traffic Police portals before scrapping your old bike or scooty in Delhi NCR.',
     canonicalPath: '/blog/how-to-check-pending-challans-before-bike-scrapping',
@@ -1384,7 +1384,7 @@ export const SEO_30_PAGES_MANIFEST: CanonicalPageAuditItem[] = [
     canonicalPath: '/',
     fullCanonicalUrl: 'https://scraproot.in/',
     targetKeyword: 'Two-wheeler bike & scooty scrapping Delhi NCR',
-    seoTitle: 'SCRAP ROOT | Bike, Scooty & Motorcycle Scrapping in Delhi NCR',
+    seoTitle: 'SCRAP ROOT | Bike & Scooty Scrapping in Delhi NCR',
     metaDescription:
       'Scrap your old bike, scooty, scooter, or motorcycle in Delhi NCR with complete peace of mind. Free doorstep pickup, payment at pickup, transparent valuation & 100% No-Misuse Commitment.',
     h1Heading: 'Scrap your old Two-Wheeler. With complete peace of mind.',
@@ -1401,7 +1401,7 @@ export const SEO_30_PAGES_MANIFEST: CanonicalPageAuditItem[] = [
     canonicalPath: '/about',
     fullCanonicalUrl: 'https://scraproot.in/about',
     targetKeyword: 'About SCRAP ROOT Mayapuri Delhi',
-    seoTitle: 'About SCRAP ROOT | Responsible Two-Wheeler Scrapping in Delhi NCR',
+    seoTitle: 'About SCRAP ROOT | Two-Wheeler Scrapping in Delhi NCR',
     metaDescription:
       'Learn about SCRAP ROOT (Scrapping from Root) at E-114, Mayapuri, New Delhi. Discover our 100% No-Misuse Commitment and transparent bike and scooty recycling process.',
     h1Heading: 'THE SMARTER WAY TO RETIRE YOUR TWO-WHEELER.',
@@ -1418,7 +1418,7 @@ export const SEO_30_PAGES_MANIFEST: CanonicalPageAuditItem[] = [
     canonicalPath: '/services/bike-scrapping',
     fullCanonicalUrl: 'https://scraproot.in/services/bike-scrapping',
     targetKeyword: 'Old bike scrapping Delhi NCR',
-    seoTitle: 'Old Bike Scrapping in Delhi NCR | Free Doorstep Pickup | SCRAP ROOT',
+    seoTitle: 'Old Bike Scrapping in Delhi NCR | Free Pickup | SCRAP ROOT',
     metaDescription:
       'Retire your old, non-running, or 15-year-old commuter bike across Delhi, Noida, Gurugram, Ghaziabad & Faridabad with free doorstep pickup, payment at pickup & 100% No-Misuse.',
     h1Heading: 'PROFESSIONAL OLD BIKE SCRAPPING ACROSS DELHI NCR.',
@@ -1435,7 +1435,7 @@ export const SEO_30_PAGES_MANIFEST: CanonicalPageAuditItem[] = [
     canonicalPath: '/services/scooty-scrapping',
     fullCanonicalUrl: 'https://scraproot.in/services/scooty-scrapping',
     targetKeyword: 'Scooty and scooter scrapping Delhi NCR',
-    seoTitle: 'Scooty & Scooter Scrapping in Delhi NCR | Free Pickup | SCRAP ROOT',
+    seoTitle: 'Scooty & Scooter Scrapping in Delhi NCR | SCRAP ROOT',
     metaDescription:
       'Scrap your old Honda Activa, Dio, TVS Jupiter, Scooty Pep+, or Suzuki Access in Delhi NCR with free doorstep pickup, payment at handover & our 100% No-Misuse Commitment.',
     h1Heading: 'EFFORTLESS SCOOTY & SCOOTER SCRAPPING AT YOUR DOORSTEP.',
@@ -1452,7 +1452,7 @@ export const SEO_30_PAGES_MANIFEST: CanonicalPageAuditItem[] = [
     canonicalPath: '/services/motorcycle-scrapping',
     fullCanonicalUrl: 'https://scraproot.in/services/motorcycle-scrapping',
     targetKeyword: 'Motorcycle scrapping Delhi NCR',
-    seoTitle: 'Motorcycle Scrapping in Delhi NCR | Royal Enfield, Pulsar & Apache | SCRAP ROOT',
+    seoTitle: 'Motorcycle Scrapping in Delhi NCR | SCRAP ROOT',
     metaDescription:
       'Dedicated motorcycle scrapping across Delhi NCR for Royal Enfield Bullet, Bajaj Pulsar, TVS Apache, Yamaha FZ & cruiser motorcycles with kerb-weight valuation & 100% No-Misuse.',
     h1Heading: 'DEDICATED MOTORCYCLE SCRAPPING WITH 100% NO-MISUSE PROTECTION.',
@@ -1469,7 +1469,7 @@ export const SEO_30_PAGES_MANIFEST: CanonicalPageAuditItem[] = [
     canonicalPath: '/how-it-works',
     fullCanonicalUrl: 'https://scraproot.in/how-it-works',
     targetKeyword: 'How two-wheeler scrapping works',
-    seoTitle: 'How Two-Wheeler Scrapping Works | 6-Step Doorstep Process | SCRAP ROOT',
+    seoTitle: 'How Two-Wheeler Scrapping Works | 6 Steps | SCRAP ROOT',
     metaDescription:
       'Understand the 6-step SCRAP ROOT bike and scooty scrapping process: book enquiry, transparent valuation, free doorstep pickup, payment at handover, recycling & documentation.',
     h1Heading: 'HOW TWO-WHEELER SCRAPPING WORKS AT SCRAP ROOT.',
@@ -1486,7 +1486,7 @@ export const SEO_30_PAGES_MANIFEST: CanonicalPageAuditItem[] = [
     canonicalPath: '/no-misuse-commitment',
     fullCanonicalUrl: 'https://scraproot.in/no-misuse-commitment',
     targetKeyword: '100% No-Misuse bike scrapping commitment',
-    seoTitle: 'Our 100% No-Misuse Commitment | Even Tyres Are Not Sold | SCRAP ROOT',
+    seoTitle: '100% No-Misuse Commitment | Zero Part Resale | SCRAP ROOT',
     metaDescription:
       'Why your old bike or scooty will never be misused with SCRAP ROOT: we do not resell vehicle parts, not even tyres are sold, and every handover is documented.',
     h1Heading: "YOUR TWO-WHEELER'S JOURNEY ENDS. ITS PARTS ARE NOT RESOLD.",
@@ -1503,7 +1503,7 @@ export const SEO_30_PAGES_MANIFEST: CanonicalPageAuditItem[] = [
     canonicalPath: '/locations/bike-scrap-dealer-delhi',
     fullCanonicalUrl: 'https://scraproot.in/locations/bike-scrap-dealer-delhi',
     targetKeyword: 'Bike scrap dealer Delhi',
-    seoTitle: 'Bike Scrap Dealer in Delhi | Free Doorstep Pickup | E-114 Mayapuri | SCRAP ROOT',
+    seoTitle: 'Bike Scrap Dealer in Delhi | Free Pickup | SCRAP ROOT',
     metaDescription:
       'Looking for a trusted bike scrap dealer in Delhi? SCRAP ROOT (E-114, Mayapuri) provides free doorstep old bike & motorcycle scrapping pickup across all Delhi zones with payment at pickup.',
     h1Heading: 'TRUSTED BIKE SCRAP DEALER IN DELHI — FREE DOORSTEP PICKUP.',
@@ -1520,7 +1520,7 @@ export const SEO_30_PAGES_MANIFEST: CanonicalPageAuditItem[] = [
     canonicalPath: '/locations/scooty-scrap-dealer-delhi',
     fullCanonicalUrl: 'https://scraproot.in/locations/scooty-scrap-dealer-delhi',
     targetKeyword: 'Scooty scrap dealer Delhi',
-    seoTitle: 'Scooty Scrap Dealer in Delhi | Old Activa & Scooter Scrapping | SCRAP ROOT',
+    seoTitle: 'Scooty Scrap Dealer in Delhi | Free Pickup | SCRAP ROOT',
     metaDescription:
       'Specialist scooty scrap dealer in Delhi at E-114, Mayapuri. Free doorstep pickup for old Honda Activa, TVS Jupiter, Scooty Pep+ & gearless scooters with instant payment & 100% No-Misuse.',
     h1Heading: 'SCOOTY & SCOOTER SCRAP DEALER IN DELHI — DOORSTEP PICKUP.',
@@ -1537,7 +1537,7 @@ export const SEO_30_PAGES_MANIFEST: CanonicalPageAuditItem[] = [
     canonicalPath: '/locations/bike-scrapping-mayapuri',
     fullCanonicalUrl: 'https://scraproot.in/locations/bike-scrapping-mayapuri',
     targetKeyword: 'Bike scrapping Mayapuri',
-    seoTitle: 'Bike & Scooty Scrapping in Mayapuri, New Delhi (E-114) | SCRAP ROOT',
+    seoTitle: 'Bike & Scooty Scrapping in Mayapuri (E-114) | SCRAP ROOT',
     metaDescription:
       'Organised bike, scooty, and motorcycle scrapping at E-114, Mayapuri, New Delhi. Skip unverified street negotiation with transparent valuation, doorstep pickup & 100% No-Misuse.',
     h1Heading: 'ORGANISED BIKE & SCOOTY SCRAPPING IN MAYAPURI (E-114, NEW DELHI).',
@@ -1554,7 +1554,7 @@ export const SEO_30_PAGES_MANIFEST: CanonicalPageAuditItem[] = [
     canonicalPath: '/locations/bike-scrap-dealer-dwarka',
     fullCanonicalUrl: 'https://scraproot.in/locations/bike-scrap-dealer-dwarka',
     targetKeyword: 'Bike scrap dealer Dwarka',
-    seoTitle: 'Bike & Scooty Scrap Dealer in Dwarka, Delhi (Sectors 1–29) | SCRAP ROOT',
+    seoTitle: 'Bike & Scooty Scrap Dealer in Dwarka, Delhi | SCRAP ROOT',
     metaDescription:
       'Trusted bike and scooty scrap dealer serving Dwarka Sectors 1 to 29, CGHS apartments, Palam & Dabri. Free society doorstep pickup, payment at handover & 100% No-Misuse Commitment.',
     h1Heading: 'BIKE & SCOOTY SCRAP DEALER IN DWARKA, NEW DELHI (SECTORS 1–29).',
@@ -1571,7 +1571,7 @@ export const SEO_30_PAGES_MANIFEST: CanonicalPageAuditItem[] = [
     canonicalPath: '/locations/bike-scrap-dealer-najafgarh',
     fullCanonicalUrl: 'https://scraproot.in/locations/bike-scrap-dealer-najafgarh',
     targetKeyword: 'Bike scrap dealer Najafgarh',
-    seoTitle: 'Bike & Scooty Scrap Dealer in Najafgarh, Delhi | Free Pickup | SCRAP ROOT',
+    seoTitle: 'Bike & Scooty Scrap Dealer in Najafgarh | SCRAP ROOT',
     metaDescription:
       'Professional bike, scooty, and motorcycle scrap dealer serving Najafgarh, Dichaon Kalan, Chhawla, and South-West Delhi with free doorstep collection and payment at pickup.',
     h1Heading: 'BIKE & SCOOTY SCRAP DEALER IN NAJAFGARH, SOUTH-WEST DELHI.',
@@ -1588,7 +1588,7 @@ export const SEO_30_PAGES_MANIFEST: CanonicalPageAuditItem[] = [
     canonicalPath: '/locations/bike-scrapping-noida',
     fullCanonicalUrl: 'https://scraproot.in/locations/bike-scrapping-noida',
     targetKeyword: 'Bike scrapping Noida',
-    seoTitle: 'Bike & Scooty Scrapping in Noida | Doorstep Pickup Across Sectors | SCRAP ROOT',
+    seoTitle: 'Bike & Scooty Scrapping in Noida | Free Pickup | SCRAP ROOT',
     metaDescription:
       'Schedule free doorstep pickup for old bike, scooty, and motorcycle scrapping across Noida Sectors 1–168 and Greater Noida West with payment at pickup & 100% No-Misuse.',
     h1Heading: 'BIKE, SCOOTY & MOTORCYCLE SCRAPPING IN NOIDA.',
@@ -1605,7 +1605,7 @@ export const SEO_30_PAGES_MANIFEST: CanonicalPageAuditItem[] = [
     canonicalPath: '/locations/bike-scrapping-ghaziabad',
     fullCanonicalUrl: 'https://scraproot.in/locations/bike-scrapping-ghaziabad',
     targetKeyword: 'Bike scrapping Ghaziabad',
-    seoTitle: 'Bike & Scooty Scrapping in Ghaziabad | Indirapuram, Vaishali & Raj Nagar | SCRAP ROOT',
+    seoTitle: 'Bike & Scooty Scrapping in Ghaziabad | SCRAP ROOT',
     metaDescription:
       'Doorstep old bike, scooty, and motorcycle scrapping in Ghaziabad across Indirapuram, Vaishali, Vasundhara, Kaushambi & Raj Nagar with instant payment & 100% No-Misuse.',
     h1Heading: 'BIKE, SCOOTY & MOTORCYCLE SCRAPPING IN GHAZIABAD.',
@@ -1622,7 +1622,7 @@ export const SEO_30_PAGES_MANIFEST: CanonicalPageAuditItem[] = [
     canonicalPath: '/locations/bike-scrapping-gurugram',
     fullCanonicalUrl: 'https://scraproot.in/locations/bike-scrapping-gurugram',
     targetKeyword: 'Bike scrapping Gurugram',
-    seoTitle: 'Bike & Scooty Scrapping in Gurugram | DLF, Sohna Road & Sectors | SCRAP ROOT',
+    seoTitle: 'Bike & Scooty Scrapping in Gurugram | SCRAP ROOT',
     metaDescription:
       'Professional bike, scooty, and motorcycle scrapping in Gurugram across DLF Phases 1–5, Sohna Road, Palam Vihar & New Gurugram sectors with doorstep pickup & 100% No-Misuse.',
     h1Heading: 'PROFESSIONAL BIKE & SCOOTY SCRAPPING IN GURUGRAM.',
@@ -1639,7 +1639,7 @@ export const SEO_30_PAGES_MANIFEST: CanonicalPageAuditItem[] = [
     canonicalPath: '/guides',
     fullCanonicalUrl: 'https://scraproot.in/guides',
     targetKeyword: 'Two-wheeler scrapping guides CoD CVS RC cancellation',
-    seoTitle: 'Two-Wheeler Scrapping Guides | CoD, CVS, RC Cancellation & Rules | SCRAP ROOT',
+    seoTitle: 'Two-Wheeler Scrapping Guides | CoD, CVS & RC | SCRAP ROOT',
     metaDescription:
       'Explore SCRAP ROOT regulatory and customer guides on Certificate of Deposit (CoD), Certificate of Vehicle Scrapping (CVS), RC cancellation, road tax concessions, and document checklists.',
     h1Heading: 'Two-Wheeler Scrapping Guides & Regulatory Knowledge Centre',
@@ -1674,7 +1674,7 @@ export const SEO_30_PAGES_MANIFEST: CanonicalPageAuditItem[] = [
     canonicalPath: '/blog',
     fullCanonicalUrl: 'https://scraproot.in/blog',
     targetKeyword: 'Two-wheeler bike & scooty scrapping blog Delhi NCR',
-    seoTitle: 'Blog & Resources | Bike & Scooty Scrapping Insights | SCRAP ROOT',
+    seoTitle: 'Blog & Resources | Two-Wheeler Scrapping | SCRAP ROOT',
     metaDescription:
       'Read expert articles from SCRAP ROOT on how to scrap an old bike in Delhi, old bike scrap value factors, scooty scrapping, handover protection, and pending challan checks.',
     h1Heading: 'SCRAP ROOT Blog & Two-Wheeler Retirement Resources',

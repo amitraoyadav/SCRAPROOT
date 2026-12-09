@@ -58,10 +58,10 @@ export const DEFAULT_BUSINESS_CONFIG: BusinessConfig = {
   primaryMarket: 'Delhi NCR, India',
   officeAddress: 'E-114, Mayapuri, New Delhi, India',
   // Clearly marked placeholders for owner replacement, with dialable fallback for testing
-  phoneDisplay: '[REPLACE WITH BUSINESS NUMBER]',
-  phoneDial: '+919999999999',
-  whatsappDisplay: '[REPLACE WITH WHATSAPP NUMBER]',
-  whatsappNumber: '919999999999',
+  phoneDisplay: '+91 85069 25495',
+  phoneDial: '+918506925495',
+  whatsappDisplay: '+91 85069 25495',
+  whatsappNumber: '918506925495',
   emailDisplay: '[REPLACE WITH BUSINESS EMAIL]',
   emailAddress: 'contact@scraproot.in',
   workingHours: '[ADD ACTUAL BUSINESS HOURS]',
@@ -338,11 +338,11 @@ export const FAQ_ITEMS: FaqItem[] = [
 ];
 
 export function buildWhatsAppLink(phone: string, message: string): string {
-  const cleanDigits = phone.replace(/[^\d]/g, '') || '919999999999';
+  const cleanDigits = phone.replace(/[^\d]/g, '') || '918506925495';
   return `https://wa.me/${cleanDigits}?text=${encodeURIComponent(message)}`;
 }
 
 export function buildTelLink(phone: string): string {
-  const cleanDial = phone.replace(/[^\d+]/g, '') || '+919999999999';
+  const cleanDial = phone.replace(/[^\d+]/g, '') || '+918506925495';
   return `tel:${cleanDial}`;
 }

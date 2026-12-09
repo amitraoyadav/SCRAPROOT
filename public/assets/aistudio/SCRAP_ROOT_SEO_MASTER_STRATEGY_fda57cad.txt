@@ -1,0 +1,295 @@
+# SCRAP ROOT — SEO Master Strategy (10 Reports)
+
+Status: recommendations for approval. Nothing in this document has been published or changed on the live site.
+Data basis: the codebase (github.com/amitraoyadav/SCRAPROOT, main), your brief, and a limited web search on current competitors. No Search Console, keyword-volume, backlink, or rank-tracking data was available. Any number not sourced from those is marked **Estimate** or **Unverified**.
+
+---
+
+## 0. Verdict on the strategy as written
+
+**Do not build 200–500 indexable location pages.** The reasons:
+
+1. Google treats pages that differ only by a place name as near-duplicates. A "scrap bike in Dwarka" page and a "scrap bike in Janakpuri" page with the same text is the doorway-page pattern Google's spam policies target.
+2. The customer's search is one intent: "scrap bike near me / in Delhi." Localities matter, but the buyer is comparing price, pickup speed, and trust, not neighbourhoods.
+3. A business with one verified location (E-114, Mayapuri) can only truthfully serve an area it actually picks up from. Pages for areas with no pickups would be false claims.
+4. The current repo already has overlapping pages for the same intent (see Report 1).
+
+**Recommended architecture instead:** 6 city hubs, roughly 25–40 locality pages in Delhi and the nearest NCR clusters that have real pickup evidence, and every other locality listed as a cluster on its parent hub. The full 297-row database is kept as the master list so the structure can grow as real pickup data comes in.
+
+---
+
+## REPORT 1 — SEO Audit of the Existing Website
+
+Method: built the project (`npm install`, `tsc --noEmit`, `vite build`), and checked the route inventory, sitemap, robots.txt, and built HTML.
+
+**Passing**
+- Type check and build succeed.
+- 100 routes in `COMPLETE_URL_INVENTORY`; no duplicate paths; every canonical matches its path; every page has a title and description.
+- Static prerendering writes per-route HTML with its own title, canonical, and Open Graph tags.
+- `/seo-audit-report` and `/404` are `noindex`.
+- E-114 Mayapuri is the only address used.
+
+**Failing or risky** (ranked by impact)
+
+| # | Issue | Evidence | Impact | Priority |
+|---|---|---|---|---|
+| 1 | Sitemap and route inventory disagree in both directions | Many inventory routes (e.g. `/locations/*`, `/models/*`, `/blog/*`) are absent from the sitemap; sitemap lists `/bike-scrapping`, `/service-areas/dwarka`, which are not prerendered | Google gets conflicting signals; short URLs fall back to the homepage canonical | P1 |
+| 2 | Overlapping pages for the same intent | `/services/scooty-scrapping`, `/service-areas/scooty-scrap-dealer-delhi`, `/locations/scooty-scrap-dealer-delhi` all target "scooty scrap Delhi" | Cannibalisation; none ranks strongly | P1 |
+| 3 | Short-URL aliases not prerendered | `dist/bike-scrapping/` missing; canonical for `/services/bike-scrapping` is correct | Aliases depend on client-side routing | P1 |
+| 4 | robots.txt blocks `/seo-audit-report` while the page sets `noindex` | `Disallow: /seo-audit-report` + `noindex` | Google cannot read the noindex; a noindex URL can still appear as a bare URL | P2 |
+| 5 | Placeholders in production HTML | `index.html`: `[GSC_VERIFICATION_CODE]`, `[GA_ID]`; `.env.example`: phone, WhatsApp, email, hours, GBP link | Search Console verification and tracking cannot work; no contact details | P1 |
+| 6 | Titles too long | Dozens of pages over 60 characters (e.g. `/service-areas` 79, `/services/motorcycle-scrapping` 79) | Truncated titles in results | P2 |
+| 7 | Build warnings | Main JS bundle 911 kB; `__dirname` in `vite.config.ts` | Slower mobile load; future build break | P3 |
+| 8 | Lead endpoint unset | `VITE_LEAD_ENDPOINT_URL` placeholder | Form submissions may not reach you | P1 — **verify before launch** |
+| 9 | The "282 localities" and "10 REPORT" deliverables are not in the repo | No "282" in `src`; `ALL_SERVICE_AREAS` has 10 entries; no REPORT 1–10 structure | Work described in the update is not in the code | P1 — **confirm where it lives** |
+
+**Keep / improve / consolidate / redirect / noindex**
+- Keep: 30 core pages, `/guides/*`, `/no-misuse-commitment`, `/how-it-works`, `/faqs`.
+- Improve: `/services/*` (canonical service pages), `/guides/bike-scrap-price-guide`, `/guides/scooty-scrap-price-guide`.
+- Consolidate: the three scooty Delhi pages into one; the `/locations/*` and `/service-areas/*` families into one family (recommend `/service-areas/*` as the hub tree, since it already has the city-hub logic).
+- Redirect: short-URL aliases (`/bike-scrapping`, `/scooty-scrapping`, `/sell-scrap-bike`) to their canonical `/services/*` pages with 301s in `vercel.json`, not client-side logic.
+- Noindex: `/seo-audit-report` (internal), `/404`. Thin model pages stay indexable only if each has unique valuation content; otherwise consolidate into one "two-wheeler models we scrap" page.
+
+**Is 100 routes sufficient?** Yes, in count. The problem is overlap and quality, not the number of pages. Adding routes would make the overlap worse.
+
+---
+
+## REPORT 2 — Verified Geographical Database
+
+File: `scrap_root_locations_database.csv` (297 rows, deduplicated).
+
+| Tier | Rows | Meaning | Index policy |
+|---|---|---|---|
+| T1 City hub | 6 | Delhi, Noida, Greater Noida, Ghaziabad, Gurugram, Faridabad | Index |
+| T2 Locality | ~190 | Named localities from your brief (Delhi colonies, Ghaziabad, Gurugram, Faridabad, Noida/Greater Noida named areas) | Index only with verified unique content and real pickups; otherwise cluster |
+| T3 Sector / cluster | ~110 | Sector numbers and project clusters | Never a standalone page; list on parent hub |
+| T4 Future expansion | 13 | Meerut, Sonipat, Bahadurgarh, Rohtak, etc. | Do not index; not serviceable until confirmed |
+
+**Corrections to your brief**
+- "Civil Lines" was listed twice (deduplicated).
+- "Rajouri Garden" and "Rajouri Garden Extension" may overlap; verify the boundary before giving them separate pages.
+- "Pragati Maidan" was excluded: it is a venue, not a residential locality.
+- "Sector 150–168" and "Sector 168–168" are unclear ranges; enumerate and verify before use.
+- Noida's sector *ranges* (1–20, 21–30 …) must be expanded into individual sectors by checking an official source. I did not invent them.
+- Dhansa, Chhawla, Kakrola, and Baprola may be villages rather than colonies; verify before publishing.
+
+**Not filled in on purpose:** PIN code, latitude, longitude. These need an official source (India Post PIN search, or Google Maps for coordinates) and must be verified per row. I did not guess them.
+
+**Availability status** for every row is set to "Requires operational confirmation" except the future-expansion cities. Only you can confirm which localities have real pickup coverage, and that status should change only with pickup records.
+
+---
+
+## REPORT 3 — Local Keyword Database
+
+Primary keywords (your 28) are mapped in `keyword_to_url_map.csv`.
+
+**Keyword groups**
+- Primary transactional: scrap bike in Delhi, scrap scooty in Delhi, bike scrap dealer in Delhi, scooty scrap dealer in Delhi, bike scrap pickup, scooty scrap pickup, old bike pickup at home, scooty pickup at home.
+- Price: bike scrap price, scooty scrap price, best price for scrap bike, best price for old scooty. Intent: research. The page must explain how price is calculated, not promise a number.
+- Near-me: bike scrap near me, scooty scrap near me. These are handled by Google Business Profile and the Delhi hub, not by separate pages.
+- Documents and legal: scrap bike without RC, two-wheeler scrapping documents, vehicle scrapping certificate. Intent: informational. Verify every rule with official sources before publishing.
+- Model-specific: Activa, Splendor, Pulsar, Jupiter, etc. Intent: informational + transactional. Keep only where each page has unique valuation content.
+- Question-based: "can I scrap a non-running bike", "can I scrap a bike with pending challan". Good FAQ and blog material.
+
+**Search volume:** not available from my tools. Do not treat any volume as known until you pull it from Google Keyword Planner or Search Console. The priority order in this report is based on commercial intent, not measured demand.
+
+**Demand check to run first (2 weeks):** pull Search Console queries and impressions for the current site. Anything with impressions and no clicks is a title/description fix. Anything with no impressions is not worth a new page yet.
+
+---
+
+## REPORT 4 — Keyword-to-URL Mapping
+
+File: `keyword_to_url_map.csv` (33 mapped keywords).
+
+Rules applied:
+- One primary URL per intent. Secondary keywords go into copy on that page, not new pages.
+- "Near me" keywords never get their own page.
+- Keywords with unclear demand (motorcycle scrap dealer, scooter scrap dealer) are P3 until Search Console confirms impressions.
+- Every locality keyword ("scrap bike Noida", etc.) points to a page only if real pickups exist there. Otherwise it points to the city hub.
+
+---
+
+## REPORT 5 — Competitor Analysis
+
+Based on a limited web search, not on ranking data or backlink tools. I did not verify who ranks first for any query. Treat the following as observed positioning, not rankings.
+
+| Competitor | Type | What they do | What it means for SCRAP ROOT |
+|---|---|---|---|
+| **Carbasket** (carbasket.in) | National platform | Bike scrap value calculator; "Delhi" price page; pickup for homes, yards, police and court premises; detailed Delhi scrap-policy article | Strongest content and tooling competitor. They publish calculators, legal explainers, and model pages. SCRAP ROOT needs one honest calculator or price-method page. Their legal claims need checking before anyone copies them. |
+| **Guru Ramdas Motors** | Local (Delhi NCR, car-focused) | Free vehicle pickup; lists Mayapuri, Delhi, Noida, Gurgaon, Ghaziabad, Faridabad, Greater Noida as areas | Direct local competitor in Mayapuri and their service-area listing. They are car-focused, so a clear two-wheeler page is an opening. |
+| **ScrapUncle** | Delhi NCR, general scrap | Fixed prices quoted before pickup; claims 22,000+ pickups and 2,000+ tonnes collected | Sets the trust bar for "no bargaining". The pickup count is company-reported. Matching it needs real records, not copy. |
+| **IndiaMart listings** | Aggregator | Many bike/scooter scrap listings, mostly in other cities (Mumbai, Chennai, Surat) | Low trust, but they capture generic "scrap bike" queries. A local, verified listing with real reviews beats them on intent. |
+| **Reuze** | Hyderabad/Bangalore | Two-wheeler scrapping with RVSF partners and documentation | Not in Delhi. Useful as a model for documentation FAQs. |
+| **QuiEco, Smart Kabadi, Raddi Express** | Platforms, general scrap | Online scrap booking, doorstep pickup | Adjacent. Compete on convenience, not two-wheeler expertise. |
+| **scraprates.in** | Calculator | "Scrap My Bike" estimator using scrap metal rates | Calculator model is common. Build one only if the valuation logic is real and documented. |
+
+**Honest gap analysis**
+- SCRAP ROOT's real edge is a physical address (E-114, Mayapuri) plus two-wheeler focus. Carbasket is national and generic; Guru Ramdas is car-focused. Lead with "two-wheeler specialist with a verified Delhi workshop address" in every trust signal.
+- SCRAP ROOT is behind on content depth and on proof: no reviews, no published pickup count, and no calculator or price-method page visible in the repo.
+- Do not copy Carbasket's legal and "fully aligned with government" wording. Publish only what SCRAP ROOT can document.
+
+---
+
+## REPORT 6 — Google Business Profile and Local SEO
+
+**Facts to confirm first**
+- The business has one verified physical location: E-114, Mayapuri, New Delhi. Do not create other branch profiles.
+- Google's service-area setting is for businesses that travel to customers. Decide with the owner whether E-114 should be shown as a public address (customers can visit) or hidden as a service-area business. Check current GBP guidelines before choosing.
+
+**Setup checklist**
+- Primary category: scrap dealer / recycling service (check current category names in GBP).
+- Secondary categories: motorcycle repair or vehicle recycling, if accurate.
+- Services: bike scrapping, scooty scrapping, motorcycle scrapping, doorstep pickup, responsible recycling. Each with a real description.
+- Service areas: only areas where pickups have happened or been confirmed. Start with Delhi zones and the NCR towns you confirm. Not the full 297-row list.
+- Hours, phone, WhatsApp, website: real values from the owner.
+- Photos: real photos of E-114, the vehicle handling area, pickup vehicles, and the documentation process. No stock photos.
+- Posts: weekly, factual (pickup process, document checklist, a recycling update). No price promises.
+
+**Reviews:** ask every completed customer for a Google review after handover, with no incentives and no gating (only asking happy customers is against Google policy). Reply to every review. Do not write reviews for the business or ask staff to.
+
+**Citations:** list the business consistently on Justdial, Sulekha, IndiaMart (verified seller profile), and local directories. Name, address, and phone must match exactly everywhere.
+
+---
+
+## REPORT 7 — Website Architecture
+
+**Recommended tree (indexable)**
+
+```
+/                                 Home (Delhi NCR two-wheeler scrapping)
+/services/bike-scrapping          canonical: bike, sell, pickup
+/services/scooty-scrapping        canonical: scooty, pickup
+/services/motorcycle-scrapping
+/services/scooter-recycling
+/services/old-vehicle-pickup
+/guides/bike-scrap-price-guide    price method (not fixed rates)
+/guides/scooty-scrap-price-guide
+/guides/two-wheeler-scrapping-document-checklist
+/no-misuse-commitment             responsible recycling
+/service-areas                    NCR hub directory (cluster list)
+/service-areas/delhi              city hub
+/service-areas/noida              city hub
+/service-areas/greater-noida      city hub
+/service-areas/ghaziabad          city hub
+/service-areas/gurugram           city hub
+/service-areas/faridabad          city hub
+/service-areas/mayapuri           HQ locality (strongest local page)
+/service-areas/dwarka, /najafgarh, /uttam-nagar   only if pickups confirmed
+/blog/*                           keep top 10–15 unique articles; merge the rest
+```
+
+**Non-indexable:** `/seo-audit-report`, `/404`, short-URL aliases (301 to canonical).
+
+**Single source of truth:** pick one family for locations. Recommend `/service-areas/*`. Retire `/locations/*` with 301s after a consolidation pass.
+
+**Model pages:** keep the ones with real valuation content. Merge the rest into one "Two-wheeler models we scrap" page with a table.
+
+---
+
+## REPORT 8 — Technical SEO Roadmap
+
+**Phase 1 (week 1): fix blockers**
+1. Replace `[GSC_VERIFICATION_CODE]` and `[GA_ID]` with real values (owner provides).
+2. Regenerate `sitemap.xml` from the route inventory so it matches exactly (script, not hand-edit).
+3. Remove the `Disallow: /seo-audit-report` line from robots.txt (keep the noindex).
+4. Add 301 redirects for short-URL aliases in `vercel.json`; prerender the canonical targets.
+5. Confirm the lead endpoint (CRM or email) and test a real form submission end to end.
+
+**Phase 2 (weeks 2–3): consolidate**
+6. Merge the three scooty Delhi pages into one owner page; 301 the others.
+7. Shorten titles over 60 characters; keep descriptions under 160.
+8. Add `LocalBusiness` schema to the home and city-hub pages with the real address, phone, and hours. Do not add `aggregateRating` until real reviews exist.
+9. Add `BreadcrumbList` to service and guide pages.
+
+**Phase 3 (weeks 4–6): performance**
+10. Code-split the main bundle (currently 911 kB) with dynamic `import()` for the audit report and the blog.
+11. Move `__dirname` to `import.meta.dirname` and add file extensions to the config imports (removes the Vite warnings).
+12. Compress and size images; use `width` and `height` attributes to prevent layout shift.
+13. Run PageSpeed Insights and Lighthouse on mobile for the home, one service page, and one city hub. Record scores before and after.
+
+**Phase 4 (ongoing):** Search Console review weekly; fix 404s and crawl errors; monitor Core Web Vitals.
+
+**Deployment note:** the repo is built for Vercel (`vercel.json`). If the site is on cPanel, the rewrites and headers in `vercel.json` do not apply, and the prerendered per-route HTML must be uploaded as static files with an `.htaccess` for rewrites. Confirm where the site is actually hosted before Phase 1.
+
+---
+
+## REPORT 9 — Content Strategy and Editorial Calendar
+
+**Principles:** original content only, based on real pickups and real questions from customers. No AI-generated pages that differ by city name. Every article must answer a question someone actually asks.
+
+**Priority topics (12 weeks)**
+
+| Week | Article / page | Target | Source for content |
+|---|---|---|---|
+| 1 | How scrap value is calculated for a bike or scooty | bike scrap price | Your valuation criteria |
+| 2 | Scooty scrap price: what changes the value | scooty scrap price | Your valuation criteria |
+| 3 | Scrapping a non-running bike at home | non-running bike pickup | Pickup process |
+| 4 | Bike scrapping without RC: what is possible | scrap bike without RC | Verified official rules |
+| 5 | Two-wheeler scrapping documents checklist | documents | Verified official rules |
+| 6 | What happens to a bike after scrapping | responsible recycling | E-114 process, photos |
+| 7 | Doorstep pickup: what to prepare | pickup | Pickup process |
+| 8 | Model guide: Activa, Splendor, Pulsar (3 pages max) | model-specific | Real valuation data |
+| 9 | Pending challan before scrapping | question-based | Verified official rules |
+| 10 | Scrapping a financed bike: NOC and steps | question-based | Verified official rules |
+| 11 | Delhi NCR pickup coverage: how it works | local | Confirmed pickup areas |
+| 12 | Customer case study (with permission) | trust | Real completed pickup |
+
+**Rules:** each article gets a named author or the business team, a date, and a last-reviewed date. Legal and document claims are checked against official sources and dated.
+
+---
+
+## REPORT 10 — 90-Day Organic Growth and Lead Plan
+
+**Days 1–14: foundation**
+- Fix Phase 1 technical blockers (Report 8).
+- Set up Search Console, GA4, and GBP with real data.
+- Pull Search Console queries; build the keyword baseline.
+- Claim and complete the GBP profile; request first reviews from recent customers.
+- Measure: baseline impressions, clicks, GBP calls, direction requests, form submissions, WhatsApp clicks.
+
+**Days 15–45: consolidate and publish**
+- Merge overlapping pages; set up 301s.
+- Publish weeks 1–4 of the content calendar.
+- Add LocalBusiness schema.
+- Submit the corrected sitemap.
+- Citations on 3–5 directories with consistent NAP (name, address, phone).
+
+**Days 46–90: expand what works**
+- Publish weeks 5–12 of the calendar.
+- Add locality pages only where Search Console shows impressions for that area and pickups have happened there.
+- Review GBP reviews weekly; reply to each.
+- Decide on additional cities only after measured demand (impressions and pickups).
+
+**Success measures**
+
+| Metric | Source | 90-day target |
+|---|---|---|
+| Impressions for the 28 primary keywords | GSC | Baseline set on day 14; growth tracked monthly. No target until baseline exists. |
+| GBP calls + direction requests | GBP | Baseline set on day 14 |
+| Form submissions + WhatsApp clicks | GA4 + CRM | Baseline set on day 14 |
+| Completed pickups | Your records | Tracked weekly. This is the metric that matters. |
+| Google reviews | GBP | Steady weekly growth with real customers |
+
+Targets are set after the baseline. Any numeric target written now would be invented.
+
+---
+
+## Automation (what can be scripted)
+
+- Sitemap generation from the route inventory: **yes**.
+- Keyword-to-URL validation (every mapped URL exists and is indexable): **yes**.
+- Location database validation (duplicates, missing PIN before publish): **yes**.
+- Search Console weekly export to a sheet: **yes** with the API.
+- Writing location pages: **no**. Each page needs real local information, or it should not exist.
+- Writing reviews or citations on behalf of the business: **no**.
+
+---
+
+## Open decisions for the owner
+
+1. Where are the 282-location directory and the 10 REPORT documents? They are not in the repo.
+2. Real phone, WhatsApp, email, hours, GBP link, GSC code, GA ID.
+3. Which localities have real pickups today? Send the last 3 months of pickup addresses (locality and PIN only).
+4. Where is the site hosted: Vercel or cPanel?
+5. Where do form submissions go?
+6. Approve the consolidation of location pages and the 301 redirects.

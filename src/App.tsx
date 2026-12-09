@@ -71,9 +71,28 @@ export default function App() {
       const saved = localStorage.getItem(STORAGE_KEY_CONFIG);
       if (saved) {
         const parsed = JSON.parse(saved);
+        const isLegacyPhone = (val: unknown) =>
+          typeof val !== 'string' ||
+          !val.trim() ||
+          val.includes('919999999999') ||
+          val.includes('99999') ||
+          val.includes('REPLACE');
+
         return {
           ...DEFAULT_BUSINESS_CONFIG,
           ...parsed,
+          phoneDisplay: isLegacyPhone(parsed.phoneDisplay)
+            ? DEFAULT_BUSINESS_CONFIG.phoneDisplay
+            : parsed.phoneDisplay,
+          phoneDial: isLegacyPhone(parsed.phoneDial)
+            ? DEFAULT_BUSINESS_CONFIG.phoneDial
+            : parsed.phoneDial,
+          whatsappDisplay: isLegacyPhone(parsed.whatsappDisplay)
+            ? DEFAULT_BUSINESS_CONFIG.whatsappDisplay
+            : parsed.whatsappDisplay,
+          whatsappNumber: isLegacyPhone(parsed.whatsappNumber)
+            ? DEFAULT_BUSINESS_CONFIG.whatsappNumber
+            : parsed.whatsappNumber,
           mediaAssets: {
             ...DEFAULT_BUSINESS_CONFIG.mediaAssets,
             ...(parsed.mediaAssets || {}),
@@ -313,8 +332,8 @@ export default function App() {
     } else if (activeModelSlug) {
       const model = findModelProfileBySlug(activeModelSlug);
       if (model) {
-        title = `${model.modelName} Scrapping in Delhi NCR | Scrap Price & Free Pickup | SCRAP ROOT`;
-        desc = `Scrap your old ${model.modelName} (${model.approxKerbWeightRange}) in Delhi NCR. Check scrap valuation factors, required documents, free doorstep pickup & 100% No-Misuse Commitment.`;
+        title = model.seoTitle;
+        desc = model.metaDescription;
         canonicalPath = `/models/${model.slug}`;
         ogType = 'article';
         ogImage = BRANDED_OG_IMAGES.models;

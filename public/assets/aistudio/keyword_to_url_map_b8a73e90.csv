@@ -1,0 +1,34 @@
+keyword,search_intent,target_url,action,priority,notes
+scrap bike in Delhi,local transactional,/locations/bike-scrap-dealer-delhi,consolidate and strengthen,P1,one owner page for Delhi bike intent
+scrap bike,commercial generic,/services/bike-scrapping,strengthen,P1,canonical service page; alias /bike-scrapping and /sell-scrap-bike should point here
+scrap scooty,commercial generic,/services/scooty-scrapping,strengthen,P1,canonical service page; alias /scooty-scrapping should point here
+scooty scrap in Delhi,local transactional,/locations/scooty-scrap-dealer-delhi,consolidate,P1,currently overlaps /service-areas/scooty-scrap-dealer-delhi and /services/scooty-scrapping
+bike scrap dealer in Delhi,local transactional,/locations/bike-scrap-dealer-delhi,consolidate,P1,same owner as scrap bike in Delhi
+scooty scrap dealer in Delhi,local transactional,/locations/scooty-scrap-dealer-delhi,consolidate,P1,same owner as scooty scrap in Delhi
+bike scrap near me,local/near-me,Google Business Profile + /service-areas/delhi,do not create page,P1,near-me intent is served by GBP and location pages; never a separate page
+scooty scrap near me,local/near-me,Google Business Profile + /service-areas/delhi,do not create page,P1,same as bike near me
+bike scrap pickup,transactional pickup,/services/bike-scrapping,strengthen,P1,add pickup process and service-area confirmation
+scooty scrap pickup,transactional pickup,/services/scooty-scrapping,strengthen,P1,same as bike pickup
+old bike pickup at home,transactional pickup,/services/old-vehicle-pickup,strengthen,P1,pickup-focused copy; confirm pickup availability wording
+scooty pickup at home,transactional pickup,/services/scooty-scrapping,strengthen,P1,same as scooty scrap pickup
+bike scrap price,price research,/guides/bike-scrap-price-guide,strengthen,P1,explain valuation factors; never publish fixed rates unless business confirms them
+scooty scrap price,price research,/guides/scooty-scrap-price-guide,strengthen,P1,same as bike price guide
+best price for scrap bike,commercial comparison,/guides/bike-scrap-price-guide,merge into price guide,P2,do not promise best price; describe how price is calculated
+best price for old scooty,commercial comparison,/guides/scooty-scrap-price-guide,merge into price guide,P2,same
+sell old bike for scrap,transactional,/services/bike-scrapping,strengthen,P2,CTA to 4-field form
+sell old scooty for scrap,transactional,/services/scooty-scrapping,strengthen,P2,CTA to 4-field form
+scrap motorcycle,commercial generic,/services/motorcycle-scrapping,strengthen,P2,distinct from scooter intent
+scrap scooter,commercial generic,/services/scooter-recycling,strengthen,P2,distinct from scooty
+two wheeler scrapping,informational + commercial,/services/bike-scrapping,link to guides hub,P2,hub for two-wheeler category
+two wheeler recycling,informational,/no-misuse-commitment,strengthen,P3,responsible recycling angle
+scrap bike buyer,transactional,/services/bike-scrapping,strengthen,P2,buyer intent overlaps main service page
+scrap scooty buyer,transactional,/services/scooty-scrapping,strengthen,P2,same
+motorcycle scrap dealer,local/commercial,/services/motorcycle-scrapping,strengthen,P3,low volume expected; verify with GSC before investing
+scooter scrap dealer,local/commercial,/services/scooter-recycling,strengthen,P3,verify with GSC before investing
+scrap bike without RC,informational,/guides/two-wheeler-scrapping-document-checklist,strengthen,P2,verify document rules with official sources before publishing
+bike scrapping documents,informational,/guides/two-wheeler-scrapping-document-checklist,strengthen,P2,verify official requirements
+scrap bike Noida,local transactional,/locations/bike-scrapping-noida,strengthen,P2,only index if real Noida pickups exist
+scrap bike Ghaziabad,local transactional,/locations/bike-scrapping-ghaziabad,strengthen,P2,only index if real Ghaziabad pickups exist
+scrap bike Gurugram,local transactional,/locations/bike-scrapping-gurugram,strengthen,P2,only index if real Gurugram pickups exist
+scrap bike Faridabad,local transactional,/locations/faridabad-scrapping,strengthen,P2,only index if real Faridabad pickups exist
+scrap bike Mayapuri,local transactional,/locations/bike-scrapping-mayapuri,strengthen,P1,HQ locality; strongest local signal

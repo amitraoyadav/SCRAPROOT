@@ -85,6 +85,20 @@ import {
   TWENTY_LOCAL_KEYWORD_TEMPLATES,
   TEN_MASTER_AGENCY_REPORTS,
 } from '../config/masterNcr240LocationStrategy';
+import {
+  Phase17VerificationBadge,
+  GscUrlCoverageBucket,
+  ImportedGscCoverageRow,
+  runPhase17GeographicalAndCanonicalAudit,
+  parseGscCoverageCsvExport,
+  classifyAll100UrlsForPhase17,
+  buildPhase17ElevenKeywordMatrix,
+  PHASE_17_REVIEW_ACQUISITION_WORKFLOW,
+  PHASE_17_BACKLINK_OPPORTUNITIES,
+  PHASE_17_COMPETITOR_COMPARISON,
+  computePhase17CityOrganicPerformance,
+  PHASE_17_NINETY_DAY_PLAN,
+} from '../config/phase17LocalDominationEngine';
 import { PageId } from '../config/redesignData';
 
 interface SeoAuditReportViewProps {
@@ -157,17 +171,44 @@ export const SeoAuditReportView: React.FC<SeoAuditReportViewProps> = ({
   const [masterLocSearch, setMasterLocSearch] = useState<string>('');
   const [selectedLocFor20Keywords, setSelectedLocFor20Keywords] = useState<string>('Mayapuri');
 
+  // Phase 17 Local Search Domination & Google Indexing Verification State
+  const [gscCoverageMap, setGscCoverageMap] = useState<Record<string, ImportedGscCoverageRow>>({});
+  const [gscCoverageCsvInput, setGscCoverageCsvInput] = useState<string>('');
+  const [gscCoverageCsvError, setGscCoverageCsvError] = useState<string | null>(null);
+  const [phase17BucketFilter, setPhase17BucketFilter] = useState<'All' | GscUrlCoverageBucket>('All');
+
   const totalUrlsCount = COMPLETE_URL_INVENTORY.length;
   const indexableUrlsCount = COMPLETE_URL_INVENTORY.filter((u) => u.isIndexable).length;
   const noindexUrlsCount = COMPLETE_URL_INVENTORY.filter((u) => !u.isIndexable).length;
   const sitemapUrlsCount = COMPLETE_URL_INVENTORY.filter((u) => u.inSitemap).length;
 
-  // Derived Phase 16 Business Intelligence Summary
+  // Derived Phase 16 & Phase 17 Business Intelligence Summary
   const biSummary = computePhase16BusinessIntelligence(attributedLeads);
   const phase16SeoOpportunities = generatePhase16SeoOpportunities(gscState);
   const filteredLeads = attributedLeads.filter(
     (l) => leadStatusFilter === 'All' || l.status === leadStatusFilter
   );
+
+  const phase17GeoAudit = runPhase17GeographicalAndCanonicalAudit();
+  const phase17UrlClassification = classifyAll100UrlsForPhase17(gscState, gscCoverageMap);
+  const phase17ElevenKeywordRows = buildPhase17ElevenKeywordMatrix(gscState);
+  const phase17CityPerformance = computePhase17CityOrganicPerformance(attributedLeads);
+
+  const renderPhase17Badge = (badge: Phase17VerificationBadge) => {
+    const styleMap: Record<Phase17VerificationBadge, string> = {
+      VERIFIED: 'bg-[#E5F6EC] text-[#0D6838] border-[#CBE5D4]',
+      IMPLEMENTED: 'bg-sky-50 text-sky-900 border-sky-200',
+      PENDING: 'bg-amber-50 text-amber-900 border-amber-200',
+      'NOT VERIFIED': 'bg-slate-100 text-slate-800 border-slate-300',
+    };
+    return (
+      <span
+        className={`inline-block font-mono-num text-[10px] font-bold px-2 py-0.5 rounded border ${styleMap[badge]}`}
+      >
+        {badge}
+      </span>
+    );
+  };
 
   const handleRecordQuickDeskLead = (e: React.FormEvent) => {
     e.preventDefault();
@@ -2855,6 +2896,523 @@ RewriteRule . /index.html [L]`;
           </div>
         </div>
 
+        {/* PHASE 17: LOCAL SEARCH DOMINATION & GOOGLE INDEXING VERIFICATION COMMAND CENTER */}
+        <div className="bg-white border-2 border-[#0D6838] rounded-2xl p-5 sm:p-7 space-y-8 shadow-2xs">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#CBE5D4] pb-5">
+            <div className="space-y-1.5">
+              <span className="inline-block font-mono-num text-[11px] font-bold uppercase tracking-wider text-[#072318] bg-[#C7F36B] px-2.5 py-1 rounded">
+                Phase 17 • Local Search Domination &amp; Google Indexing Verification
+              </span>
+              <h2 className="font-heading text-xl sm:text-2xl font-extrabold text-[#072318]">
+                12-Point Execution &amp; Verification Matrix (VERIFIED • IMPLEMENTED • PENDING • NOT VERIFIED)
+              </h2>
+              <p className="text-xs sm:text-sm text-[#4F6659] max-w-3xl">
+                Audits all 289 Delhi NCR candidate locations, verifies canonical city/locality relationships, separates all 100 routes into Discovered / Crawled / Indexed / Excluded / Unknown, tracks the 11 priority commercial keywords, and rolls up city-wise organic leads and completed pickups without fabricating rankings or indexing status.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {renderPhase17Badge('VERIFIED')}
+              {renderPhase17Badge('IMPLEMENTED')}
+              {renderPhase17Badge('PENDING')}
+              {renderPhase17Badge('NOT VERIFIED')}
+            </div>
+          </div>
+
+          {/* 1 & 2. 289-LOCATION ACCURACY & CANONICAL CITY/LOCALITY RELATIONSHIP AUDIT */}
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="font-heading text-base font-extrabold text-[#072318]">
+                1 &amp; 2. 289-Location Accuracy, Operational Availability &amp; Canonical Hub Audit
+              </h3>
+              <span className="font-mono-num text-xs font-bold text-[#0D6838]">
+                {phase17GeoAudit.validCanonicalTargetCount}/{phase17GeoAudit.totalLocationsAudited} Canonical Targets Mapped • {phase17GeoAudit.validSixDigitPinCount}/289 Candidate PINs (Unverified)
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {phase17GeoAudit.auditFindings.map((finding) => (
+                <div
+                  key={finding.checkName}
+                  className="p-3.5 rounded-xl border border-[#CBE5D4] bg-[#F4FAF6]/50 space-y-1.5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-heading text-xs font-bold text-[#072318]">
+                      {finding.checkName}
+                    </span>
+                    {renderPhase17Badge(finding.status)}
+                  </div>
+                  <p className="text-[11px] text-[#4F6659] leading-relaxed">
+                    {finding.evidenceAndAction}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            <div className="overflow-x-auto border border-[#CBE5D4] rounded-xl">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead className="bg-[#072318] text-white">
+                  <tr>
+                    <th className="p-2.5 font-heading">Canonical Parent / Locality Hub URL</th>
+                    <th className="p-2.5 font-heading">Mapped Localities</th>
+                    <th className="p-2.5 font-heading">Hub-and-Cluster Architecture Rule</th>
+                    <th className="p-2.5 font-heading">In /sitemap.xml</th>
+                    <th className="p-2.5 font-heading">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E2EFE6]">
+                  {phase17GeoAudit.canonicalHubDistribution.map((hub) => (
+                    <tr key={hub.canonicalHubPath} className="hover:bg-[#F4FAF6]">
+                      <td className="p-2.5">
+                        <button
+                          type="button"
+                          onClick={() => onNavigateCanonicalPath(hub.canonicalHubPath)}
+                          className="font-mono-num font-bold text-[#0D6838] hover:underline cursor-pointer"
+                        >
+                          {hub.canonicalHubPath}
+                        </button>
+                        <div className="text-[10px] text-[#4F6659] truncate max-w-md">
+                          {hub.hubTitle}
+                        </div>
+                      </td>
+                      <td className="p-2.5 font-mono-num font-bold text-[#072318]">
+                        {hub.mappedLocalityCount} localities
+                      </td>
+                      <td className="p-2.5 text-[11px] text-[#4F6659]">
+                        {hub.DedicatedOrClusterRule}
+                      </td>
+                      <td className="p-2.5 font-mono-num text-[11px] text-[#0D6838] font-bold">
+                        {hub.isInSitemap ? 'YES (HTTP 200)' : 'NO'}
+                      </td>
+                      <td className="p-2.5">{renderPhase17Badge(hub.verificationStatus)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* 3, 4, 5 & 6. 100-URL CRAWLABILITY, 5-BUCKET GSC SEPARATOR & LOW-CTR DETECTOR */}
+          <div className="space-y-4 pt-4 border-t border-[#CBE5D4]">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div>
+                <h3 className="font-heading text-base font-extrabold text-[#072318]">
+                  3, 4, 5 &amp; 6. 100-Route Crawlability &amp; 5-Bucket Google Indexing Classifier
+                </h3>
+                <p className="text-xs text-[#4F6659]">
+                  Separates Discovered, Crawled, Indexed, Excluded, and Unknown URLs. Public routes remain Unknown (NOT VERIFIED) until confirmed via live GSC API or official GSC Page Indexing CSV import.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {(
+                  [
+                    ['All', COMPLETE_URL_INVENTORY.length],
+                    ['Indexed', phase17UrlClassification.counts.Indexed],
+                    ['Crawled - currently not indexed', phase17UrlClassification.counts['Crawled - currently not indexed']],
+                    ['Discovered - currently not indexed', phase17UrlClassification.counts['Discovered - currently not indexed']],
+                    ['Excluded', phase17UrlClassification.counts.Excluded],
+                    ['Unknown', phase17UrlClassification.counts.Unknown],
+                  ] as Array<['All' | GscUrlCoverageBucket, number]>
+                ).map(([bucket, count]) => (
+                  <button
+                    key={bucket}
+                    type="button"
+                    onClick={() => setPhase17BucketFilter(bucket)}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-mono-num font-bold cursor-pointer ${
+                      phase17BucketFilter === bucket
+                        ? 'bg-[#072318] text-[#C7F36B]'
+                        : 'bg-[#F4FAF6] text-[#072318] border border-[#CBE5D4]'
+                    }`}
+                  >
+                    {bucket}: {count}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+              <div className="lg:col-span-5 p-4 rounded-xl bg-[#F4FAF6] border border-[#CBE5D4] space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-heading text-xs font-extrabold text-[#072318]">
+                    Import Official GSC Page Indexing / Coverage CSV
+                  </span>
+                  {renderPhase17Badge(
+                    Object.keys(gscCoverageMap).length > 0 ? 'VERIFIED' : 'IMPLEMENTED'
+                  )}
+                </div>
+                <p className="text-[11px] text-[#4F6659]">
+                  Paste rows from Google Search Console → Pages → Export CSV (<code>URL,Status,Last crawled</code>) to classify Crawled vs Discovered vs Indexed URLs:
+                </p>
+                <textarea
+                  rows={3}
+                  value={gscCoverageCsvInput}
+                  onChange={(e) => setGscCoverageCsvInput(e.target.value)}
+                  placeholder={'URL,Status,Last crawled\nhttps://scraproot.in/,Submitted and indexed,2026-12-08\nhttps://scraproot.in/locations/bike-scrap-dealer-delhi,Submitted and indexed,2026-12-08'}
+                  className="w-full p-2 rounded-lg border border-[#CBE5D4] bg-white font-mono-num text-[11px] text-[#072318]"
+                />
+                {gscCoverageCsvError && (
+                  <p className="text-[11px] text-red-700 font-semibold">{gscCoverageCsvError}</p>
+                )}
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setGscCoverageCsvError(null);
+                      const parsed = parseGscCoverageCsvExport(gscCoverageCsvInput);
+                      if (parsed.error) {
+                        setGscCoverageCsvError(parsed.error);
+                        return;
+                      }
+                      setGscCoverageMap(parsed.rows);
+                    }}
+                    className="px-3 py-1.5 rounded-lg bg-[#0D6838] text-white font-heading text-xs font-bold cursor-pointer"
+                  >
+                    Apply GSC Coverage CSV ({Object.keys(gscCoverageMap).length} loaded)
+                  </button>
+                  {Object.keys(gscCoverageMap).length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setGscCoverageMap({});
+                        setGscCoverageCsvInput('');
+                      }}
+                      className="px-2.5 py-1.5 rounded-lg border border-[#CBE5D4] bg-white text-xs font-heading font-bold text-[#4F6659] cursor-pointer"
+                    >
+                      Reset to Unverified Baseline
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div className="lg:col-span-7 p-4 rounded-xl bg-[#F4FAF6] border border-[#CBE5D4] space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-heading text-xs font-extrabold text-[#072318]">
+                    6. High-Impressions / Low-CTR Diagnostic (&gt;=20 Impressions &amp; &lt;2.5% CTR)
+                  </span>
+                  {renderPhase17Badge(
+                    gscState.status === 'CONNECTED_OAUTH_API' ||
+                      gscState.status === 'IMPORTED_OFFICIAL_GSC_EXPORT'
+                      ? 'VERIFIED'
+                      : 'NOT VERIFIED'
+                  )}
+                </div>
+                {phase17UrlClassification.lowCtrPages.length > 0 ? (
+                  <div className="space-y-1.5 max-h-36 overflow-y-auto">
+                    {phase17UrlClassification.lowCtrPages.map((p) => (
+                      <div
+                        key={p.path}
+                        className="p-2 rounded-lg bg-white border border-amber-300 flex items-center justify-between text-[11px]"
+                      >
+                        <span className="font-mono-num font-bold text-[#072318]">{p.path}</span>
+                        <span className="font-mono-num text-amber-900">
+                          {p.impressions} impr • {p.clicks} clicks ({p.ctrPercent?.toFixed(2)}% CTR) — Upgrade Title USP
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-[11px] text-[#4F6659] leading-relaxed">
+                    {gscState.status === 'CONNECTED_OAUTH_API' ||
+                    gscState.status === 'IMPORTED_OFFICIAL_GSC_EXPORT'
+                      ? 'VERIFIED: 0 pages currently breach the >=20 impressions & <2.5% CTR warning threshold.'
+                      : 'NOT VERIFIED: Connect Google Search Console OAuth or import Pages.csv in Phase 15 above to detect real low-CTR pages. All 98 public titles are pre-engineered with "Free Doorstep Pickup • Payment at Pickup • 100% No-Misuse" CTR hooks.'}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <div className="max-h-72 overflow-y-auto border border-[#CBE5D4] rounded-xl">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead className="bg-[#072318] text-white sticky top-0">
+                  <tr>
+                    <th className="p-2.5 font-heading">Canonical Path</th>
+                    <th className="p-2.5 font-heading">Code Crawlability</th>
+                    <th className="p-2.5 font-heading">GSC Indexing Bucket</th>
+                    <th className="p-2.5 font-heading">Diagnostic Evidence</th>
+                    <th className="p-2.5 font-heading">Verification</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E2EFE6]">
+                  {phase17UrlClassification.records
+                    .filter(
+                      (r) =>
+                        phase17BucketFilter === 'All' ||
+                        r.gscCoverageBucket === phase17BucketFilter
+                    )
+                    .map((rec) => (
+                      <tr key={rec.path} className="hover:bg-[#F4FAF6]">
+                        <td className="p-2.5 font-mono-num font-bold text-[#0D6838]">
+                          {rec.path}
+                        </td>
+                        <td className="p-2.5 text-[11px] text-[#072318]">
+                          HTTP {rec.httpStatus} • {rec.codeCrawlableAndIndexable ? 'index, follow' : 'noindex, nofollow'}
+                        </td>
+                        <td className="p-2.5 font-mono-num font-bold text-[#072318]">
+                          {rec.gscCoverageBucket}
+                        </td>
+                        <td className="p-2.5 text-[11px] text-[#4F6659]">
+                          {rec.gscCoverageReason}
+                        </td>
+                        <td className="p-2.5">{renderPhase17Badge(rec.verificationBadge)}</td>
+                      </tr>
+                    ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* 7. 11-KEYWORD TO PAGE PERFORMANCE MATRIX */}
+          <div className="space-y-3 pt-4 border-t border-[#CBE5D4]">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="font-heading text-base font-extrabold text-[#072318]">
+                7. Phase 17 Priority Keyword-to-Page Performance Matrix (11 Target Queries)
+              </h3>
+              <span className="font-mono-num text-xs text-[#4F6659]">
+                Canonical mapping: VERIFIED • Live rankings: {gscState.status === 'CONNECTED_OAUTH_API' || gscState.status === 'IMPORTED_OFFICIAL_GSC_EXPORT' ? 'VERIFIED via GSC' : 'NOT VERIFIED (No invented rankings)'}
+              </span>
+            </div>
+            <div className="overflow-x-auto border border-[#CBE5D4] rounded-xl">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead className="bg-[#072318] text-white">
+                  <tr>
+                    <th className="p-2.5 font-heading">Priority Keyword</th>
+                    <th className="p-2.5 font-heading">Primary Canonical URL &amp; Alias</th>
+                    <th className="p-2.5 font-heading">Service Area &amp; Cluster Support</th>
+                    <th className="p-2.5 font-heading">Live GSC Metrics</th>
+                    <th className="p-2.5 font-heading">CTR &amp; Conversion Action</th>
+                    <th className="p-2.5 font-heading">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E2EFE6]">
+                  {phase17ElevenKeywordRows.map((row) => (
+                    <tr key={row.keyword} className="hover:bg-[#F4FAF6]">
+                      <td className="p-2.5 font-bold text-[#072318]">
+                        <div>{row.keyword}</div>
+                        <div className="text-[10px] font-normal text-[#4F6659]">
+                          {row.searchIntent}
+                        </div>
+                      </td>
+                      <td className="p-2.5">
+                        <button
+                          type="button"
+                          onClick={() => onNavigateCanonicalPath(row.primaryCanonicalPath)}
+                          className="font-mono-num font-bold text-[#0D6838] hover:underline cursor-pointer"
+                        >
+                          {row.primaryCanonicalPath}
+                        </button>
+                        <div className="font-mono-num text-[10px] text-[#4F6659]">
+                          Alias: {row.shortRouteAlias}
+                        </div>
+                      </td>
+                      <td className="p-2.5 text-[11px] text-[#4F6659]">
+                        <div className="font-semibold text-[#072318]">{row.targetRegionStatus}</div>
+                        <div className="font-mono-num text-[10px]">
+                          Cluster: {row.supportingClusterPaths.join(', ')}
+                        </div>
+                      </td>
+                      <td className="p-2.5 font-mono-num text-[11px]">
+                        {row.impressions !== null ? (
+                          <div className="text-[#0D6838] font-bold">
+                            {row.impressions} impr • {row.clicks} clicks • Pos {row.avgPosition?.toFixed(1)}
+                          </div>
+                        ) : (
+                          <span className="text-slate-600">
+                            Awaiting GSC Data (Zero fabricated metrics)
+                          </span>
+                        )}
+                      </td>
+                      <td className="p-2.5 text-[11px] text-[#4F6659] max-w-xs">
+                        {row.ctrAndConversionAction}
+                      </td>
+                      <td className="p-2.5">
+                        <div className="space-y-1">
+                          <div>Arch: {renderPhase17Badge(row.architectureBadge)}</div>
+                          <div>GSC: {renderPhase17Badge(row.liveGscRankingBadge)}</div>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* 8 & 9. LOCAL REVIEW ACQUISITION WORKFLOW & AUTOMOTIVE/RECYCLING BACKLINKS */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-4 border-t border-[#CBE5D4]">
+            <div className="space-y-3">
+              <h3 className="font-heading text-base font-extrabold text-[#072318]">
+                8. Genuine Local Review Acquisition Workflow (Post-Pickup Only)
+              </h3>
+              <div className="space-y-2">
+                {PHASE_17_REVIEW_ACQUISITION_WORKFLOW.map((step) => (
+                  <div
+                    key={step.stepNumber}
+                    className="p-3 rounded-xl border border-[#CBE5D4] bg-[#F4FAF6]/50 space-y-1"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-heading text-xs font-bold text-[#072318]">
+                        Step {step.stepNumber}: {step.title}
+                      </span>
+                      {renderPhase17Badge(step.status)}
+                    </div>
+                    <p className="text-[11px] text-[#4F6659]">
+                      <strong>Trigger:</strong> {step.operationalTrigger}
+                    </p>
+                    <p className="text-[11px] text-[#0D6838]">
+                      <strong>Integrity Rule:</strong> {step.complianceRule}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <h3 className="font-heading text-base font-extrabold text-[#072318]">
+                9. High-Quality Local Automotive &amp; Recycling Backlink Opportunities
+              </h3>
+              <div className="space-y-2">
+                {PHASE_17_BACKLINK_OPPORTUNITIES.map((b) => (
+                  <div
+                    key={b.sourceCategory}
+                    className="p-3 rounded-xl border border-[#CBE5D4] bg-[#F4FAF6]/50 space-y-1"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-heading text-xs font-bold text-[#072318]">
+                        {b.sourceCategory}
+                      </span>
+                      {renderPhase17Badge(b.status)}
+                    </div>
+                    <p className="text-[11px] text-[#072318] font-semibold">
+                      {b.targetOrganizationOrPlatform}
+                    </p>
+                    <p className="text-[11px] text-[#4F6659]">
+                      {b.linkTypeAndAnchorStrategy} → <code>{b.targetCanonicalPage}</code>
+                    </p>
+                    <p className="text-[10px] text-[#0D6838]">
+                      <strong>Action:</strong> {b.acquisitionMethod}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* 10. DELHI NCR COMPETITOR COMPARISON MATRIX */}
+          <div className="space-y-3 pt-4 border-t border-[#CBE5D4]">
+            <h3 className="font-heading text-base font-extrabold text-[#072318]">
+              10. SCRAP ROOT vs Actual Delhi NCR Competitor Landscape
+            </h3>
+            <div className="overflow-x-auto border border-[#CBE5D4] rounded-xl">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead className="bg-[#072318] text-white">
+                  <tr>
+                    <th className="p-2.5 font-heading">Comparison Dimension</th>
+                    <th className="p-2.5 font-heading">SCRAP ROOT (E-114, Mayapuri)</th>
+                    <th className="p-2.5 font-heading">Multi-Vehicle RVSF Portals</th>
+                    <th className="p-2.5 font-heading">Scrap Aggregator Apps</th>
+                    <th className="p-2.5 font-heading">Unorganised Street Dealers</th>
+                    <th className="p-2.5 font-heading">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E2EFE6]">
+                  {PHASE_17_COMPETITOR_COMPARISON.map((row) => (
+                    <tr key={row.dimension} className="hover:bg-[#F4FAF6]">
+                      <td className="p-2.5 font-bold text-[#072318]">{row.dimension}</td>
+                      <td className="p-2.5 text-[#0D6838] font-semibold">{row.scrapRootCapability}</td>
+                      <td className="p-2.5 text-[#4F6659]">{row.multiVehicleRvsfPortals}</td>
+                      <td className="p-2.5 text-[#4F6659]">{row.scrapAggregatorsAndApps}</td>
+                      <td className="p-2.5 text-[#4F6659]">{row.unorganisedMayapuriDealers}</td>
+                      <td className="p-2.5">{renderPhase17Badge(row.scrapRootStatus)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* 11. CITY-WISE ORGANIC LEAD & COMPLETED-PICKUP DASHBOARD */}
+          <div className="space-y-3 pt-4 border-t border-[#CBE5D4]">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="font-heading text-base font-extrabold text-[#072318]">
+                11. City-Wise Organic Lead &amp; Completed-Pickup Dashboard (Real Recorded Enquiries Only)
+              </h3>
+              <span className="font-mono-num text-xs text-[#0D6838] font-bold">
+                289 Mapped Candidate Localities • Live CRM Rollup
+              </span>
+            </div>
+            <div className="overflow-x-auto border border-[#CBE5D4] rounded-xl">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead className="bg-[#072318] text-white">
+                  <tr>
+                    <th className="p-2.5 font-heading">NCR City / Expansion Corridor</th>
+                    <th className="p-2.5 font-heading">Mapped Localities</th>
+                    <th className="p-2.5 font-heading">Operational Availability</th>
+                    <th className="p-2.5 font-heading">Total Leads</th>
+                    <th className="p-2.5 font-heading">Organic Search Leads</th>
+                    <th className="p-2.5 font-heading">Pickups Scheduled</th>
+                    <th className="p-2.5 font-heading">Pickups Completed</th>
+                    <th className="p-2.5 font-heading">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E2EFE6]">
+                  {phase17CityPerformance.map((city) => (
+                    <tr key={city.cityCluster} className="hover:bg-[#F4FAF6]">
+                      <td className="p-2.5 font-bold text-[#072318]">{city.cityCluster}</td>
+                      <td className="p-2.5 font-mono-num font-bold text-[#0D6838]">
+                        {city.mappedLocalitiesCount}
+                      </td>
+                      <td className="p-2.5 text-[11px] text-[#4F6659]">{city.serviceAvailability}</td>
+                      <td className="p-2.5 font-mono-num font-bold text-[#072318]">
+                        {city.totalEnquiries}
+                      </td>
+                      <td className="p-2.5 font-mono-num font-bold text-[#0D6838]">
+                        {city.organicSearchEnquiries}
+                      </td>
+                      <td className="p-2.5 font-mono-num text-[#072318]">
+                        {city.pickupsScheduled}
+                      </td>
+                      <td className="p-2.5 font-mono-num font-bold text-[#0D6838]">
+                        {city.pickupsCompleted} ({city.completionRatePercent}%)
+                      </td>
+                      <td className="p-2.5">{renderPhase17Badge(city.trackingStatus)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* 12. 90-DAY EXECUTION PLAN */}
+          <div className="space-y-3 pt-4 border-t border-[#CBE5D4]">
+            <h3 className="font-heading text-base font-extrabold text-[#072318]">
+              12. Phase 17 90-Day Execution Plan (Verified vs Pending Owner Actions)
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {PHASE_17_NINETY_DAY_PLAN.map((milestone) => (
+                <div
+                  key={milestone.taskTitle}
+                  className="p-3.5 rounded-xl border border-[#CBE5D4] bg-[#F4FAF6]/50 space-y-1.5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono-num text-[10px] font-bold uppercase text-[#0D6838]">
+                      {milestone.window}
+                    </span>
+                    {renderPhase17Badge(milestone.status)}
+                  </div>
+                  <h4 className="font-heading text-xs font-extrabold text-[#072318]">
+                    {milestone.taskTitle}
+                  </h4>
+                  <p className="text-[11px] text-[#4F6659] leading-relaxed">
+                    {milestone.deliverableAndOwnerAction}
+                  </p>
+                  <p className="text-[10px] font-mono-num text-[#072318]">
+                    <strong>KPI:</strong> {milestone.kpiMeasurement}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
         {/* MASTER PROJECT: 10 INTERNATIONAL DIGITAL GROWTH AGENCY REPORTS (REPORT 1 – REPORT 10) */}
         <div className="bg-white border border-[#CBE5D4] rounded-2xl p-5 sm:p-7 space-y-6 shadow-2xs">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#CBE5D4] pb-5">
@@ -2871,7 +3429,7 @@ RewriteRule . /index.html [L]`;
             </div>
             <div className="flex flex-wrap items-center gap-2 text-xs font-mono-num">
               <span className="px-3 py-1.5 rounded-lg bg-[#072318] text-[#C7F36B] font-bold">
-                {NCR_282_LOCATION_DATABASE.length} Verified NCR Locations
+                {NCR_282_LOCATION_DATABASE.length} Candidate NCR Locations
               </span>
               <span className="px-3 py-1.5 rounded-lg bg-[#F4FAF6] border border-[#CBE5D4] text-[#0D6838] font-bold">
                 {TWENTY_LOCAL_KEYWORD_TEMPLATES.length} Local Keyword Templates
@@ -2929,18 +3487,18 @@ RewriteRule . /index.html [L]`;
           </div>
         </div>
 
-        {/* MASTER NCR 282-LOCATION DATABASE & 20-TEMPLATE LOCAL KEYWORD ENGINE */}
+        {/* MASTER NCR 289-LOCATION DATABASE & 20-TEMPLATE LOCAL KEYWORD ENGINE */}
         <div className="bg-white border border-[#CBE5D4] rounded-2xl p-5 sm:p-7 space-y-6 shadow-2xs">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#CBE5D4] pb-5">
             <div className="space-y-1.5">
               <span className="inline-block font-mono-num text-[11px] font-bold uppercase tracking-wider text-[#0D6838] bg-[#E5F6EC] px-2.5 py-1 rounded">
-                REPORT 2 &amp; REPORT 3 • Geographical SEO Database ({NCR_282_LOCATION_DATABASE.length} Genuine Locations)
+                REPORT 2 &amp; REPORT 3 • Geographical SEO Database ({NCR_282_LOCATION_DATABASE.length} Candidate Locations)
               </span>
               <h2 className="font-heading text-xl sm:text-2xl font-extrabold text-[#072318]">
-                282-Location Delhi NCR Database &amp; 20-Template Local Keyword Engine
+                289-Location Delhi NCR Database &amp; 20-Template Local Keyword Engine
               </h2>
               <p className="text-xs sm:text-sm text-[#4F6659] max-w-3xl">
-                Includes West Delhi, South Delhi, North &amp; NW Delhi, East &amp; NE Delhi, Central &amp; New Delhi, Noida, Greater Noida, Ghaziabad, Gurugram, Faridabad, Meerut, Sonipat/Kundli, Bahadurgarh/Rohtak, and Outer NCR towns. Zero fabricated search volumes or fake branch addresses.
+                Includes West Delhi, South Delhi, North &amp; NW Delhi, East &amp; NE Delhi, Central &amp; New Delhi, Noida, Greater Noida, Ghaziabad, Gurugram, Faridabad, Meerut, Sonipat/Kundli, Bahadurgarh/Rohtak, and Outer NCR towns. Candidate PIN codes and service availability require owner confirmation.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -2948,7 +3506,7 @@ RewriteRule . /index.html [L]`;
                 type="text"
                 value={masterLocSearch}
                 onChange={(e) => setMasterLocSearch(e.target.value)}
-                placeholder="Filter 282 locations by name, PIN, keyword..."
+                placeholder="Filter 289 locations by name, PIN, keyword..."
                 className="px-3 py-1.5 rounded-xl border border-[#CBE5D4] bg-[#F4FAF6] text-xs text-[#072318] w-full sm:w-64"
               />
               <select
@@ -3007,7 +3565,7 @@ RewriteRule . /index.html [L]`;
                     return (
                       loc.localityName.toLowerCase().includes(q) ||
                       loc.city.toLowerCase().includes(q) ||
-                      loc.verifiedPostalPin.toLowerCase().includes(q) ||
+                      loc.candidatePostalPin.toLowerCase().includes(q) ||
                       loc.primaryTargetKeyword.toLowerCase().includes(q)
                     );
                   }
@@ -3017,7 +3575,7 @@ RewriteRule . /index.html [L]`;
                     <td className="p-2.5 font-bold text-[#072318]">
                       <div>{loc.localityName}</div>
                       <div className="font-mono-num text-[10px] text-[#4F6659]">
-                        PIN: {loc.verifiedPostalPin}
+                        Candidate PIN: {loc.candidatePostalPin}
                       </div>
                     </td>
                     <td className="p-2.5 text-[#4F6659]">

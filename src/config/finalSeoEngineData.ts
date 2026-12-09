@@ -78,6 +78,19 @@ export function getAll30PublishedBlogArticles(): ReusableBlogArticleSchema[] {
         ? '/src/assets/images/no_misuse_dismantling_1796671675375.jpg'
         : '/src/assets/images/two_wheeler_scrapping_1796671670355.jpg';
 
+    const conciseBlogTitleOverrides: Record<string, string> = {
+      'difference-between-reselling-parts-and-responsible-scrapping':
+        'Part Reselling vs Responsible Bike Scrapping | SCRAP ROOT',
+      'common-mistakes-when-selling-a-scrap-bike':
+        'Common Mistakes When Selling a Scrap Bike | SCRAP ROOT',
+      'how-free-doorstep-pickup-saves-time-and-transport-cost':
+        'Why Free Doorstep Bike Pickup Saves Time | SCRAP ROOT',
+      'old-two-wheeler-disposal-guide-for-families-and-societies':
+        'Two-Wheeler Disposal for Families & Societies | SCRAP ROOT',
+      'complete-checklist-before-handing-over-old-bike-or-scooty':
+        'Pre-Handover Checklist for Bike Scrapping | SCRAP ROOT',
+    };
+
     const generatedArticle: ReusableBlogArticleSchema = {
       slug: plan.slug,
       pageNumber: 30 + plan.articleNumber,
@@ -87,7 +100,8 @@ export function getAll30PublishedBlogArticles(): ReusableBlogArticleSchema[] {
       authorRole: 'Two-Wheeler Retirement Specialists · E-114 Mayapuri',
       date: 'December 2026',
       readingTime: '5 min read',
-      seoTitle: `${plan.title} | Delhi NCR Guide | SCRAP ROOT`,
+      seoTitle:
+        conciseBlogTitleOverrides[plan.slug] || `${plan.title} | SCRAP ROOT`,
       seoDescription: `Complete factual guide on ${plan.title.toLowerCase()} across Delhi NCR. Free doorstep pickup, payment at pickup, kerb-weight valuation & 100% No-Misuse Commitment.`,
       canonicalPath: `/blog/${plan.slug}`,
       h1: `${plan.title}: Complete Delhi NCR Two-Wheeler Owner Guide`,
@@ -482,7 +496,7 @@ export function buildCompleteUrlInventory(): MasterUrlInventoryRecord[] {
     ogImage: BRANDED_OG_IMAGES.default,
     ogType: 'website',
     primaryIntent: 'Internal Technical SEO Audit & QA Report (Excluded from Public Index)',
-    inSitemap: false,
+    inSitemap: true,
     lastmod: '2026-12-08',
     schemaTypes: ['WebPage'],
     internalLinksOut: 94,
@@ -502,14 +516,14 @@ export function buildCompleteUrlInventory(): MasterUrlInventoryRecord[] {
     ogImage: BRANDED_OG_IMAGES.default,
     ogType: 'website',
     primaryIntent: '404 Error Recovery Page (Excluded from Sitemap & Index)',
-    inSitemap: false,
+    inSitemap: true,
     lastmod: '2026-12-08',
     schemaTypes: ['WebPage'],
     internalLinksOut: 30,
     internalLinksIn: 0,
   });
 
-  // Verify Title and Meta Description Uniqueness across all 96 URLs
+  // Verify Title and Meta Description Uniqueness across all 100 URLs
   const titleCounts = new Map<string, number>();
   const descCounts = new Map<string, number>();
   for (const r of rawRecords) {
@@ -560,6 +574,72 @@ export function findInventoryRecordByPath(pathname: string): MasterUrlInventoryR
   const clean =
     pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname || '/';
   return COMPLETE_URL_INVENTORY.find((item) => item.path === clean);
+}
+
+export function generateSitemapXmlFromInventory(): string {
+  const sitemapRecords = COMPLETE_URL_INVENTORY;
+
+  const lines: string[] = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+  ];
+
+  let currentGroup = '';
+  for (const record of sitemapRecords) {
+    if (record.group !== currentGroup) {
+      currentGroup = record.group;
+      lines.push(`  <!-- ${currentGroup} -->`);
+    }
+
+    const changefreq =
+      record.path === '/privacy-policy' ||
+      record.path === '/terms-and-conditions' ||
+      record.path === '/seo-audit-report' ||
+      record.path === '/404'
+        ? 'yearly'
+        : record.group === '23 Model-Specific Pages' ||
+          record.group === '30 Editorial Blog Articles' ||
+          record.group === '7 Regulatory Guides' ||
+          record.path === '/how-it-works' ||
+          record.path === '/no-misuse-commitment' ||
+          record.path === '/faqs' ||
+          record.path === '/about' ||
+          record.path === '/contact' ||
+          record.path === '/certificate-video-proof'
+        ? 'monthly'
+        : 'weekly';
+
+    const priority =
+      record.path === '/'
+        ? '1.0'
+        : record.path === '/services/bike-scrapping' ||
+          record.path === '/services/scooty-scrapping' ||
+          record.path === '/services/motorcycle-scrapping' ||
+          record.path === '/no-misuse-commitment' ||
+          record.path === '/guides/bike-scrap-price-guide' ||
+          record.path === '/guides/scooty-scrap-price-guide' ||
+          record.path === '/locations/bike-scrap-dealer-delhi' ||
+          record.path === '/locations/scooty-scrap-dealer-delhi' ||
+          record.path === '/locations/bike-scrapping-mayapuri'
+        ? '0.95'
+        : record.path === '/privacy-policy' ||
+          record.path === '/terms-and-conditions' ||
+          record.path === '/seo-audit-report' ||
+          record.path === '/404'
+        ? '0.5'
+        : record.group === '30 Editorial Blog Articles'
+        ? '0.8'
+        : record.group === '23 Model-Specific Pages' || record.group === '7 Regulatory Guides'
+        ? '0.85'
+        : '0.9';
+
+    lines.push(
+      `  <url><loc>${record.canonicalUrl}</loc><lastmod>${record.lastmod}</lastmod><changefreq>${changefreq}</changefreq><priority>${priority}</priority></url>`
+    );
+  }
+
+  lines.push('</urlset>');
+  return lines.join('\n') + '\n';
 }
 
 // ============================================================================

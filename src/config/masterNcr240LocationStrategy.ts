@@ -1,7 +1,9 @@
 // ============================================================================
 // SCRAP ROOT — MASTER AGENCY DELIVERABLE:
-// 1. 282 Genuine, Deduplicated Delhi NCR & Expansion Geographical Locations
+// 1. 289 Candidate Delhi NCR & Expansion Geographical Locations
 //    (Anti-Doorway Hub-and-Cluster Architecture — Zero Thin Duplicate Pages)
+//    NOTE: PIN codes (candidatePostalPin), coordinates, and service area
+//    availability have NOT been verified by the owner yet.
 // 2. Local Keyword Generation Engine (20 Commercial & Pickup Intent Templates)
 // 3. All 10 Requested Agency Strategy Reports (Audit, Geo DB, Keywords,
 //    URL Mapping, Global & Local Competitors, Google Maps GBP, Website
@@ -37,8 +39,8 @@ export interface NcrGeographicalLocationRecord {
     | 'Sonipat & Kundli Corridor'
     | 'Bahadurgarh & Rohtak Corridor'
     | 'Outer NCR Expansion Ring';
-  verifiedPostalPin: string;
-  verifiedCoordinatesNote: string;
+  candidatePostalPin: string;
+  coordinatesNote: string;
   parentChildRelationship: string;
   serviceAvailabilityStatus: LocationServiceAvailabilityStatus;
   priority: LocationSeoPriority;
@@ -66,6 +68,9 @@ interface RawClusterSeed {
     name: string;
     pin?: string;
     coords?: string;
+    cityOverride?: string;
+    districtOverride?: string;
+    stateOverride?: NcrGeographicalLocationRecord['state'];
   }>;
 }
 
@@ -76,17 +81,17 @@ const RAW_GEOGRAPHICAL_CLUSTERS: RawClusterSeed[] = [
     city: 'New Delhi',
     district: 'West Delhi / South West Delhi',
     state: 'Delhi',
-    availability: 'Active service area',
+    availability: 'Requires operational confirmation',
     priority: 'P0 - Core HQ & High-Density',
-    recommendedLandingPage: '/service-areas/delhi',
+    recommendedLandingPage: '/locations/bike-scrap-dealer-delhi',
     dedicatedPaths: {
-      Mayapuri: '/service-areas/mayapuri',
-      Dwarka: '/service-areas/dwarka',
-      Najafgarh: '/service-areas/najafgarh',
-      'Uttam Nagar': '/service-areas/uttam-nagar',
+      Mayapuri: '/locations/bike-scrapping-mayapuri',
+      Dwarka: '/locations/bike-scrap-dealer-dwarka',
+      Najafgarh: '/locations/bike-scrap-dealer-najafgarh',
+      'Uttam Nagar': '/locations/bike-scrapping-uttam-nagar',
     },
     localities: [
-      { name: 'Mayapuri', pin: '110064', coords: '28.6279° N, 77.1193° E (Verified HQ: E-114)' },
+      { name: 'Mayapuri', pin: '110064' },
       { name: 'Janakpuri', pin: '110058' },
       { name: 'Dwarka', pin: '110075' },
       { name: 'Uttam Nagar', pin: '110059' },
@@ -127,9 +132,9 @@ const RAW_GEOGRAPHICAL_CLUSTERS: RawClusterSeed[] = [
     city: 'New Delhi',
     district: 'South Delhi / South East Delhi',
     state: 'Delhi',
-    availability: 'Active service area',
+    availability: 'Requires operational confirmation',
     priority: 'P1 - Major NCR Hub',
-    recommendedLandingPage: '/service-areas/delhi',
+    recommendedLandingPage: '/locations/bike-scrap-dealer-delhi',
     dedicatedPaths: {},
     localities: [
       { name: 'Saket', pin: '110017' },
@@ -163,9 +168,9 @@ const RAW_GEOGRAPHICAL_CLUSTERS: RawClusterSeed[] = [
     city: 'New Delhi',
     district: 'North Delhi / North West Delhi',
     state: 'Delhi',
-    availability: 'Active service area',
+    availability: 'Requires operational confirmation',
     priority: 'P1 - Major NCR Hub',
-    recommendedLandingPage: '/service-areas/delhi',
+    recommendedLandingPage: '/locations/bike-scrap-dealer-delhi',
     dedicatedPaths: {},
     localities: [
       { name: 'Rohini', pin: '110085' },
@@ -196,9 +201,9 @@ const RAW_GEOGRAPHICAL_CLUSTERS: RawClusterSeed[] = [
     city: 'New Delhi',
     district: 'East Delhi / Shahdara / North East Delhi',
     state: 'Delhi',
-    availability: 'Active service area',
+    availability: 'Requires operational confirmation',
     priority: 'P1 - Major NCR Hub',
-    recommendedLandingPage: '/service-areas/delhi',
+    recommendedLandingPage: '/locations/bike-scrap-dealer-delhi',
     dedicatedPaths: {},
     localities: [
       { name: 'Laxmi Nagar', pin: '110092' },
@@ -229,9 +234,9 @@ const RAW_GEOGRAPHICAL_CLUSTERS: RawClusterSeed[] = [
     city: 'New Delhi',
     district: 'Central Delhi / New Delhi',
     state: 'Delhi',
-    availability: 'Active service area',
+    availability: 'Requires operational confirmation',
     priority: 'P1 - Major NCR Hub',
-    recommendedLandingPage: '/service-areas/delhi',
+    recommendedLandingPage: '/locations/bike-scrap-dealer-delhi',
     dedicatedPaths: {},
     localities: [
       { name: 'Karol Bagh', pin: '110005' },
@@ -255,9 +260,9 @@ const RAW_GEOGRAPHICAL_CLUSTERS: RawClusterSeed[] = [
     city: 'Noida',
     district: 'Gautam Buddha Nagar',
     state: 'Uttar Pradesh',
-    availability: 'Active service area',
+    availability: 'Requires operational confirmation',
     priority: 'P1 - Major NCR Hub',
-    recommendedLandingPage: '/service-areas/noida',
+    recommendedLandingPage: '/locations/bike-scrapping-noida',
     dedicatedPaths: {},
     localities: [
       { name: 'Noida Sector 1 to 20', pin: '201301' },
@@ -301,7 +306,7 @@ const RAW_GEOGRAPHICAL_CLUSTERS: RawClusterSeed[] = [
     state: 'Uttar Pradesh',
     availability: 'Requires operational confirmation',
     priority: 'P2 - Cluster Neighbourhood',
-    recommendedLandingPage: '/service-areas/greater-noida',
+    recommendedLandingPage: '/locations/greater-noida-scrapping',
     dedicatedPaths: {},
     localities: [
       { name: 'Alpha 1 & Alpha 2 Greater Noida', pin: '201310' },
@@ -331,11 +336,11 @@ const RAW_GEOGRAPHICAL_CLUSTERS: RawClusterSeed[] = [
     city: 'Ghaziabad',
     district: 'Ghaziabad',
     state: 'Uttar Pradesh',
-    availability: 'Active service area',
+    availability: 'Requires operational confirmation',
     priority: 'P1 - Major NCR Hub',
-    recommendedLandingPage: '/service-areas/ghaziabad',
+    recommendedLandingPage: '/locations/bike-scrapping-ghaziabad',
     dedicatedPaths: {
-      Indirapuram: '/service-areas/indirapuram',
+      Indirapuram: '/locations/bike-scrapping-indirapuram',
     },
     localities: [
       { name: 'Indirapuram', pin: '201014' },
@@ -371,9 +376,9 @@ const RAW_GEOGRAPHICAL_CLUSTERS: RawClusterSeed[] = [
     city: 'Gurugram',
     district: 'Gurugram',
     state: 'Haryana',
-    availability: 'Active service area',
+    availability: 'Requires operational confirmation',
     priority: 'P1 - Major NCR Hub',
-    recommendedLandingPage: '/service-areas/gurugram',
+    recommendedLandingPage: '/locations/bike-scrapping-gurugram',
     dedicatedPaths: {},
     localities: [
       { name: 'DLF Phase 1', pin: '122002' },
@@ -430,9 +435,9 @@ const RAW_GEOGRAPHICAL_CLUSTERS: RawClusterSeed[] = [
     city: 'Faridabad',
     district: 'Faridabad',
     state: 'Haryana',
-    availability: 'Active service area',
+    availability: 'Requires operational confirmation',
     priority: 'P1 - Major NCR Hub',
-    recommendedLandingPage: '/service-areas/faridabad',
+    recommendedLandingPage: '/locations/faridabad-scrapping',
     dedicatedPaths: {},
     localities: [
       { name: 'NIT Faridabad (New Industrial Township)', pin: '121001' },
@@ -518,10 +523,10 @@ const RAW_GEOGRAPHICAL_CLUSTERS: RawClusterSeed[] = [
     localities: [
       { name: 'Bahadurgarh Sectors (2, 6, 7, 9)', pin: '124507' },
       { name: 'Modern Industrial Estate (MIE) Bahadurgarh', pin: '124507' },
-      { name: 'Tikri Border', pin: '110041' },
+      { name: 'Tikri Border', pin: '110041', districtOverride: 'West Delhi / Jhajjar Border' },
       { name: 'Jhajjar Road Bahadurgarh', pin: '124507' },
       { name: 'Delhi-Rohtak Road Corridor', pin: '124507' },
-      { name: 'Rohtak City', pin: '124001' },
+      { name: 'Rohtak City', pin: '124001', cityOverride: 'Rohtak', districtOverride: 'Rohtak' },
     ],
   },
   // G4. OUTER NCR EXPANSION RING (11 Towns)
@@ -535,17 +540,17 @@ const RAW_GEOGRAPHICAL_CLUSTERS: RawClusterSeed[] = [
     recommendedLandingPage: '/service-areas',
     dedicatedPaths: {},
     localities: [
-      { name: 'Muradnagar', pin: '201206' },
-      { name: 'Modinagar', pin: '201204' },
-      { name: 'Hapur', pin: '245101' },
-      { name: 'Baghpat', pin: '250609' },
-      { name: 'Baraut', pin: '250611' },
-      { name: 'Bulandshahr', pin: '203001' },
-      { name: 'Palwal', pin: '121102' },
-      { name: 'Jhajjar Town', pin: '124103' },
-      { name: 'Rewari', pin: '123401' },
-      { name: 'Bawal Industrial Area', pin: '123501' },
-      { name: 'Aligarh (Subject to Bulk Route Viability)', pin: '202001' },
+      { name: 'Muradnagar', pin: '201206', cityOverride: 'Muradnagar', districtOverride: 'Ghaziabad', stateOverride: 'Uttar Pradesh' },
+      { name: 'Modinagar', pin: '201204', cityOverride: 'Modinagar', districtOverride: 'Ghaziabad', stateOverride: 'Uttar Pradesh' },
+      { name: 'Hapur', pin: '245101', cityOverride: 'Hapur', districtOverride: 'Hapur', stateOverride: 'Uttar Pradesh' },
+      { name: 'Baghpat', pin: '250609', cityOverride: 'Baghpat', districtOverride: 'Baghpat', stateOverride: 'Uttar Pradesh' },
+      { name: 'Baraut', pin: '250611', cityOverride: 'Baraut', districtOverride: 'Baghpat', stateOverride: 'Uttar Pradesh' },
+      { name: 'Bulandshahr', pin: '203001', cityOverride: 'Bulandshahr', districtOverride: 'Bulandshahr', stateOverride: 'Uttar Pradesh' },
+      { name: 'Palwal', pin: '121102', cityOverride: 'Palwal', districtOverride: 'Palwal', stateOverride: 'Haryana' },
+      { name: 'Jhajjar Town', pin: '124103', cityOverride: 'Jhajjar', districtOverride: 'Jhajjar', stateOverride: 'Haryana' },
+      { name: 'Rewari', pin: '123401', cityOverride: 'Rewari', districtOverride: 'Rewari', stateOverride: 'Haryana' },
+      { name: 'Bawal Industrial Area', pin: '123501', cityOverride: 'Bawal', districtOverride: 'Rewari', stateOverride: 'Haryana' },
+      { name: 'Aligarh (Subject to Bulk Route Viability)', pin: '202001', cityOverride: 'Aligarh', districtOverride: 'Aligarh', stateOverride: 'Uttar Pradesh' },
     ],
   },
 ];
@@ -563,22 +568,29 @@ export const NCR_282_LOCATION_DATABASE: NcrGeographicalLocationRecord[] = (() =>
 
       const dedicatedCanonical = cluster.dedicatedPaths[loc.name];
       const recommendedLandingPage = dedicatedCanonical || cluster.recommendedLandingPage;
+      const resolvedCity = loc.cityOverride || cluster.city;
+      const resolvedDistrict = loc.districtOverride || cluster.district;
+      const resolvedState = loc.stateOverride || cluster.state;
       const nearby = allClusterNames
         .filter((n) => n !== loc.name)
         .slice(Math.max(0, i - 2), Math.max(0, i - 2) + 3);
 
+      const resolvedAvailability: LocationServiceAvailabilityStatus =
+        cluster.availability === 'Future expansion'
+          ? 'Future expansion'
+          : 'Requires operational confirmation';
+
       records.push({
         locationId: id,
         localityName: loc.name,
-        city: cluster.city,
-        district: cluster.district,
-        state: cluster.state,
+        city: resolvedCity,
+        district: resolvedDistrict,
+        state: resolvedState,
         parentRegion: cluster.parentRegion,
-        verifiedPostalPin: loc.pin || 'Verify exact block PIN at booking',
-        verifiedCoordinatesNote:
-          loc.coords || 'Mapped to parent district polygon (Zero fabricated GPS pins)',
-        parentChildRelationship: `${cluster.state} → ${cluster.city} (${cluster.parentRegion}) → ${loc.name}`,
-        serviceAvailabilityStatus: cluster.availability,
+        candidatePostalPin: loc.pin || '',
+        coordinatesNote: 'Coordinates not verified — requires owner confirmation',
+        parentChildRelationship: `${resolvedState} → ${resolvedCity} (${cluster.parentRegion}) → ${loc.name}`,
+        serviceAvailabilityStatus: resolvedAvailability,
         priority: cluster.priority,
         primaryTargetKeyword: `Scrap bike and scooty in ${loc.name}`,
         secondaryTargetKeywords: [
@@ -588,9 +600,9 @@ export const NCR_282_LOCATION_DATABASE: NcrGeographicalLocationRecord[] = (() =>
           `Free doorstep bike pickup ${loc.name}`,
         ],
         searchIntent:
-          cluster.availability === 'Active service area'
-            ? 'Commercial Doorstep Pickup & Valuation'
-            : 'Expansion Availability Enquiry',
+          resolvedAvailability === 'Future expansion'
+            ? 'Expansion Availability Enquiry'
+            : 'Commercial Doorstep Pickup & Valuation',
         recommendedLandingPage,
         indexingArchitectureRule: dedicatedCanonical
           ? 'Dedicated Indexable Canonical Hub Page'
@@ -598,15 +610,15 @@ export const NCR_282_LOCATION_DATABASE: NcrGeographicalLocationRecord[] = (() =>
         relatedNearbyAreas: nearby,
         contentRequirements: dedicatedCanonical
           ? 'Full unique locality guide with RTO rules, basement/society pickup logistics, and unique FAQs.'
-          : `Served via parent hub (${recommendedLandingPage}) with PIN code ${
-              loc.pin || ''
-            } pickup slot verification and zero thin doorway duplication.`,
+          : `Served via parent hub (${recommendedLandingPage}), subject to pickup availability and zero thin doorway duplication.`,
       });
     }
   }
 
   return records;
 })();
+
+export const NCR_289_LOCATION_DATABASE = NCR_282_LOCATION_DATABASE;
 
 // ============================================================================
 // SECTION 6: LOCAL KEYWORD GENERATION ENGINE (20 INTENT TEMPLATES)
@@ -773,23 +785,23 @@ export const TEN_MASTER_AGENCY_REPORTS: MasterAgencyReportDeliverable[] = [
     successMeasurement: '98/98 public canonical pages indexed in GSC with 0 duplicate title/meta warnings.',
     executiveChallengeAndFindings: [
       'CANDID AGENCY CHALLENGE #1 (Why 500 Separate Location Pages Would Hurt SCRAP ROOT): Publishing 500 near-identical pages where only the locality name changes (e.g., separate thin pages for every Noida sector or Delhi colony) violates Google’s Spam Policies on Doorway Pages and dilutes crawl budget across a new domain.',
-      'OUR BETTER ARCHITECTURAL SOLUTION: We retain the strong 98 indexable canonical pages (plus clean short aliases like /sell-scrap-bike, /sell-scrap-scooty, /delhi, /noida, /ghaziabad, /gurugram, /faridabad) and embed the 282-location Delhi NCR database as an interactive, crawlable Hub-and-Cluster Directory on /service-areas and city hubs.',
+      'OUR BETTER ARCHITECTURAL SOLUTION: We retain the strong 98 indexable canonical pages (plus clean short aliases like /sell-scrap-bike, /sell-scrap-scooty, /delhi, /noida, /ghaziabad, /gurugram, /faridabad) and embed the 289-location Delhi NCR database as an interactive, crawlable Hub-and-Cluster Directory on /service-areas and city hubs.',
       'AUDIT VERDICT ON CURRENT 100-ROUTE SITE: HTTP 200 prerendering, unique <title> & <meta description>, single H1, connected JSON-LD @graph, and the compact 4-field pickup form pass 100% of technical checks.',
     ],
   },
   {
     reportNumber: 2,
-    title: 'REPORT 2: Verified Geographical Database of 282 Delhi NCR & Expansion Locations',
+    title: 'REPORT 2: Candidate Geographical Database of 289 Delhi NCR & Expansion Locations (PINs & Availability Unverified)',
     priority: 'P0 - Critical',
     expectedBenefit:
-      'Captures hyper-local searches across 282 genuine Delhi NCR localities, sectors, and surrounding towns without fabricating PIN codes or fake branch offices.',
+      'Captures hyper-local searches across 289 candidate Delhi NCR localities, sectors, and surrounding towns without fabricating PIN codes or fake branch offices.',
     implementationEffort: 'Implemented in /src/config/masterNcr240LocationStrategy.ts & /service-areas',
-    requiredData: 'Verified postal PIN codes and operational pickup confirmation per zone',
+    requiredData: 'Owner confirmation of candidate postal PIN codes and operational pickup availability per zone',
     canBeAutomated: 'Partial — database filtering and parent-hub routing are automated; operational availability requires owner confirmation.',
     successMeasurement: 'Impressions and 4-field pickup enquiries originating from neighbourhood + PIN code queries.',
     executiveChallengeAndFindings: [
-      '282 deduplicated locations structured across 14 parent regions: West Delhi (33), South Delhi (23), North/NW Delhi (20), East/NE Delhi (20), Central/New Delhi (13), Noida (31), Greater Noida (19), Ghaziabad (25), Gurugram (46), Faridabad (25), Meerut (10), Sonipat/Kundli (7), Bahadurgarh/Rohtak (6), and Outer NCR Ring (11).',
-      'Every record explicitly tracks Service Availability Status: "Active service area" (core Delhi, Noida, Ghaziabad, Gurugram, Faridabad), "Requires operational confirmation" (Greater Noida, Sonipat/Kundli, Bahadurgarh), or "Future expansion" (Meerut, Outer NCR towns).',
+      '289 deduplicated candidate locations structured across 14 parent regions: West Delhi (33), South Delhi (23), North/NW Delhi (20), East/NE Delhi (20), Central/New Delhi (13), Noida (31), Greater Noida (19), Ghaziabad (25), Gurugram (46), Faridabad (25), Meerut (10), Sonipat/Kundli (7), Bahadurgarh/Rohtak (6), and Outer NCR Ring (11).',
+      'Every record explicitly tracks Service Availability Status as "Requires operational confirmation" or "Future expansion" until confirmed by the owner. Candidate PIN codes (candidatePostalPin) are unverified.',
       'Zero fake branch addresses: E-114, Mayapuri, New Delhi 110064 is preserved as the single physical headquarters.',
     ],
   },
@@ -798,7 +810,7 @@ export const TEN_MASTER_AGENCY_REPORTS: MasterAgencyReportDeliverable[] = [
     title: 'REPORT 3: Local & Commercial Two-Wheeler Keyword Database (Zero Fabricated Volumes)',
     priority: 'P0 - Critical',
     expectedBenefit:
-      'Aligns SCRAP ROOT with all 27 primary commercial keywords and 20 local intent modifiers across 282 locations (5,640+ mapped local search variations).',
+      'Aligns SCRAP ROOT with all 27 primary commercial keywords and 20 local intent modifiers across 289 locations (5,780+ mapped local search variations).',
     implementationEffort: 'Implemented in Keyword Generation Engine & Page Copy',
     requiredData: 'Google Search Console actual query impressions & clicks (no invented third-party volume numbers)',
     canBeAutomated: 'Yes — keyword-to-hub mapping and GSC query matching are automated.',
@@ -870,7 +882,7 @@ export const TEN_MASTER_AGENCY_REPORTS: MasterAgencyReportDeliverable[] = [
     successMeasurement: '100% of core, city, model, and guide URLs discovered and indexed without "Crawled - currently not indexed" bloat.',
     executiveChallengeAndFindings: [
       'RETAIN (98 Public Indexable Pages): 30 Core & City/Local pages, 23 Two-Wheeler Model pages (/models/:slug), 7 Regulatory Guides (/guides/:slug), 30 Editorial Blog Articles (/blog/:slug), and 8 supporting pages.',
-      'IMPROVE (/service-areas): Upgraded with the interactive 282-Location Delhi NCR Coverage & Availability Directory so every neighbourhood and sector is searchable and crawlable without doorway pages.',
+      'IMPROVE (/service-areas): Upgraded with the interactive 289-Location Delhi NCR Coverage & Availability Directory so every neighbourhood and sector is searchable and crawlable without doorway pages.',
       'CONSOLIDATE & ALIAS: Short URLs (/sell-scrap-bike, /sell-scrap-scooty, /delhi, /noida, /ghaziabad, /gurugram, /faridabad, /price-guide, /documents, /terms, /responsible-recycling) resolve cleanly.',
       'NOINDEX BY DESIGN (2 Routes): /seo-audit-report and /404 remain strictly noindex, nofollow.',
     ],

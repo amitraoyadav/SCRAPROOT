@@ -606,7 +606,7 @@ export function runPageOptimizationDiagnostics(
           measuredMetricSummary: `${p.impressions} impressions · 0 clicks · Avg Pos ${p.position}`,
           recommendedAction:
             'Add explicit "Free Doorstep Pickup + Instant UPI Payment + 100% No-Misuse" value hook to title and meta description to convert impressions into clicks.',
-          suggestedTitleUpgrade: `${currentTitle.split('|')[0].trim()} | Free Pickup & Spot Payment | SCRAP ROOT`,
+          suggestedTitleUpgrade: `${currentTitle.split('|')[0].trim().slice(0, 32)} | Free Pickup | SCRAP ROOT`,
         });
       }
       // 2. High impressions but low CTR (< 2.5%)
@@ -620,7 +620,7 @@ export function runPageOptimizationDiagnostics(
           measuredMetricSummary: `${p.impressions} impressions · ${p.clicks} clicks · ${p.ctr}% CTR · Avg Pos ${p.position}`,
           recommendedAction:
             'Front-load primary keyword and add kerb-weight valuation & E-114 Mayapuri trust signal in the meta description.',
-          suggestedTitleUpgrade: `${currentTitle.split('|')[0].trim()} — Free Pickup & Kerb-Weight Price | SCRAP ROOT`,
+          suggestedTitleUpgrade: `${currentTitle.split('|')[0].trim().slice(0, 32)} | Free Pickup | SCRAP ROOT`,
         });
       }
 
@@ -680,7 +680,7 @@ export function runPageOptimizationDiagnostics(
       recommendedAction:
         'Keep kerb-weight bracket examples (100cc–125cc commuter vs 150cc–350cc heavy bike) in the opening paragraph and FAQ schema to win rich FAQ/snippet impressions.',
       suggestedTitleUpgrade:
-        'Old Bike Scrap Price in Delhi NCR (100cc–350cc Kerb Weight Guide) | SCRAP ROOT',
+        'Old Bike Scrap Price Guide in Delhi NCR | SCRAP ROOT',
     },
     {
       path: '/guides/scooty-scrap-price-guide',
@@ -694,7 +694,7 @@ export function runPageOptimizationDiagnostics(
       recommendedAction:
         'Highlight Activa steel-body vs Dio/Scooty Pep+ fibre-body recovery weight in H2 subheadings to capture model-specific price queries.',
       suggestedTitleUpgrade:
-        'Scooty Scrap Price in Delhi NCR (Activa, Jupiter & Access Valuation) | SCRAP ROOT',
+        'Scooty Scrap Price Guide in Delhi NCR | SCRAP ROOT',
     },
     {
       path: '/service-areas/delhi',

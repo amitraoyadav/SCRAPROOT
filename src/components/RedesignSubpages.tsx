@@ -1273,18 +1273,18 @@ export const RedesignSubpages: React.FC<RedesignSubpagesProps> = ({
             </div>
           </div>
 
-          {/* 282-Location Delhi NCR Hub-and-Cluster Coverage Directory */}
+          {/* 289-Location Delhi NCR Hub-and-Cluster Coverage Directory */}
           <div className="mt-12 bg-white border border-[#D9E2D9] rounded-2xl p-6 sm:p-8 space-y-6">
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#D9E2D9] pb-5">
               <div className="space-y-1.5 max-w-2xl">
                 <span className="inline-block font-mono-num text-[11px] font-bold uppercase tracking-wider text-[#176B52] bg-[#F5F2E9] px-2.5 py-1 rounded">
-                  Anti-Doorway Hub-and-Cluster Directory • {NCR_282_LOCATION_DATABASE.length} Verified Localities
+                  Anti-Doorway Hub-and-Cluster Directory • {NCR_282_LOCATION_DATABASE.length} Candidate Localities
                 </span>
                 <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-[#18211D]">
                   Delhi NCR &amp; Surrounding Regions Locality Lookup
                 </h2>
                 <p className="text-xs sm:text-sm text-[#77827A] leading-relaxed">
-                  Instead of publishing hundreds of thin doorway pages, SCRAP ROOT maps {NCR_282_LOCATION_DATABASE.length} genuine neighbourhoods, sectors, and industrial zones across Delhi, Noida, Greater Noida, Ghaziabad, Gurugram, Faridabad, and outer NCR towns to their verified parent city hub with transparent pickup availability status.
+                  Instead of publishing hundreds of thin doorway pages, SCRAP ROOT maps {NCR_282_LOCATION_DATABASE.length} candidate neighbourhoods, sectors, and industrial zones across Delhi, Noida, Greater Noida, Ghaziabad, Gurugram, Faridabad, and outer NCR towns to their parent city hub (subject to pickup availability confirmation).
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -1351,7 +1351,7 @@ export const RedesignSubpages: React.FC<RedesignSubpagesProps> = ({
                     loc.localityName.toLowerCase().includes(q) ||
                     loc.city.toLowerCase().includes(q) ||
                     loc.parentRegion.toLowerCase().includes(q) ||
-                    loc.verifiedPostalPin.toLowerCase().includes(q) ||
+                    loc.candidatePostalPin.toLowerCase().includes(q) ||
                     loc.primaryTargetKeyword.toLowerCase().includes(q)
                   );
                 }
@@ -1382,9 +1382,9 @@ export const RedesignSubpages: React.FC<RedesignSubpagesProps> = ({
                       <h3 className="font-heading text-sm font-bold text-[#18211D]">
                         {loc.localityName}
                       </h3>
-                      {loc.verifiedPostalPin !== 'Not verified in public index' && (
+                      {loc.candidatePostalPin !== 'Not verified in public index' && (
                         <span className="font-mono-num text-[11px] text-[#77827A]">
-                          PIN: {loc.verifiedPostalPin}
+                          Candidate PIN: {loc.candidatePostalPin}
                         </span>
                       )}
                     </div>

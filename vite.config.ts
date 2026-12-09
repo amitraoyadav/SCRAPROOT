@@ -3,7 +3,10 @@ import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
-import {COMPLETE_URL_INVENTORY} from './src/config/finalSeoEngineData';
+import {
+  COMPLETE_URL_INVENTORY,
+  generateSitemapXmlFromInventory,
+} from './src/config/finalSeoEngineData';
 
 const CLEAN_ROUTE_PRERENDER_ALIASES: Record<
   string,
@@ -14,43 +17,43 @@ const CLEAN_ROUTE_PRERENDER_ALIASES: Record<
   }
 > = {
   '/sell-scrap-bike': {
-    targetPath: '/bike-scrapping',
+    targetPath: '/services/bike-scrapping',
     seoTitle: 'Sell Scrap Bike in Delhi NCR | Free Pickup | SCRAP ROOT',
     metaDescription:
       'Scrap your old, damaged, or non-running bike in Delhi NCR. Free doorstep pickup, competitive scrap valuation, instant payment at pickup & safe document handling.',
   },
   '/sell-scrap-scooty': {
-    targetPath: '/scooty-scrapping',
+    targetPath: '/services/scooty-scrapping',
     seoTitle: 'Sell Scrap Scooty in Delhi NCR | Free Pickup | SCRAP ROOT',
     metaDescription:
       'Retire your old scooty or gearless scooter in Delhi NCR. Free doorstep pickup, competitive scrap valuation, instant payment at pickup & responsible recycling.',
   },
   '/delhi': {
-    targetPath: '/service-areas/delhi',
+    targetPath: '/locations/bike-scrap-dealer-delhi',
     seoTitle: 'Scrap Bike & Scooty Pickup in Delhi | SCRAP ROOT Mayapuri',
     metaDescription:
       'Doorstep old bike and scooty scrapping pickup across Delhi from E-114, Mayapuri, New Delhi. Free pickup, instant payment at handover & safe document handling.',
   },
   '/noida': {
-    targetPath: '/service-areas/noida',
+    targetPath: '/locations/bike-scrapping-noida',
     seoTitle: 'Scrap Bike & Scooty Pickup in Noida | SCRAP ROOT',
     metaDescription:
       'Request doorstep pickup for old bikes and scooties in Noida, subject to pickup availability. Competitive valuation, instant payment & responsible recycling.',
   },
   '/ghaziabad': {
-    targetPath: '/service-areas/ghaziabad',
+    targetPath: '/locations/bike-scrapping-ghaziabad',
     seoTitle: 'Scrap Bike & Scooty Pickup in Ghaziabad | SCRAP ROOT',
     metaDescription:
       'Doorstep old bike and scooty scrapping pickup in Ghaziabad, subject to pickup availability. Free pickup, instant payment at handover & transparent process.',
   },
   '/gurugram': {
-    targetPath: '/service-areas/gurugram',
+    targetPath: '/locations/bike-scrapping-gurugram',
     seoTitle: 'Scrap Bike & Scooty Pickup in Gurugram | SCRAP ROOT',
     metaDescription:
       'Doorstep old bike and scooty scrapping pickup in Gurugram, subject to pickup availability. Free pickup, competitive valuation & instant payment at pickup.',
   },
   '/faridabad': {
-    targetPath: '/service-areas/faridabad',
+    targetPath: '/locations/faridabad-scrapping',
     seoTitle: 'Scrap Bike & Scooty Pickup in Faridabad | SCRAP ROOT',
     metaDescription:
       'Doorstep old bike and scooty scrapping pickup in Faridabad, subject to pickup availability. Free pickup, instant payment at pickup & responsible recycling.',
@@ -62,7 +65,7 @@ const CLEAN_ROUTE_PRERENDER_ALIASES: Record<
       'Learn what affects a bike or scooty scrap valuation in Delhi NCR: model, age, condition, documents, metal weight, and current scrap rates calculated at pickup.',
   },
   '/documents': {
-    targetPath: '/guides/two-wheeler-scrapping-documents',
+    targetPath: '/guides/two-wheeler-scrapping-document-checklist',
     seoTitle: 'Documents Needed for Bike & Scooty Scrapping | SCRAP ROOT',
     metaDescription:
       'Checklist of documents typically needed for two-wheeler scrapping in Delhi NCR. Verify current requirements with official sources before relying on this.',
@@ -171,11 +174,17 @@ export default defineConfig(() => {
           if (error) {
             return;
           }
+          const sitemapXml = generateSitemapXmlFromInventory();
+          const publicSitemapPath = path.resolve(__dirname, 'public/sitemap.xml');
+          fs.writeFileSync(publicSitemapPath, sitemapXml, 'utf-8');
+
           const distDir = path.resolve(__dirname, 'dist');
           const baseIndexPath = path.resolve(distDir, 'index.html');
           if (!fs.existsSync(baseIndexPath)) {
             return;
           }
+          fs.writeFileSync(path.resolve(distDir, 'sitemap.xml'), sitemapXml, 'utf-8');
+
           const baseHtml = fs.readFileSync(baseIndexPath, 'utf-8');
           const allPrerenderPaths = new Set<string>([
             ...COMPLETE_URL_INVENTORY.map((p) => p.path),

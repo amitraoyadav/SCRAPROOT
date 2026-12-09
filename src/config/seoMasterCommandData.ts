@@ -34,7 +34,7 @@ export const TWO_WHEELER_MODEL_PROFILES: TwoWheelerModelSeoProfile[] = [
     approxKerbWeightRange: '106 kg – 111 kg',
     bodyConstruction: 'Steel Metal Body Panels (High Ferrous Recovery)',
     targetKeyword: 'Old Honda Activa scrap price Delhi NCR',
-    seoTitle: 'Honda Activa Scrapping in Delhi NCR | Free Pickup & Fair Valuation | SCRAP ROOT',
+    seoTitle: 'Honda Activa Scrapping in Delhi NCR | SCRAP ROOT',
     metaDescription:
       'Scrap your old or 15-year-old Honda Activa in Delhi, Noida, Gurugram, Ghaziabad & Faridabad. Metal-body kerb-weight valuation, free doorstep pickup, instant payment & 100% No-Misuse.',
     eligibilitySummary:
@@ -65,7 +65,7 @@ export const TWO_WHEELER_MODEL_PROFILES: TwoWheelerModelSeoProfile[] = [
     approxKerbWeightRange: '103 kg – 105 kg',
     bodyConstruction: 'Underbone Steel Frame with High-Impact Fibre Bodywork',
     targetKeyword: 'Old Honda Dio scooty scrap dealer Delhi NCR',
-    seoTitle: 'Honda Dio Scooty Scrapping in Delhi NCR | Free Doorstep Pickup | SCRAP ROOT',
+    seoTitle: 'Honda Dio Scooty Scrapping in Delhi NCR | SCRAP ROOT',
     metaDescription:
       'Retire your old Honda Dio scooty in Delhi NCR with free doorstep pickup, payment at pickup, transparent valuation, and our 100% No-Misuse Commitment.',
     eligibilitySummary:
@@ -96,7 +96,7 @@ export const TWO_WHEELER_MODEL_PROFILES: TwoWheelerModelSeoProfile[] = [
     approxKerbWeightRange: '113 kg – 122 kg',
     bodyConstruction: 'Diamond Steel Frame, Metal Fuel Tank & Alloy/Spoke Wheels',
     targetKeyword: 'Old Honda Shine bike scrap value Delhi NCR',
-    seoTitle: 'Honda CB Shine Bike Scrapping in Delhi NCR | Doorstep Pickup | SCRAP ROOT',
+    seoTitle: 'Honda CB Shine Bike Scrapping in Delhi NCR | SCRAP ROOT',
     metaDescription:
       'Scrap your old Honda CB Shine 125 bike across Delhi NCR with transparent kerb-weight valuation, free doorstep pickup, payment at handover & 100% No-Misuse.',
     eligibilitySummary:
@@ -127,7 +127,7 @@ export const TWO_WHEELER_MODEL_PROFILES: TwoWheelerModelSeoProfile[] = [
     approxKerbWeightRange: '139 kg – 146 kg',
     bodyConstruction: 'Heavy Diamond Steel Frame, Monoshock Suspension & Alloy Wheels',
     targetKeyword: 'Honda Unicorn 150 bike scrapping Delhi NCR',
-    seoTitle: 'Honda Unicorn 150 Motorcycle Scrapping in Delhi NCR | SCRAP ROOT',
+    seoTitle: 'Honda Unicorn 150 Bike Scrapping Delhi NCR | SCRAP ROOT',
     metaDescription:
       'Retire your old Honda Unicorn 150 or 160 motorcycle in Delhi NCR. Higher 145kg kerb-weight valuation, free doorstep pickup, instant payment & 100% No-Misuse.',
     eligibilitySummary:
@@ -156,7 +156,7 @@ export const TWO_WHEELER_MODEL_PROFILES: TwoWheelerModelSeoProfile[] = [
     approxKerbWeightRange: '107 kg – 109 kg',
     bodyConstruction: 'High-Rigidity Underbone Frame with Metal Body Panels',
     targetKeyword: 'Old TVS Jupiter scooty scrapping Delhi NCR',
-    seoTitle: 'TVS Jupiter Scooty Scrapping in Delhi NCR | Free Pickup | SCRAP ROOT',
+    seoTitle: 'TVS Jupiter Scooty Scrapping in Delhi NCR | SCRAP ROOT',
     metaDescription:
       'Scrap your old, non-running, or accidental TVS Jupiter scooty across Delhi NCR with free doorstep pickup, payment at handover & 100% No-Misuse Commitment.',
     eligibilitySummary:
@@ -181,7 +181,7 @@ export const TWO_WHEELER_MODEL_PROFILES: TwoWheelerModelSeoProfile[] = [
     approxKerbWeightRange: '136 kg – 148 kg',
     bodyConstruction: 'Double Cradle SynchroSTIFF Steel Frame & Alloy Wheels',
     targetKeyword: 'TVS Apache bike scrapping Delhi NCR',
-    seoTitle: 'TVS Apache RTR Motorcycle Scrapping in Delhi NCR | SCRAP ROOT',
+    seoTitle: 'TVS Apache RTR Bike Scrapping in Delhi NCR | SCRAP ROOT',
     metaDescription:
       'Retire your old or accidental TVS Apache RTR 160/180/200 motorcycle in Delhi NCR. Kerb-weight valuation, free doorstep pickup & 100% No-Misuse protection.',
     eligibilitySummary:
@@ -207,7 +207,7 @@ export const TWO_WHEELER_MODEL_PROFILES: TwoWheelerModelSeoProfile[] = [
     approxKerbWeightRange: '93 kg – 95 kg',
     bodyConstruction: 'Tubular Steel Frame with Lightweight Polymer Panels',
     targetKeyword: 'Old TVS Scooty Pep scrap price Delhi NCR',
-    seoTitle: 'TVS Scooty Pep+ Scrapping in Delhi NCR | Free Doorstep Pickup | SCRAP ROOT',
+    seoTitle: 'TVS Scooty Pep+ Scrapping in Delhi NCR | SCRAP ROOT',
     metaDescription:
       'Clear your old, long-parked TVS Scooty Pep, Pep+, or Streak from home parking in Delhi NCR. Free doorstep pickup, instant payment & 100% No-Misuse.',
     eligibilitySummary:
@@ -233,7 +233,7 @@ export const TWO_WHEELER_MODEL_PROFILES: TwoWheelerModelSeoProfile[] = [
     approxKerbWeightRange: '116 kg – 118 kg',
     bodyConstruction: 'High-Rigidity Underbone Tubular Frame & 12-Inch Alloy Wheels',
     targetKeyword: 'Damaged TVS Ntorq 125 scrapping Delhi NCR',
-    seoTitle: 'TVS Ntorq 125 Scrapping in Delhi NCR | Accidental & End-of-Life | SCRAP ROOT',
+    seoTitle: 'TVS Ntorq 125 Scrapping in Delhi NCR | SCRAP ROOT',
     metaDescription:
       'Scrap your total-loss, accidental, or non-running TVS Ntorq 125 scooter in Delhi NCR with transparent valuation, free pickup, and 100% No-Misuse documentation.',
     eligibilitySummary:
@@ -259,7 +259,7 @@ export const TWO_WHEELER_MODEL_PROFILES: TwoWheelerModelSeoProfile[] = [
     approxKerbWeightRange: '109 kg – 122 kg',
     bodyConstruction: 'Tubular Double Cradle Steel Frame & Metal Fuel Tank',
     targetKeyword: 'Old Hero Splendor bike scrap price Delhi NCR',
-    seoTitle: 'Hero Honda Splendor Bike Scrapping in Delhi NCR | Free Pickup | SCRAP ROOT',
+    seoTitle: 'Hero Splendor Bike Scrapping in Delhi NCR | SCRAP ROOT',
     metaDescription:
       'Scrap your old 15-year-old Hero Honda Splendor or Splendor Plus in Delhi NCR. Free doorstep pickup, instant payment at handover & 100% No-Misuse Commitment.',
     eligibilitySummary:
@@ -286,7 +286,7 @@ export const TWO_WHEELER_MODEL_PROFILES: TwoWheelerModelSeoProfile[] = [
     approxKerbWeightRange: '107 kg – 112 kg',
     bodyConstruction: 'Tubular Double Cradle Steel Frame',
     targetKeyword: 'Old Hero CD Deluxe HF Deluxe bike scrap Delhi NCR',
-    seoTitle: 'Hero HF Deluxe & CD Deluxe Bike Scrapping in Delhi NCR | SCRAP ROOT',
+    seoTitle: 'Hero HF Deluxe & CD Deluxe Scrap Delhi NCR | SCRAP ROOT',
     metaDescription:
       'Retire your old Hero CD Dawn, CD Deluxe, or HF Deluxe bike in Delhi NCR with free doorstep collection, transparent valuation, and 100% No-Misuse protection.',
     eligibilitySummary:
@@ -310,7 +310,7 @@ export const TWO_WHEELER_MODEL_PROFILES: TwoWheelerModelSeoProfile[] = [
     approxKerbWeightRange: '112 kg – 118 kg',
     bodyConstruction: 'Tubular Double Cradle Steel Frame & Alloy/Spoke Wheels',
     targetKeyword: 'Hero Passion Plus Pro bike scrapping Delhi NCR',
-    seoTitle: 'Hero Passion Plus & Passion Pro Scrapping in Delhi NCR | SCRAP ROOT',
+    seoTitle: 'Hero Passion Plus & Pro Scrapping Delhi NCR | SCRAP ROOT',
     metaDescription:
       'Scrap your old Hero Honda Passion Plus or Passion Pro in Delhi NCR with free doorstep pickup, payment at pickup, and documented 100% No-Misuse handover.',
     eligibilitySummary:
@@ -334,7 +334,7 @@ export const TWO_WHEELER_MODEL_PROFILES: TwoWheelerModelSeoProfile[] = [
     approxKerbWeightRange: '122 kg – 125 kg',
     bodyConstruction: 'Tubular Double Cradle Steel Frame & Alloy Wheels',
     targetKeyword: 'Old Hero Glamour 125 bike scrap dealer Delhi',
-    seoTitle: 'Hero Glamour 125 Bike Scrapping in Delhi NCR | Free Pickup | SCRAP ROOT',
+    seoTitle: 'Hero Glamour 125 Bike Scrapping Delhi NCR | SCRAP ROOT',
     metaDescription:
       'Retire your old 125cc Hero Honda Glamour motorcycle across Delhi NCR with fair kerb-weight valuation, free doorstep pickup & 100% No-Misuse Commitment.',
     eligibilitySummary:
@@ -358,7 +358,7 @@ export const TWO_WHEELER_MODEL_PROFILES: TwoWheelerModelSeoProfile[] = [
     approxKerbWeightRange: '101 kg – 110 kg',
     bodyConstruction: 'Underbone Tubular Steel Frame & Composite/Metal Bodywork',
     targetKeyword: 'Hero Maestro Pleasure scooty scrapping Delhi NCR',
-    seoTitle: 'Hero Maestro & Pleasure Scooty Scrapping in Delhi NCR | SCRAP ROOT',
+    seoTitle: 'Hero Maestro & Pleasure Scrapping Delhi NCR | SCRAP ROOT',
     metaDescription:
       'Scrap your old Hero Maestro, Maestro Edge, or Hero Honda Pleasure scooty in Delhi NCR with free society pickup, spot payment & 100% No-Misuse.',
     eligibilitySummary:
@@ -384,7 +384,7 @@ export const TWO_WHEELER_MODEL_PROFILES: TwoWheelerModelSeoProfile[] = [
     approxKerbWeightRange: '138 kg – 156 kg',
     bodyConstruction: 'Heavy Double Cradle / Perimeter Steel Frame & Alloy Wheels',
     targetKeyword: 'Old Bajaj Pulsar 150 180 220 scrap price Delhi NCR',
-    seoTitle: 'Bajaj Pulsar 150 / 180 / 220 Motorcycle Scrapping in Delhi NCR | SCRAP ROOT',
+    seoTitle: 'Bajaj Pulsar 150/180/220 Scrapping Delhi NCR | SCRAP ROOT',
     metaDescription:
       'Scrap your old Bajaj Pulsar 150, 180, 200NS, or 220F in Delhi NCR. Higher kerb-weight valuation, free doorstep pickup, payment at pickup & 100% No-Misuse.',
     eligibilitySummary:
@@ -411,7 +411,7 @@ export const TWO_WHEELER_MODEL_PROFILES: TwoWheelerModelSeoProfile[] = [
     approxKerbWeightRange: '108 kg – 117 kg',
     bodyConstruction: 'Tubular Single Down-Tube Steel Frame',
     targetKeyword: 'Old Bajaj Platina CT100 bike scrap dealer Delhi',
-    seoTitle: 'Bajaj Platina & CT100 Bike Scrapping in Delhi NCR | Free Pickup | SCRAP ROOT',
+    seoTitle: 'Bajaj Platina & CT100 Bike Scrap Delhi NCR | SCRAP ROOT',
     metaDescription:
       'Retire your old Bajaj Platina, CT100, or Boxer commuter bike in Delhi NCR with free doorstep pickup, spot payment, and our 100% No-Misuse Commitment.',
     eligibilitySummary:
@@ -435,7 +435,7 @@ export const TWO_WHEELER_MODEL_PROFILES: TwoWheelerModelSeoProfile[] = [
     approxKerbWeightRange: '115 kg – 130 kg',
     bodyConstruction: 'Double Cradle / Semi-Double Cradle Steel Frame & Alloy Wheels',
     targetKeyword: 'Old Bajaj Discover 125 135 bike scrapping Delhi NCR',
-    seoTitle: 'Bajaj Discover 100 / 125 / 135 Bike Scrapping in Delhi NCR | SCRAP ROOT',
+    seoTitle: 'Bajaj Discover 100/125/135 Scrap Delhi NCR | SCRAP ROOT',
     metaDescription:
       'Scrap your discontinued or 15-year-old Bajaj Discover 100, 125, 135, or 150 bike in Delhi NCR. Free doorstep pickup, instant payment & 100% No-Misuse.',
     eligibilitySummary:
@@ -459,7 +459,7 @@ export const TWO_WHEELER_MODEL_PROFILES: TwoWheelerModelSeoProfile[] = [
     approxKerbWeightRange: '150 kg – 159 kg',
     bodyConstruction: 'Long-Wheelbase Tubular Double Cradle Steel Cruiser Frame',
     targetKeyword: 'Bajaj Avenger cruiser bike scrapping Delhi NCR',
-    seoTitle: 'Bajaj Avenger 180 / 200 / 220 Cruiser Scrapping in Delhi NCR | SCRAP ROOT',
+    seoTitle: 'Bajaj Avenger Cruiser Scrapping Delhi NCR | SCRAP ROOT',
     metaDescription:
       'Retire your old Bajaj Avenger cruiser motorcycle in Delhi NCR. Heavy 155kg cruiser kerb-weight valuation, free doorstep pickup & 100% No-Misuse.',
     eligibilitySummary:
@@ -485,7 +485,7 @@ export const TWO_WHEELER_MODEL_PROFILES: TwoWheelerModelSeoProfile[] = [
     approxKerbWeightRange: '102 kg – 112 kg',
     bodyConstruction: 'Underbone Frame with Steel Fender / Mixed Body Panels',
     targetKeyword: 'Old Suzuki Access 125 scooty scrap dealer Delhi NCR',
-    seoTitle: 'Suzuki Access 125 Scooty Scrapping in Delhi NCR | Free Pickup | SCRAP ROOT',
+    seoTitle: 'Suzuki Access 125 Scooty Scrap Delhi NCR | SCRAP ROOT',
     metaDescription:
       'Scrap your old 1st-gen or non-running Suzuki Access 125 or Swish 125 scooty in Delhi NCR. Free doorstep pickup, payment at pickup & 100% No-Misuse.',
     eligibilitySummary:
@@ -509,7 +509,7 @@ export const TWO_WHEELER_MODEL_PROFILES: TwoWheelerModelSeoProfile[] = [
     approxKerbWeightRange: '108 kg – 110 kg',
     bodyConstruction: 'Underbone Tubular Frame with Maxi-Scooter Bodywork',
     targetKeyword: 'Suzuki Burgman 125 accidental scrap Delhi NCR',
-    seoTitle: 'Suzuki Burgman Street 125 Scrapping in Delhi NCR | SCRAP ROOT',
+    seoTitle: 'Suzuki Burgman 125 Scrapping in Delhi NCR | SCRAP ROOT',
     metaDescription:
       'Retire an accidental, flood-damaged, or end-of-life Suzuki Burgman Street 125 scooter in Delhi NCR with free pickup, transparent valuation & 100% No-Misuse.',
     eligibilitySummary:
@@ -535,7 +535,7 @@ export const TWO_WHEELER_MODEL_PROFILES: TwoWheelerModelSeoProfile[] = [
     approxKerbWeightRange: '135 kg – 141 kg',
     bodyConstruction: 'Diamond Steel Frame, Wide 41mm Front Forks & Wide Alloy Wheels',
     targetKeyword: 'Old Yamaha FZ Fazer 150 bike scrapping Delhi NCR',
-    seoTitle: 'Yamaha FZ-16, FZ-S & Fazer Bike Scrapping in Delhi NCR | SCRAP ROOT',
+    seoTitle: 'Yamaha FZ-16, FZ-S & Fazer Scrap Delhi NCR | SCRAP ROOT',
     metaDescription:
       'Scrap your old 15-year-old Yamaha FZ-16, FZ-S, or Fazer 150 motorcycle in Delhi NCR. Kerb-weight valuation, free doorstep pickup & 100% No-Misuse Commitment.',
     eligibilitySummary:
@@ -559,7 +559,7 @@ export const TWO_WHEELER_MODEL_PROFILES: TwoWheelerModelSeoProfile[] = [
     approxKerbWeightRange: '131 kg – 142 kg',
     bodyConstruction: 'Deltabox Perimeter Frame, Aluminium Swingarm & Alloy Wheels',
     targetKeyword: 'Yamaha R15 bike scrapping Delhi NCR',
-    seoTitle: 'Yamaha YZF-R15 Motorcycle Scrapping in Delhi NCR | SCRAP ROOT',
+    seoTitle: 'Yamaha YZF-R15 Bike Scrapping in Delhi NCR | SCRAP ROOT',
     metaDescription:
       'Retire your old 15-year-old R15 V1/V2 or accidental Yamaha R15 in Delhi NCR with fair Deltabox/aluminium valuation, free doorstep pickup & 100% No-Misuse.',
     eligibilitySummary:
@@ -586,7 +586,7 @@ export const TWO_WHEELER_MODEL_PROFILES: TwoWheelerModelSeoProfile[] = [
     approxKerbWeightRange: '187 kg – 195 kg',
     bodyConstruction: 'Heavy Single Down-Tube Steel Frame & All-Metal Bodywork',
     targetKeyword: 'Old Royal Enfield Classic 350 scrap value Delhi NCR',
-    seoTitle: 'Royal Enfield Classic 350 / 500 Scrapping in Delhi NCR | SCRAP ROOT',
+    seoTitle: 'Royal Enfield Classic 350 Scrap Delhi NCR | SCRAP ROOT',
     metaDescription:
       'Retire your 15-year-old or damaged Royal Enfield Classic 350/500 or Thunderbird in Delhi NCR. Heavy 192kg kerb-weight valuation, free pickup & 100% No-Misuse.',
     eligibilitySummary:
@@ -613,7 +613,7 @@ export const TWO_WHEELER_MODEL_PROFILES: TwoWheelerModelSeoProfile[] = [
     approxKerbWeightRange: '185 kg – 196 kg',
     bodyConstruction: 'Heavy Tubular Steel Frame, Cast-Iron/Aluminium Engine & All-Steel Panels',
     targetKeyword: 'Old Royal Enfield Bullet 350 scrap dealer Delhi NCR',
-    seoTitle: 'Royal Enfield Bullet 350 & Electra Scrapping in Delhi NCR | SCRAP ROOT',
+    seoTitle: 'Royal Enfield Bullet 350 Scrap Delhi NCR | SCRAP ROOT',
     metaDescription:
       'Scrap your old 15-year-old Royal Enfield Bullet 350 or Electra in Delhi NCR with fair heavy-metal kerb-weight valuation, free doorstep pickup & 100% No-Misuse.',
     eligibilitySummary:
@@ -660,7 +660,7 @@ export const MASTER_30_PAGE_BLUEPRINT: Master30PageBlueprintItem[] = [
     primaryKeyword: 'Two wheeler scrapping Delhi NCR',
     secondaryKeywords: ['Bike scrap dealer in Delhi', 'Scooty scrap dealer in Delhi', 'Free scrap bike pickup'],
     searchIntent: 'Transactional',
-    seoTitle: 'SCRAP ROOT | Bike, Scooty & Motorcycle Scrapping in Delhi NCR',
+    seoTitle: 'SCRAP ROOT | Bike & Scooty Scrapping in Delhi NCR',
     metaDescription:
       'Scrap your old bike, scooty, scooter, or motorcycle in Delhi NCR with complete peace of mind. Free doorstep pickup, payment at pickup, transparent valuation & 100% No-Misuse Commitment.',
     h1: 'Scrap your old Two-Wheeler. With complete peace of mind.',
@@ -674,7 +674,7 @@ export const MASTER_30_PAGE_BLUEPRINT: Master30PageBlueprintItem[] = [
     primaryKeyword: 'SCRAP ROOT Mayapuri New Delhi',
     secondaryKeywords: ['Scrapping from Root', 'Two wheeler recycling company Delhi NCR'],
     searchIntent: 'Commercial Investigation',
-    seoTitle: 'About SCRAP ROOT | Responsible Two-Wheeler Scrapping in Delhi NCR',
+    seoTitle: 'About SCRAP ROOT | Two-Wheeler Scrapping in Delhi NCR',
     metaDescription:
       'Learn about SCRAP ROOT (Scrapping from Root) at E-114, Mayapuri, New Delhi. Discover our 100% No-Misuse Commitment and transparent bike and scooty recycling process.',
     h1: 'THE SMARTER WAY TO RETIRE YOUR TWO-WHEELER.',
@@ -688,7 +688,7 @@ export const MASTER_30_PAGE_BLUEPRINT: Master30PageBlueprintItem[] = [
     primaryKeyword: 'Book bike scrap pickup Delhi NCR',
     secondaryKeywords: ['Scrap bike pickup near me', 'E-114 Mayapuri bike scrap contact'],
     searchIntent: 'Transactional',
-    seoTitle: 'Book Bike or Scooty Scrapping Pickup | E-114 Mayapuri | SCRAP ROOT',
+    seoTitle: 'Book Bike or Scooty Scrap Pickup | Mayapuri | SCRAP ROOT',
     metaDescription:
       'Get a free two-wheeler estimate or book your doorstep bike and scooty pickup across Delhi NCR with SCRAP ROOT at E-114, Mayapuri, New Delhi.',
     h1: 'Get a Free Vehicle Estimate or Book Doorstep Pickup',
@@ -702,7 +702,7 @@ export const MASTER_30_PAGE_BLUEPRINT: Master30PageBlueprintItem[] = [
     primaryKeyword: 'Sell old bike for scrap Delhi NCR',
     secondaryKeywords: ['Old bike scrapping service', '15 year old bike scrap pickup'],
     searchIntent: 'Transactional',
-    seoTitle: 'Old Bike Scrapping in Delhi NCR | Free Doorstep Pickup | SCRAP ROOT',
+    seoTitle: 'Old Bike Scrapping in Delhi NCR | Free Pickup | SCRAP ROOT',
     metaDescription:
       'Retire your old, non-running, or 15-year-old commuter bike across Delhi, Noida, Gurugram, Ghaziabad & Faridabad with free doorstep pickup, payment at pickup & 100% No-Misuse.',
     h1: 'PROFESSIONAL OLD BIKE SCRAPPING ACROSS DELHI NCR.',
@@ -716,7 +716,7 @@ export const MASTER_30_PAGE_BLUEPRINT: Master30PageBlueprintItem[] = [
     primaryKeyword: 'Sell old scooty for scrap Delhi NCR',
     secondaryKeywords: ['Old Activa scrap pickup', 'Scooty scrapping service Delhi'],
     searchIntent: 'Transactional',
-    seoTitle: 'Scooty & Scooter Scrapping in Delhi NCR | Free Pickup | SCRAP ROOT',
+    seoTitle: 'Scooty & Scooter Scrapping in Delhi NCR | SCRAP ROOT',
     metaDescription:
       'Scrap your old Honda Activa, Dio, TVS Jupiter, Scooty Pep+, or Suzuki Access in Delhi NCR with free doorstep pickup, payment at handover & our 100% No-Misuse Commitment.',
     h1: 'EFFORTLESS SCOOTY & SCOOTER SCRAPPING AT YOUR DOORSTEP.',
@@ -730,7 +730,7 @@ export const MASTER_30_PAGE_BLUEPRINT: Master30PageBlueprintItem[] = [
     primaryKeyword: 'Old motorcycle scrap buyer Delhi NCR',
     secondaryKeywords: ['Royal Enfield scrap pickup', 'Bajaj Pulsar scrapping Delhi'],
     searchIntent: 'Transactional',
-    seoTitle: 'Motorcycle Scrapping in Delhi NCR | Royal Enfield, Pulsar & Apache | SCRAP ROOT',
+    seoTitle: 'Motorcycle Scrapping in Delhi NCR | SCRAP ROOT',
     metaDescription:
       'Dedicated motorcycle scrapping across Delhi NCR for Royal Enfield Bullet, Bajaj Pulsar, TVS Apache, Yamaha FZ & cruiser motorcycles with kerb-weight valuation & 100% No-Misuse.',
     h1: 'DEDICATED MOTORCYCLE SCRAPPING WITH 100% NO-MISUSE PROTECTION.',
@@ -744,7 +744,7 @@ export const MASTER_30_PAGE_BLUEPRINT: Master30PageBlueprintItem[] = [
     primaryKeyword: 'Old scooter recycling Delhi NCR',
     secondaryKeywords: ['Eco friendly scooter dismantling', 'Gearless scooter material recovery'],
     searchIntent: 'Transactional',
-    seoTitle: 'Scooter Recycling in Delhi NCR | Depollution & Material Recovery | SCRAP ROOT',
+    seoTitle: 'Scooter Recycling & Depollution in Delhi NCR | SCRAP ROOT',
     metaDescription:
       'Responsible gearless and geared scooter recycling across Delhi NCR. Safe oil and battery depollution, permanent chassis dismantling, free doorstep pickup & 100% No-Misuse.',
     h1: 'RESPONSIBLE SCOOTER RECYCLING & DEPOLLUTION IN DELHI NCR.',
@@ -758,7 +758,7 @@ export const MASTER_30_PAGE_BLUEPRINT: Master30PageBlueprintItem[] = [
     primaryKeyword: 'Scrap bike pickup near me Delhi NCR',
     secondaryKeywords: ['Non-running bike doorstep pickup', 'End-of-life two wheeler collection'],
     searchIntent: 'Transactional',
-    seoTitle: 'Free Doorstep Old Bike & Scooty Pickup in Delhi NCR | SCRAP ROOT',
+    seoTitle: 'Free Doorstep Old Bike & Scooty Pickup NCR | SCRAP ROOT',
     metaDescription:
       'Book free doorstep pickup for non-running, 15-year-old, or damaged bikes and scooties across Delhi, Noida, Greater Noida, Gurugram, Ghaziabad & Faridabad.',
     h1: 'FREE DOORSTEP OLD TWO-WHEELER PICKUP ACROSS DELHI NCR.',
@@ -772,7 +772,7 @@ export const MASTER_30_PAGE_BLUEPRINT: Master30PageBlueprintItem[] = [
     primaryKeyword: 'Old bike scrap price Delhi NCR',
     secondaryKeywords: ['How bike scrap value is calculated', '100cc vs 350cc bike scrap rate factors'],
     searchIntent: 'Commercial Investigation',
-    seoTitle: 'Old Bike Scrap Price Guide in Delhi NCR | Kerb-Weight Valuation | SCRAP ROOT',
+    seoTitle: 'Old Bike Scrap Price Guide in Delhi NCR | SCRAP ROOT',
     metaDescription:
       'Understand how old bike and motorcycle scrap price is calculated in Delhi NCR based on kerb weight, steel/aluminium composition, and completeness—with zero hidden pickup deductions.',
     h1: 'OLD BIKE SCRAP PRICE GUIDE: HOW VALUATION IS CALCULATED IN DELHI NCR.',
@@ -786,7 +786,7 @@ export const MASTER_30_PAGE_BLUEPRINT: Master30PageBlueprintItem[] = [
     primaryKeyword: 'Scooty scrap price Delhi NCR',
     secondaryKeywords: ['Old Activa scrap price factors', 'Metal body vs fibre body scooty scrap value'],
     searchIntent: 'Commercial Investigation',
-    seoTitle: 'Scooty Scrap Price Guide in Delhi NCR | Metal vs Fibre Valuation | SCRAP ROOT',
+    seoTitle: 'Scooty Scrap Price Guide in Delhi NCR | SCRAP ROOT',
     metaDescription:
       'Learn how old scooty and gearless scooter scrap value is determined in Delhi NCR for Honda Activa, Dio, TVS Jupiter, Scooty Pep+ & Access 125.',
     h1: 'SCOOTY SCRAP PRICE GUIDE: METAL VS FIBRE SCOOTER VALUATION EXPLAINED.',
@@ -800,7 +800,7 @@ export const MASTER_30_PAGE_BLUEPRINT: Master30PageBlueprintItem[] = [
     primaryKeyword: 'How two-wheeler scrapping works',
     secondaryKeywords: ['Bike scrapping process step by step', 'Doorstep bike scrap procedure'],
     searchIntent: 'Informational',
-    seoTitle: 'How Two-Wheeler Scrapping Works | 6-Step Doorstep Process | SCRAP ROOT',
+    seoTitle: 'How Two-Wheeler Scrapping Works | 6 Steps | SCRAP ROOT',
     metaDescription:
       'Understand the 6-step SCRAP ROOT bike and scooty scrapping process: book enquiry, transparent valuation, free doorstep pickup, payment at handover, recycling & documentation.',
     h1: 'HOW TWO-WHEELER SCRAPPING WORKS AT SCRAP ROOT.',
@@ -814,7 +814,7 @@ export const MASTER_30_PAGE_BLUEPRINT: Master30PageBlueprintItem[] = [
     primaryKeyword: '100% No-Misuse bike scrapping commitment',
     secondaryKeywords: ['Responsible two wheeler recycling', 'No spare part resale bike scrap'],
     searchIntent: 'Commercial Investigation',
-    seoTitle: 'Our 100% No-Misuse Commitment | Even Tyres Are Not Sold | SCRAP ROOT',
+    seoTitle: '100% No-Misuse Commitment | Zero Part Resale | SCRAP ROOT',
     metaDescription:
       'Why your old bike or scooty will never be misused with SCRAP ROOT: we do not resell vehicle parts, not even tyres are sold, and every handover is documented.',
     h1: "YOUR TWO-WHEELER'S JOURNEY ENDS. ITS PARTS ARE NOT RESOLD.",
@@ -828,7 +828,7 @@ export const MASTER_30_PAGE_BLUEPRINT: Master30PageBlueprintItem[] = [
     primaryKeyword: 'Bike and scooty scrapping FAQs Delhi NCR',
     secondaryKeywords: ['Can I scrap a bike without RC', 'Financed bike scrapping questions'],
     searchIntent: 'Informational',
-    seoTitle: 'Frequently Asked Questions About Two-Wheeler Scrapping | SCRAP ROOT',
+    seoTitle: 'Two-Wheeler Scrapping FAQs | Delhi NCR | SCRAP ROOT',
     metaDescription:
       'Searchable answers to common questions about bike and scooty valuation, doorstep pickup, RC availability, loan/hypothecation, certificates, and our 100% No-Misuse Commitment.',
     h1: 'FREQUENTLY ASKED QUESTIONS ABOUT TWO-WHEELER SCRAPPING.',
@@ -842,7 +842,7 @@ export const MASTER_30_PAGE_BLUEPRINT: Master30PageBlueprintItem[] = [
     primaryKeyword: 'SCRAP ROOT customer reviews Delhi NCR',
     secondaryKeywords: ['Verified two-wheeler pickup feedback', 'Google reviews SCRAP ROOT Mayapuri'],
     searchIntent: 'Commercial Investigation',
-    seoTitle: 'Customer Reviews & Verified Handover Feedback | SCRAP ROOT',
+    seoTitle: 'Customer Reviews & Handover Feedback | SCRAP ROOT',
     metaDescription:
       'Read verified customer experiences and submit genuine post-pickup feedback for SCRAP ROOT bike and scooty scrapping across Delhi NCR. Zero fabricated testimonials.',
     h1: 'VERIFIED CUSTOMER REVIEWS & POST-PICKUP FEEDBACK.',
@@ -856,7 +856,7 @@ export const MASTER_30_PAGE_BLUEPRINT: Master30PageBlueprintItem[] = [
     primaryKeyword: 'Two wheeler scrapping service areas Delhi NCR',
     secondaryKeywords: ['Bike scrap pickup Delhi Noida Gurugram Ghaziabad Faridabad'],
     searchIntent: 'Local Navigational',
-    seoTitle: 'Delhi NCR Two-Wheeler Scrapping Service Locations | E-114 Mayapuri | SCRAP ROOT',
+    seoTitle: 'Delhi NCR Two-Wheeler Scrapping Locations | SCRAP ROOT',
     metaDescription:
       'Explore SCRAP ROOT doorstep bike and scooty pickup coverage across Delhi, Mayapuri, Dwarka, Najafgarh, Uttam Nagar, Noida, Greater Noida, Gurugram, Ghaziabad, and Faridabad.',
     h1: 'SERVICE AREAS ACROSS DELHI NCR.',
@@ -872,7 +872,7 @@ export const MASTER_30_PAGE_BLUEPRINT: Master30PageBlueprintItem[] = [
     primaryKeyword: 'Bike scrap dealer in Delhi',
     secondaryKeywords: ['Old bike scrap pickup Delhi', '15 year old bike scrap Delhi'],
     searchIntent: 'Transactional',
-    seoTitle: 'Bike Scrap Dealer in Delhi | Free Doorstep Pickup | E-114 Mayapuri | SCRAP ROOT',
+    seoTitle: 'Bike Scrap Dealer in Delhi | Free Pickup | SCRAP ROOT',
     metaDescription:
       'Looking for a trusted bike scrap dealer in Delhi? SCRAP ROOT (E-114, Mayapuri) provides free doorstep old bike & motorcycle scrapping pickup across all Delhi zones with payment at pickup.',
     h1: 'TRUSTED BIKE SCRAP DEALER IN DELHI — FREE DOORSTEP PICKUP.',
@@ -886,7 +886,7 @@ export const MASTER_30_PAGE_BLUEPRINT: Master30PageBlueprintItem[] = [
     primaryKeyword: 'Scooty scrap dealer in Delhi',
     secondaryKeywords: ['Old Activa scrap dealer Delhi', 'Gearless scooter scrap pickup Delhi'],
     searchIntent: 'Transactional',
-    seoTitle: 'Scooty Scrap Dealer in Delhi | Old Activa & Scooter Scrapping | SCRAP ROOT',
+    seoTitle: 'Scooty Scrap Dealer in Delhi | Free Pickup | SCRAP ROOT',
     metaDescription:
       'Specialist scooty scrap dealer in Delhi at E-114, Mayapuri. Free doorstep pickup for old Honda Activa, TVS Jupiter, Scooty Pep+ & gearless scooters with instant payment & 100% No-Misuse.',
     h1: 'SCOOTY & SCOOTER SCRAP DEALER IN DELHI — DOORSTEP PICKUP.',
@@ -900,7 +900,7 @@ export const MASTER_30_PAGE_BLUEPRINT: Master30PageBlueprintItem[] = [
     primaryKeyword: 'Bike scrapping in Noida',
     secondaryKeywords: ['Old bike scrap dealer Noida', 'UP16 bike scrap pickup Noida sectors'],
     searchIntent: 'Transactional',
-    seoTitle: 'Bike & Scooty Scrapping in Noida | Doorstep Pickup Across Sectors | SCRAP ROOT',
+    seoTitle: 'Bike & Scooty Scrapping in Noida | Free Pickup | SCRAP ROOT',
     metaDescription:
       'Schedule free doorstep pickup for old bike, scooty, and motorcycle scrapping across Noida Sectors 1–168 and Greater Noida West with payment at pickup & 100% No-Misuse.',
     h1: 'BIKE, SCOOTY & MOTORCYCLE SCRAPPING IN NOIDA.',
@@ -914,7 +914,7 @@ export const MASTER_30_PAGE_BLUEPRINT: Master30PageBlueprintItem[] = [
     primaryKeyword: 'Scooty scrapping in Noida',
     secondaryKeywords: ['Old Activa scrap pickup Noida', 'Scooter scrap dealer Noida sectors'],
     searchIntent: 'Transactional',
-    seoTitle: 'Scooty & Scooter Scrapping in Noida | Free Society Pickup | SCRAP ROOT',
+    seoTitle: 'Scooty & Scooter Scrapping in Noida | SCRAP ROOT',
     metaDescription:
       'Scrap your old Honda Activa, TVS Jupiter, Dio, or Access 125 across Noida Sectors 1–168 with free high-rise society pickup, spot payment & 100% No-Misuse.',
     h1: 'DOORSTEP SCOOTY & GEARLESS SCOOTER SCRAPPING IN NOIDA.',
@@ -928,7 +928,7 @@ export const MASTER_30_PAGE_BLUEPRINT: Master30PageBlueprintItem[] = [
     primaryKeyword: 'Bike scrapping in Greater Noida',
     secondaryKeywords: ['Gaur City bike scrap pickup', 'Noida Extension two wheeler scrapping'],
     searchIntent: 'Transactional',
-    seoTitle: 'Bike, Scooty & Motorcycle Scrapping in Greater Noida & Noida Extension | SCRAP ROOT',
+    seoTitle: 'Bike & Scooty Scrapping in Greater Noida | SCRAP ROOT',
     metaDescription:
       'Scheduled doorstep pickup for old two-wheelers across Greater Noida West (Gaur City), Pari Chowk, Knowledge Park, and Alpha/Beta/Gamma sectors.',
     h1: 'BIKE, SCOOTY & MOTORCYCLE SCRAPPING IN GREATER NOIDA.',
@@ -942,7 +942,7 @@ export const MASTER_30_PAGE_BLUEPRINT: Master30PageBlueprintItem[] = [
     primaryKeyword: 'Bike scrapping in Ghaziabad',
     secondaryKeywords: ['UP14 bike scrap dealer Ghaziabad', 'Old motorcycle scrap Vaishali Vasundhara'],
     searchIntent: 'Transactional',
-    seoTitle: 'Bike & Scooty Scrapping in Ghaziabad | Indirapuram, Vaishali & Raj Nagar | SCRAP ROOT',
+    seoTitle: 'Bike & Scooty Scrapping in Ghaziabad | SCRAP ROOT',
     metaDescription:
       'Doorstep old bike, scooty, and motorcycle scrapping in Ghaziabad across Indirapuram, Vaishali, Vasundhara, Kaushambi & Raj Nagar with instant payment & 100% No-Misuse.',
     h1: 'BIKE, SCOOTY & MOTORCYCLE SCRAPPING IN GHAZIABAD.',
@@ -956,7 +956,7 @@ export const MASTER_30_PAGE_BLUEPRINT: Master30PageBlueprintItem[] = [
     primaryKeyword: 'Scooty scrapping in Ghaziabad',
     secondaryKeywords: ['Old scooty scrap dealer Indirapuram Vaishali', 'UP14 scooter scrap pickup'],
     searchIntent: 'Transactional',
-    seoTitle: 'Scooty & Scooter Scrapping in Ghaziabad | Doorstep Pickup | SCRAP ROOT',
+    seoTitle: 'Scooty & Scooter Scrapping in Ghaziabad | SCRAP ROOT',
     metaDescription:
       'Retire your old Honda Activa, TVS Jupiter, or Scooty Pep+ across Ghaziabad (Indirapuram, Vaishali, Vasundhara, Raj Nagar) with free doorstep pickup & 100% No-Misuse.',
     h1: 'SCOOTY & GEARLESS SCOOTER SCRAPPING IN GHAZIABAD.',
@@ -970,7 +970,7 @@ export const MASTER_30_PAGE_BLUEPRINT: Master30PageBlueprintItem[] = [
     primaryKeyword: 'Bike scrapping in Gurugram',
     secondaryKeywords: ['HR26 bike scrap dealer Gurgaon', 'Old motorcycle scrap pickup DLF Sohna Road'],
     searchIntent: 'Transactional',
-    seoTitle: 'Bike & Scooty Scrapping in Gurugram | DLF, Sohna Road & Sectors | SCRAP ROOT',
+    seoTitle: 'Bike & Scooty Scrapping in Gurugram | SCRAP ROOT',
     metaDescription:
       'Professional bike, scooty, and motorcycle scrapping in Gurugram across DLF Phases 1–5, Sohna Road, Palam Vihar & New Gurugram sectors with doorstep pickup & 100% No-Misuse.',
     h1: 'PROFESSIONAL BIKE & SCOOTY SCRAPPING IN GURUGRAM.',
@@ -984,7 +984,7 @@ export const MASTER_30_PAGE_BLUEPRINT: Master30PageBlueprintItem[] = [
     primaryKeyword: 'Scooty scrapping in Gurugram',
     secondaryKeywords: ['Old Activa scrap dealer Gurgaon', 'HR26 scooty scrap pickup DLF'],
     searchIntent: 'Transactional',
-    seoTitle: 'Scooty & Scooter Scrapping in Gurugram | Gated Society Pickup | SCRAP ROOT',
+    seoTitle: 'Scooty & Scooter Scrapping in Gurugram | SCRAP ROOT',
     metaDescription:
       'Scrap your old Honda Activa, Dio, TVS Jupiter, or Access 125 in Gurugram (DLF, Sushant Lok, Sohna Road, Palam Vihar) with free society basement pickup & 100% No-Misuse.',
     h1: 'SCOOTY & GEARLESS SCOOTER SCRAPPING IN GURUGRAM.',
@@ -998,7 +998,7 @@ export const MASTER_30_PAGE_BLUEPRINT: Master30PageBlueprintItem[] = [
     primaryKeyword: 'Bike scrapping in Faridabad',
     secondaryKeywords: ['HR51 bike scrap dealer Faridabad', 'Old scooty scrap NIT Neharpar Faridabad'],
     searchIntent: 'Transactional',
-    seoTitle: 'Bike, Scooty & Motorcycle Scrapping in Faridabad | SCRAP ROOT',
+    seoTitle: 'Bike, Scooty & Motorcycle Scrap Faridabad | SCRAP ROOT',
     metaDescription:
       'Responsible two-wheeler scrapping across NIT Faridabad, Sectors 14–21, Neharpar, and Ballabhgarh with free doorstep pickup, instant payment & 100% No-Misuse.',
     h1: 'RESPONSIBLE TWO-WHEELER SCRAPPING IN FARIDABAD.',
@@ -1014,7 +1014,7 @@ export const MASTER_30_PAGE_BLUEPRINT: Master30PageBlueprintItem[] = [
     primaryKeyword: 'Bike scrap dealer Dwarka',
     secondaryKeywords: ['Scooty scrap pickup Dwarka Sectors 1-29', 'CGHS society bike scrap Dwarka'],
     searchIntent: 'Transactional',
-    seoTitle: 'Bike & Scooty Scrap Dealer in Dwarka, Delhi (Sectors 1–29) | SCRAP ROOT',
+    seoTitle: 'Bike & Scooty Scrap Dealer in Dwarka, Delhi | SCRAP ROOT',
     metaDescription:
       'Trusted bike and scooty scrap dealer serving Dwarka Sectors 1 to 29, CGHS apartments, Palam & Dabri. Free society doorstep pickup, payment at handover & 100% No-Misuse Commitment.',
     h1: 'BIKE & SCOOTY SCRAP DEALER IN DWARKA, NEW DELHI (SECTORS 1–29).',
@@ -1028,7 +1028,7 @@ export const MASTER_30_PAGE_BLUEPRINT: Master30PageBlueprintItem[] = [
     primaryKeyword: 'Bike scrap dealer Najafgarh',
     secondaryKeywords: ['Old bike scrap pickup Najafgarh Chhawla', 'DL9S bike scrapping Najafgarh'],
     searchIntent: 'Transactional',
-    seoTitle: 'Bike & Scooty Scrap Dealer in Najafgarh, Delhi | Free Pickup | SCRAP ROOT',
+    seoTitle: 'Bike & Scooty Scrap Dealer in Najafgarh | SCRAP ROOT',
     metaDescription:
       'Professional bike, scooty, and motorcycle scrap dealer serving Najafgarh, Dichaon Kalan, Chhawla, and South-West Delhi with free doorstep collection and payment at pickup.',
     h1: 'BIKE & SCOOTY SCRAP DEALER IN NAJAFGARH, SOUTH-WEST DELHI.',
@@ -1042,7 +1042,7 @@ export const MASTER_30_PAGE_BLUEPRINT: Master30PageBlueprintItem[] = [
     primaryKeyword: 'Bike scrapping Uttam Nagar',
     secondaryKeywords: ['Scooty scrap dealer Uttam Nagar Vikaspuri', 'Old bike pickup Mohan Garden Bindapur'],
     searchIntent: 'Transactional',
-    seoTitle: 'Bike & Scooty Scrap Dealer in Uttam Nagar, West Delhi | SCRAP ROOT',
+    seoTitle: 'Bike & Scooty Scrap Dealer in Uttam Nagar | SCRAP ROOT',
     metaDescription:
       'Free doorstep old bike and scooty scrapping pickup across Uttam Nagar East/West, Bindapur, Mohan Garden, Nawada & Vikaspuri with instant payment & 100% No-Misuse.',
     h1: 'BIKE & SCOOTY SCRAPPING IN UTTAM NAGAR, WEST DELHI.',
@@ -1056,7 +1056,7 @@ export const MASTER_30_PAGE_BLUEPRINT: Master30PageBlueprintItem[] = [
     primaryKeyword: 'Bike scrapping Mayapuri',
     secondaryKeywords: ['E-114 Mayapuri bike scrap dealer', 'Organised two wheeler scrapping Mayapuri'],
     searchIntent: 'Transactional',
-    seoTitle: 'Bike & Scooty Scrapping in Mayapuri, New Delhi (E-114) | SCRAP ROOT',
+    seoTitle: 'Bike & Scooty Scrapping in Mayapuri (E-114) | SCRAP ROOT',
     metaDescription:
       'Organised bike, scooty, and motorcycle scrapping at E-114, Mayapuri, New Delhi. Skip unverified street negotiation with transparent valuation, doorstep pickup & 100% No-Misuse.',
     h1: 'ORGANISED BIKE & SCOOTY SCRAPPING IN MAYAPURI (E-114, NEW DELHI).',
@@ -1070,7 +1070,7 @@ export const MASTER_30_PAGE_BLUEPRINT: Master30PageBlueprintItem[] = [
     primaryKeyword: 'Bike scrapping Indirapuram',
     secondaryKeywords: ['Scooty scrap pickup Ahinsa Khand Vaibhav Khand', 'Old bike scrap Indirapuram Ghaziabad'],
     searchIntent: 'Transactional',
-    seoTitle: 'Bike & Scooty Scrapping in Indirapuram, Ghaziabad | Free Pickup | SCRAP ROOT',
+    seoTitle: 'Bike & Scooty Scrapping in Indirapuram | SCRAP ROOT',
     metaDescription:
       'Doorstep bike and scooty scrapping across Indirapuram (Ahinsa Khand, Vaibhav Khand, Nyay Khand, Niti Khand & Shakti Khand) with society gate coordination & 100% No-Misuse.',
     h1: 'DOORSTEP BIKE & SCOOTY SCRAPPING IN INDIRAPURAM, GHAZIABAD.',

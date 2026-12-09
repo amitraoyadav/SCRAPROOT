@@ -2,109 +2,108 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <!-- 30 Core & Location Pages -->
   <url><loc>https://scraproot.in/</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>
-  <url><loc>https://scraproot.in/bike-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.95</priority></url>
-  <url><loc>https://scraproot.in/scooty-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.95</priority></url>
-  <url><loc>https://scraproot.in/motorcycle-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.95</priority></url>
-  <url><loc>https://scraproot.in/scooter-recycling</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://scraproot.in/old-vehicle-pickup</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://scraproot.in/how-it-works</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://scraproot.in/no-misuse-commitment</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.95</priority></url>
+  <url><loc>https://scraproot.in/about</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://scraproot.in/contact</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://scraproot.in/services/bike-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.95</priority></url>
+  <url><loc>https://scraproot.in/services/scooty-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.95</priority></url>
+  <url><loc>https://scraproot.in/services/motorcycle-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.95</priority></url>
+  <url><loc>https://scraproot.in/services/scooter-recycling</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://scraproot.in/services/old-vehicle-pickup</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://scraproot.in/guides/bike-scrap-price-guide</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.95</priority></url>
   <url><loc>https://scraproot.in/guides/scooty-scrap-price-guide</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.95</priority></url>
+  <url><loc>https://scraproot.in/how-it-works</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://scraproot.in/no-misuse-commitment</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.95</priority></url>
+  <url><loc>https://scraproot.in/faqs</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://scraproot.in/customer-reviews</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://scraproot.in/service-areas</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://scraproot.in/service-areas/delhi</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.95</priority></url>
-  <url><loc>https://scraproot.in/service-areas/scooty-scrap-dealer-delhi</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.95</priority></url>
-  <url><loc>https://scraproot.in/service-areas/mayapuri</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.95</priority></url>
-  <url><loc>https://scraproot.in/service-areas/dwarka</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://scraproot.in/service-areas/najafgarh</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://scraproot.in/service-areas/uttam-nagar</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
-  <url><loc>https://scraproot.in/service-areas/noida</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://scraproot.in/service-areas/scooty-scrapping-noida</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
-  <url><loc>https://scraproot.in/service-areas/greater-noida</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
-  <url><loc>https://scraproot.in/service-areas/ghaziabad</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://scraproot.in/service-areas/scooty-scrapping-ghaziabad</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
-  <url><loc>https://scraproot.in/service-areas/indirapuram</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
-  <url><loc>https://scraproot.in/service-areas/gurugram</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://scraproot.in/service-areas/scooty-scrapping-gurugram</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
-  <url><loc>https://scraproot.in/service-areas/faridabad</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
-  <url><loc>https://scraproot.in/customer-reviews</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://scraproot.in/faqs</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
-  <url><loc>https://scraproot.in/about</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://scraproot.in/contact</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
-
-  <!-- Supporting Indexable Hub & Legal Pages -->
-  <url><loc>https://scraproot.in/services</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://scraproot.in/locations/bike-scrap-dealer-delhi</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.95</priority></url>
+  <url><loc>https://scraproot.in/locations/scooty-scrap-dealer-delhi</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.95</priority></url>
+  <url><loc>https://scraproot.in/locations/bike-scrapping-noida</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://scraproot.in/locations/scooty-scrapping-noida</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://scraproot.in/locations/greater-noida-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://scraproot.in/locations/bike-scrapping-ghaziabad</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://scraproot.in/locations/scooty-scrapping-ghaziabad</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://scraproot.in/locations/bike-scrapping-gurugram</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://scraproot.in/locations/scooty-scrapping-gurugram</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://scraproot.in/locations/faridabad-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://scraproot.in/locations/bike-scrap-dealer-dwarka</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://scraproot.in/locations/bike-scrap-dealer-najafgarh</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://scraproot.in/locations/bike-scrapping-uttam-nagar</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://scraproot.in/locations/bike-scrapping-mayapuri</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.95</priority></url>
+  <url><loc>https://scraproot.in/locations/bike-scrapping-indirapuram</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <!-- 23 Model-Specific Pages -->
+  <url><loc>https://scraproot.in/models/honda-activa-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://scraproot.in/models/honda-dio-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://scraproot.in/models/honda-shine-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://scraproot.in/models/honda-unicorn-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://scraproot.in/models/tvs-jupiter-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://scraproot.in/models/tvs-apache-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://scraproot.in/models/tvs-scooty-pep-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://scraproot.in/models/tvs-ntorq-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://scraproot.in/models/hero-splendor-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://scraproot.in/models/hero-hf-deluxe-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://scraproot.in/models/hero-passion-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://scraproot.in/models/hero-glamour-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://scraproot.in/models/hero-maestro-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://scraproot.in/models/bajaj-pulsar-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://scraproot.in/models/bajaj-platina-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://scraproot.in/models/bajaj-discover-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://scraproot.in/models/bajaj-avenger-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://scraproot.in/models/suzuki-access-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://scraproot.in/models/suzuki-burgman-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://scraproot.in/models/yamaha-fz-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://scraproot.in/models/yamaha-r15-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://scraproot.in/models/royal-enfield-classic-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://scraproot.in/models/royal-enfield-bullet-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
+  <!-- 30 Editorial Blog Articles -->
+  <url><loc>https://scraproot.in/blog/how-to-scrap-an-old-bike-in-delhi</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://scraproot.in/blog/how-scooty-scrapping-works</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://scraproot.in/blog/what-determines-old-bike-scrap-value</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://scraproot.in/blog/scooty-scrap-price-guide</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://scraproot.in/blog/two-wheeler-scrapping-document-checklist</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://scraproot.in/blog/can-you-scrap-a-non-running-bike</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://scraproot.in/blog/can-you-scrap-an-accident-damaged-scooty</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://scraproot.in/blog/why-responsible-bike-recycling-matters</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://scraproot.in/blog/how-to-protect-yourself-during-vehicle-handover</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://scraproot.in/blog/how-doorstep-bike-pickup-works</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://scraproot.in/blog/how-to-check-pending-challans-before-bike-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://scraproot.in/blog/old-honda-activa-scrapping-guide</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://scraproot.in/blog/old-hero-splendor-scrapping-guide</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://scraproot.in/blog/old-bajaj-pulsar-scrapping-guide</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://scraproot.in/blog/old-tvs-jupiter-scrapping-guide</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://scraproot.in/blog/old-royal-enfield-scrapping-guide</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://scraproot.in/blog/bike-scrapping-in-delhi-complete-guide</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://scraproot.in/blog/scooty-scrapping-in-noida-complete-guide</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://scraproot.in/blog/bike-scrapping-in-ghaziabad-complete-guide</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://scraproot.in/blog/bike-scrapping-in-gurugram-complete-guide</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://scraproot.in/blog/bike-scrapping-in-faridabad-complete-guide</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://scraproot.in/blog/how-vehicle-condition-affects-scrap-valuation</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://scraproot.in/blog/what-happens-after-a-two-wheeler-is-scrapped</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://scraproot.in/blog/difference-between-reselling-parts-and-responsible-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://scraproot.in/blog/scrap-or-sell-your-old-motorcycle</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://scraproot.in/blog/common-mistakes-when-selling-a-scrap-bike</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://scraproot.in/blog/how-to-check-vehicle-details-before-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://scraproot.in/blog/how-free-doorstep-pickup-saves-time-and-transport-cost</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://scraproot.in/blog/old-two-wheeler-disposal-guide-for-families-and-societies</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://scraproot.in/blog/complete-checklist-before-handing-over-old-bike-or-scooty</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <!-- 7 Regulatory Guides -->
+  <url><loc>https://scraproot.in/guides/certificate-of-deposit-cod-explained</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://scraproot.in/guides/certificate-of-vehicle-scrapping-cvs-explained</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://scraproot.in/guides/how-two-wheeler-rc-cancellation-works</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://scraproot.in/guides/road-tax-concession-delhi-haryana-uttar-pradesh</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://scraproot.in/guides/scrapping-a-financed-bike-or-scooty</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://scraproot.in/guides/15-year-and-20-year-vehicle-rules-explained</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://scraproot.in/guides/two-wheeler-scrapping-document-checklist</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
+  <!-- Supporting Indexable Pages -->
+  <url><loc>https://scraproot.in/services</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://scraproot.in/services/two-wheeler-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://scraproot.in/models</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://scraproot.in/guides</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://scraproot.in/blog</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://scraproot.in/certificate-video-proof</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://scraproot.in/certificate-video-proof</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
   <url><loc>https://scraproot.in/privacy-policy</loc><lastmod>2026-12-08</lastmod><changefreq>yearly</changefreq><priority>0.5</priority></url>
   <url><loc>https://scraproot.in/terms-and-conditions</loc><lastmod>2026-12-08</lastmod><changefreq>yearly</changefreq><priority>0.5</priority></url>
-
-  <!-- 7 Two-Wheeler Regulatory Guides -->
-  <url><loc>https://scraproot.in/guides/certificate-of-deposit-cod</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
-  <url><loc>https://scraproot.in/guides/certificate-of-vehicle-scrapping-cvs</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
-  <url><loc>https://scraproot.in/guides/how-two-wheeler-rc-cancellation-works</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
-  <url><loc>https://scraproot.in/guides/road-tax-concession-delhi-haryana-up</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
-  <url><loc>https://scraproot.in/guides/scrapping-financed-bike-or-scooty</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
-  <url><loc>https://scraproot.in/guides/15-year-and-20-year-vehicle-rules</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
-  <url><loc>https://scraproot.in/guides/two-wheeler-scrapping-documents</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
-
-  <!-- 23 Two-Wheeler Model-Specific Valuation Guides -->
-  <url><loc>https://scraproot.in/models/honda-activa-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
-  <url><loc>https://scraproot.in/models/honda-dio-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
-  <url><loc>https://scraproot.in/models/honda-aviator-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
-  <url><loc>https://scraproot.in/models/tvs-jupiter-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
-  <url><loc>https://scraproot.in/models/tvs-scooty-pep-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
-  <url><loc>https://scraproot.in/models/tvs-ntorq-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
-  <url><loc>https://scraproot.in/models/suzuki-access-125-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
-  <url><loc>https://scraproot.in/models/hero-pleasure-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
-  <url><loc>https://scraproot.in/models/hero-maestro-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
-  <url><loc>https://scraproot.in/models/yamaha-fascino-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
-  <url><loc>https://scraproot.in/models/yamaha-ray-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
-  <url><loc>https://scraproot.in/models/hero-splendor-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
-  <url><loc>https://scraproot.in/models/hero-hf-deluxe-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
-  <url><loc>https://scraproot.in/models/hero-passion-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
-  <url><loc>https://scraproot.in/models/bajaj-pulsar-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
-  <url><loc>https://scraproot.in/models/bajaj-platina-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
-  <url><loc>https://scraproot.in/models/bajaj-discover-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
-  <url><loc>https://scraproot.in/models/bajaj-ct100-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
-  <url><loc>https://scraproot.in/models/tvs-apache-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
-  <url><loc>https://scraproot.in/models/honda-shine-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
-  <url><loc>https://scraproot.in/models/honda-unicorn-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
-  <url><loc>https://scraproot.in/models/royal-enfield-classic-350-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
-  <url><loc>https://scraproot.in/models/royal-enfield-bullet-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
-
-  <!-- 30 Editorial Blog Articles -->
-  <url><loc>https://scraproot.in/blog/how-bike-scrapping-works-in-delhi</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://scraproot.in/blog/bike-scrap-value-calculation-factors</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://scraproot.in/blog/when-should-you-scrap-old-scooty</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://scraproot.in/blog/what-happens-to-bike-after-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://scraproot.in/blog/documents-needed-for-two-wheeler-scrapping</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://scraproot.in/blog/how-to-avoid-misuse-of-old-two-wheeler</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://scraproot.in/blog/scrapping-bike-with-pending-challans</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://scraproot.in/blog/scooty-scrap-price-guide-delhi-ncr</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://scraproot.in/blog/scrapping-non-running-bike-from-home</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://scraproot.in/blog/scrapping-accident-damaged-two-wheeler</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://scraproot.in/blog/scrapping-bike-without-rc-book</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://scraproot.in/blog/scrapping-financed-two-wheeler-noc</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://scraproot.in/blog/deceased-owner-two-wheeler-scrapping-process</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://scraproot.in/blog/honda-activa-scrapping-guide-delhi</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://scraproot.in/blog/hero-splendor-scrapping-guide-delhi</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://scraproot.in/blog/bajaj-pulsar-scrapping-guide-delhi</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://scraproot.in/blog/royal-enfield-bullet-scrapping-guide</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://scraproot.in/blog/tvs-jupiter-scooty-pep-scrapping-guide</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://scraproot.in/blog/suzuki-access-125-scrapping-guide</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://scraproot.in/blog/bike-scrapping-in-noida-complete-guide</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://scraproot.in/blog/bike-scrapping-in-gurugram-complete-guide</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://scraproot.in/blog/bike-scrapping-in-ghaziabad-complete-guide</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://scraproot.in/blog/bike-scrapping-in-faridabad-complete-guide</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://scraproot.in/blog/mayapuri-two-wheeler-scrapping-explained</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://scraproot.in/blog/why-selling-old-bike-for-parts-is-risky</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://scraproot.in/blog/environmental-benefits-of-two-wheeler-recycling</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://scraproot.in/blog/how-to-prepare-bike-before-scrap-pickup</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://scraproot.in/blog/old-bike-resale-vs-scrapping-comparison</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://scraproot.in/blog/15-year-old-bike-rules-in-delhi-ncr</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://scraproot.in/blog/two-wheeler-handover-safety-checklist</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <!-- Internal / Noindex Pages -->
+  <url><loc>https://scraproot.in/seo-audit-report</loc><lastmod>2026-12-08</lastmod><changefreq>yearly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://scraproot.in/404</loc><lastmod>2026-12-08</lastmod><changefreq>yearly</changefreq><priority>0.5</priority></url>
 </urlset>

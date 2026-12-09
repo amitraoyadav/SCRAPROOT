@@ -39,19 +39,39 @@
   ],
   "redirects": [
     {
+      "source": "/bike-scrapping",
+      "destination": "/services/bike-scrapping",
+      "statusCode": 301
+    },
+    {
+      "source": "/scooty-scrapping",
+      "destination": "/services/scooty-scrapping",
+      "statusCode": 301
+    },
+    {
+      "source": "/sell-scrap-bike",
+      "destination": "/services/bike-scrapping",
+      "statusCode": 301
+    },
+    {
+      "source": "/sell-scrap-scooty",
+      "destination": "/services/scooty-scrapping",
+      "statusCode": 301
+    },
+    {
       "source": "/services/car-scrapping",
-      "destination": "/sell-scrap-bike",
-      "permanent": true
+      "destination": "/services/bike-scrapping",
+      "statusCode": 301
     },
     {
       "source": "/services/commercial-scrapping",
-      "destination": "/sell-scrap-bike",
-      "permanent": true
+      "destination": "/services/bike-scrapping",
+      "statusCode": 301
     },
     {
       "source": "/journal",
       "destination": "/blog",
-      "permanent": true
+      "statusCode": 301
     }
   ],
   "rewrites": [
