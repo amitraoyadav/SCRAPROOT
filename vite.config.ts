@@ -5,8 +5,10 @@ import path from 'path';
 import { defineConfig, loadEnv } from 'vite';
 import {
   COMPLETE_URL_INVENTORY,
+  PRODUCTION_DOMAIN,
   generateSitemapXmlFromInventory,
 } from './src/config/finalSeoEngineData.ts';
+import { generateHostingerHtaccess } from './src/config/hostingerRedirects.ts';
 import {
   buildRouteJsonLdGraph,
   renderStaticPrerenderHtml,
@@ -46,24 +48,14 @@ function injectRouteSeoIntoHtml(
   }
 
   const gscToken = env.VITE_GSC_VERIFICATION_CODE;
-  const gaId = env.VITE_GA_ID;
 
   const gscMetaTag = isValidEnvToken(gscToken)
     ? `<meta name="google-site-verification" content="${escapeAttr(gscToken.trim())}" />`
     : '';
 
-  const gaScriptTag =
-    isValidEnvToken(gaId) && /^G-[A-Z0-9]+$/i.test(gaId.trim())
-      ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${escapeAttr(
-          gaId.trim()
-        )}"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', '${escapeAttr(gaId.trim())}', { anonymize_ip: true });
-    </script>`
-      : '';
+  // Analytics & marketing tags (GA4 / Meta Pixel) are NEVER injected unconditionally in static HTML.
+  // They are loaded dynamically on the client strictly after explicit visitor opt-in consent.
+  const gaScriptTag = '';
 
   const jsonLdScript = `<script id="scrap-root-jsonld" type="application/ld+json">${JSON.stringify(
     buildRouteJsonLdGraph(matched.path)
@@ -159,6 +151,11 @@ export default defineConfig(({ mode }) => {
           }
           fs.writeFileSync(path.resolve(distDir, 'sitemap.xml'), sitemapXml, 'utf-8');
 
+          // Generate Hostinger Apache/LiteSpeed production .htaccess inside dist/
+          const canonicalPaths = COMPLETE_URL_INVENTORY.map((r) => r.path);
+          const htaccessContent = generateHostingerHtaccess(canonicalPaths, PRODUCTION_DOMAIN);
+          fs.writeFileSync(path.resolve(distDir, '.htaccess'), htaccessContent, 'utf-8');
+
           // Base HTML already has transformIndexHtml applied for '/', so reset <div id="root">...</div> cleanly
           const rawBuiltHtml = fs.readFileSync(baseIndexPath, 'utf-8');
           const baseShellHtml = rawBuiltHtml.replace(
@@ -175,8 +172,9 @@ export default defineConfig(({ mode }) => {
             const pageHtml = injectRouteSeoIntoHtml(baseShellHtml, record.path, env);
 
             if (record.path === '/404') {
-              // Standard static 404.html so Vercel/CDN serves real HTTP 404 for unknown URLs
+              // Emit standard Apache ErrorDocument 404 /404.html (do not emit /404/index.html)
               fs.writeFileSync(path.resolve(distDir, '404.html'), pageHtml, 'utf-8');
+              continue;
             }
 
             const relDir = record.path.replace(/^\//, '');

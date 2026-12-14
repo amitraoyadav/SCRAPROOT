@@ -1,3 +1,5 @@
+import { LEGACY_REDIRECT_LOOKUP } from './hostingerRedirects';
+
 export type GuideCategory =
   | 'All Guides'
   | 'Certificates (CoD & CVS)'
@@ -1663,7 +1665,7 @@ export const SEO_30_PAGES_MANIFEST: CanonicalPageAuditItem[] = [
       inSitemap: true,
       canonicalTagStatus: 'Verified Self-Referencing Canonical',
       internalLinksCount: 14,
-      schemaTypes: ['Article', 'BreadcrumbList', 'FAQPage'],
+      schemaTypes: ['Article', 'BreadcrumbList'],
       mobileStatus: 'Mobile-First Responsive (Passed)',
     })
   ),
@@ -1698,38 +1700,12 @@ export const SEO_30_PAGES_MANIFEST: CanonicalPageAuditItem[] = [
       inSitemap: true,
       canonicalTagStatus: 'Verified Self-Referencing Canonical',
       internalLinksCount: 12,
-      schemaTypes: ['BlogPosting', 'BreadcrumbList', 'FAQPage'],
+      schemaTypes: ['BlogPosting', 'BreadcrumbList'],
       mobileStatus: 'Mobile-First Responsive (Passed)',
     })
   ),
 ];
 
 // Map of legacy / deleted / alternate paths that redirect cleanly to canonical two-wheeler URLs
-export const URL_REDIRECT_MAP: Record<string, string> = {
-  '/services/car-scrapping': '/services/bike-scrapping',
-  '/services/commercial-scrapping': '/services/two-wheeler-scrapping',
-  '/services/commercial-vehicle-scrapping': '/services/two-wheeler-scrapping',
-  '/services/truck-scrapping': '/services/two-wheeler-scrapping',
-  '/services/three-wheeler-scrapping': '/services/scooty-scrapping',
-  '/locations/delhi-scrapping': '/locations/bike-scrap-dealer-delhi',
-  '/locations/noida-scrapping': '/locations/bike-scrapping-noida',
-  '/locations/gurugram-scrapping': '/locations/bike-scrapping-gurugram',
-  '/locations/ghaziabad-scrapping': '/locations/bike-scrapping-ghaziabad',
-  '/locations/mayapuri-scrapping': '/locations/bike-scrapping-mayapuri',
-  '/locations/dwarka-scrapping': '/locations/bike-scrap-dealer-dwarka',
-  '/locations/najafgarh-scrapping': '/locations/bike-scrap-dealer-najafgarh',
-  '/journal': '/blog',
-  '/journal/how-to-scrap-an-old-bike-in-delhi': '/blog/how-to-scrap-an-old-bike-in-delhi',
-  '/journal/what-determines-old-bike-scrap-value': '/blog/what-determines-old-bike-scrap-value',
-  '/journal/how-scooty-scrapping-works': '/blog/how-scooty-scrapping-works',
-  '/journal/scrap-or-sell-your-old-motorcycle': '/blog/scrap-or-sell-your-old-motorcycle',
-  '/journal/how-to-protect-yourself-during-vehicle-handover':
-    '/blog/how-to-protect-yourself-during-vehicle-handover',
-  '/journal/what-happens-after-a-vehicle-is-scrapped':
-    '/blog/what-happens-after-a-two-wheeler-is-scrapped',
-  '/journal/documents-required-for-bike-scrapping':
-    '/guides/two-wheeler-scrapping-document-checklist',
-  '/journal/vehicle-scrapping-rules-and-documents-in-india':
-    '/guides/15-year-and-20-year-vehicle-rules-explained',
-  '/bike-scrapping/yamaha-fz-s': '/bike-scrapping/yamaha-fzs',
-};
+// Unified single source of truth shared with Hostinger .htaccess (src/config/hostingerRedirects.ts)
+export const URL_REDIRECT_MAP: Record<string, string> = LEGACY_REDIRECT_LOOKUP;

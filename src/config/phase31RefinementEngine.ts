@@ -19,6 +19,7 @@ import { PRIORITY_MODEL_DETAIL_PAGES } from './indiaVehicleCatalogueData';
 import { TWO_WHEELER_MODEL_PROFILES } from './seoMasterCommandData';
 import { AttributedLeadRecord } from './phase16LeadBiEngine';
 import { PHASE_3_ETHICAL_BACKLINK_OPPORTUNITIES } from './phase3GrowthEngineData';
+import { ALL_CANONICAL_REDIRECTS } from './hostingerRedirects';
 
 // ============================================================================
 // 1. GOOGLE BUSINESS PROFILE (INDIA TAXONOMY & ADDRESS ELIGIBILITY AUDIT)
@@ -436,10 +437,10 @@ export function runPhase31Ga4PrivacyAudit(
     crmAttributedEnquiries: leads.length,
     crmCompletedPickups: leads.filter((l) => l.status === 'Pickup completed').length,
     piiGuardrailsActive: [
-      'Strict parameter key allowlist inside trackGA4Event() drops any phone, mobile, name, email, address, RC number, or WhatsApp text keys.',
-      'Regex scrubbers redact Indian +91 / 6+ digit numbers, Indian RC registration plates (e.g. DL/HR/UP plates), and email addresses.',
-      'Consent-gated gtag() dispatch: zero events transmit externally unless user grants analytics consent.',
-      'Actual customer enquiries and completed pickups are stored privately in local/owner CRM attribution (masked by default) rather than transmitted as PII to GA4.',
+      'Default consent is strictly DENIED (false) until a visitor explicitly accepts via the Cookie & Analytics Consent Banner or Footer Preferences.',
+      'Zero GA4 (gtag.js) or Meta Pixel (fbevents.js) scripts load or dispatch events before explicit opt-in consent; visitors can revoke consent at any time.',
+      'Strict parameter key allowlist and regex scrubbers strip phone numbers, emails, names, Indian RC plates, and WhatsApp/form text from both GA4 and Meta Pixel payloads.',
+      'Technical audit checks verify code-level controls only and do not constitute formal legal compliance certification.',
     ],
     eventsAudit,
   };
@@ -703,42 +704,43 @@ export interface DefinitiveRouteRecord {
   sitemapValidationPass: boolean;
 }
 
+// ============================================================================
+// 6B. OWNER CONFIRMATION REQUIRED — BUSINESS & REGULATORY CLAIMS REGISTER
+// Flags claims appearing in site copy so zero unverified evidence is fabricated.
+// ============================================================================
+export const OWNER_CONFIRMATION_CLAIMS_FLAGS = [
+  {
+    id: 'rvsf-partnership',
+    claimArea: 'RVSF Partnership & Statutory Scrapping Certificate (CoD / CVS) Support',
+    currentStatus: 'OWNER CONFIRMATION REQUIRED',
+    detail:
+      'rvsfPartnerName is currently blank in businessConfig.ts and omitted from Schema.org JSON-LD. Before publishing any named RVSF authorization or MoRTH affiliation, the owner must confirm the authorised RVSF legal entity name, MoRTH Vahan registration ID, and written channel agreement.',
+  },
+  {
+    id: 'no-misuse-commitment',
+    claimArea: '100% No-Misuse Commitment & Zero Part / Tyre Resale Pledge',
+    currentStatus: 'OWNER CONFIRMATION REQUIRED',
+    detail:
+      'Site copy references a 100% No-Misuse Commitment ("we do not resell vehicle parts, not even tyres"). Owner must confirm the signed Vehicle Handover Acknowledgement wording, dismantling/chassis-cutting verification SOP, and record retention process that substantiate this operational commitment.',
+  },
+  {
+    id: 'hours-and-address-eligibility',
+    claimArea: 'Opening Hours & E-114 Mayapuri Walk-In vs. Dispatch Office Eligibility',
+    currentStatus: 'OWNER CONFIRMATION REQUIRED',
+    detail:
+      'Opening hours and aggregate ratings are intentionally omitted from JSON-LD and UI. Owner must confirm exact operating hours and whether E-114, Mayapuri is a staffed walk-in hybrid storefront or a service-area dispatch office before updating GBP.',
+  },
+];
+
 export const DEFINITIVE_HOST_AND_PATH_REDIRECTS: Array<{
   source: string;
   destination: string;
   isHostRedirect: boolean;
-}> = [
-  // 3 Host-level 301 Redirects (vercel.json)
-  { source: 'https://www.scraproot.com/:path*', destination: 'https://scraproot.com/:path*', isHostRedirect: true },
-  { source: 'https://legacy-.in-root/:path*', destination: 'https://scraproot.com/:path*', isHostRedirect: true },
-  { source: 'https://www.legacy-.in-root/:path*', destination: 'https://scraproot.com/:path*', isHostRedirect: true },
-  // 25 Path-level 301 Redirects (vercel.json)
-  { source: '/bike-scrapping', destination: '/services/bike-scrapping', isHostRedirect: false },
-  { source: '/scooty-scrapping', destination: '/services/scooty-scrapping', isHostRedirect: false },
-  { source: '/sell-scrap-bike', destination: '/services/bike-scrapping', isHostRedirect: false },
-  { source: '/sell-scrap-scooty', destination: '/services/scooty-scrapping', isHostRedirect: false },
-  { source: '/services/car-scrapping', destination: '/services/bike-scrapping', isHostRedirect: false },
-  { source: '/services/commercial-scrapping', destination: '/services/bike-scrapping', isHostRedirect: false },
-  { source: '/journal', destination: '/blog', isHostRedirect: false },
-  { source: '/delhi', destination: '/locations/bike-scrap-dealer-delhi', isHostRedirect: false },
-  { source: '/noida', destination: '/locations/bike-scrapping-noida', isHostRedirect: false },
-  { source: '/ghaziabad', destination: '/locations/bike-scrapping-ghaziabad', isHostRedirect: false },
-  { source: '/gurugram', destination: '/locations/bike-scrapping-gurugram', isHostRedirect: false },
-  { source: '/faridabad', destination: '/locations/faridabad-scrapping', isHostRedirect: false },
-  { source: '/price-guide', destination: '/guides/bike-scrap-price-guide', isHostRedirect: false },
-  { source: '/documents', destination: '/guides/two-wheeler-scrapping-document-checklist', isHostRedirect: false },
-  { source: '/terms', destination: '/terms-and-conditions', isHostRedirect: false },
-  { source: '/responsible-recycling', destination: '/no-misuse-commitment', isHostRedirect: false },
-  { source: '/scrap-bike-delhi', destination: '/locations/bike-scrap-dealer-delhi', isHostRedirect: false },
-  { source: '/scrap-scooty-delhi', destination: '/locations/scooty-scrap-dealer-delhi', isHostRedirect: false },
-  { source: '/scrapping-certificate', destination: '/certificate-video-proof', isHostRedirect: false },
-  { source: '/documents-required', destination: '/guides/two-wheeler-scrapping-document-checklist', isHostRedirect: false },
-  { source: '/scrap-price-guide', destination: '/guides/bike-scrap-price-guide', isHostRedirect: false },
-  { source: '/areas-we-serve', destination: '/service-areas', isHostRedirect: false },
-  { source: '/faq', destination: '/faqs', isHostRedirect: false },
-  { source: '/gurgaon', destination: '/locations/bike-scrapping-gurugram', isHostRedirect: false },
-  { source: '/bike-scrapping/yamaha-fz-s', destination: '/bike-scrapping/yamaha-fzs', isHostRedirect: false },
-];
+}> = ALL_CANONICAL_REDIRECTS.map((r) => ({
+  source: r.source,
+  destination: r.destination,
+  isHostRedirect: r.isHostRedirect,
+}));
 
 export function inferDefinitivePageType(path: string, group: string): string {
   if (path === '/') return 'Homepage';
@@ -829,9 +831,9 @@ export function buildDefinitiveRouteInventory(): {
         breakdown: '111 + 7 /brands/* hubs + 2 Royal Enfield priority models (Classic 350 & Bullet 350) = 120 indexable (100% in sitemap.xml) + 2 noindex (/seo-audit-report, /404) = 122 canonical app routes.',
       },
       {
-        milestone: 'Phase 3.1 Definitive Reconciled Universe (150 Rules)',
+        milestone: `Hostinger Production Reconciled Universe (${routes.length} Rules)`,
         count: routes.length,
-        breakdown: '120 Indexable (HTTP 200, in sitemap) + 2 Noindex (excluded from sitemap) + 25 Path 301 Redirects + 3 Host 301 Redirects = 150 managed routing rules.',
+        breakdown: `${indexableRoutes} Indexable (HTTP 200, in sitemap) + ${noindexRoutes} Noindex (excluded from sitemap) + ${pathRedirectRoutes} Path 301 Redirects + ${hostRedirectRules} Host 301 Redirects = ${routes.length} managed Hostinger .htaccess & app routing rules.`,
       },
     ],
     counts: {

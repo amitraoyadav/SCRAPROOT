@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ExternalLink,
   Search,
@@ -36,6 +36,7 @@ import {
   GBP_OPTIMIZATION_CHECKLIST,
   LOCAL_SEO_CITATION_CHECKLIST,
   PENDING_OWNER_ACTIONS_CHECKLIST,
+  CONSENT_CHANGED_EVENT,
   getMarketingTrackingConsent,
   setMarketingTrackingConsent,
   getLoggedConversionEvents,
@@ -43,11 +44,13 @@ import {
 } from '../config/seoMasterCommandData';
 import {
   COMPLETE_URL_INVENTORY,
+  PRODUCTION_DOMAIN,
   PHASE_14_STATUS_MATRIX,
   trackGA4Event,
   getGA4EventLogs,
   GA4EventName,
 } from '../config/finalSeoEngineData';
+import { generateHostingerHtaccess } from '../config/hostingerRedirects';
 import {
   GscConnectionState,
   INITIAL_GSC_CONNECTION_STATE,
@@ -135,6 +138,12 @@ export const SeoAuditReportView: React.FC<SeoAuditReportViewProps> = ({
   );
   const [metaLogs, setMetaLogs] = useState(() => getLoggedConversionEvents());
   const [ga4Logs, setGa4Logs] = useState(() => getGA4EventLogs());
+
+  useEffect(() => {
+    const syncConsent = () => setMarketingConsent(getMarketingTrackingConsent());
+    window.addEventListener(CONSENT_CHANGED_EVENT, syncConsent);
+    return () => window.removeEventListener(CONSENT_CHANGED_EVENT, syncConsent);
+  }, []);
 
   // Phase 15 Live Google Ranking & Organic Growth Engine State
   const [gscState, setGscState] = useState<GscConnectionState>(INITIAL_GSC_CONNECTION_STATE);
@@ -440,48 +449,15 @@ export const SeoAuditReportView: React.FC<SeoAuditReportViewProps> = ({
     trackGA4Event(evt, {
       vehicle_category: 'Scooty / Bike',
       city_region: 'Delhi NCR',
-      source: 'SeoAuditVerificationConsole',
+      source_component: 'SeoAuditVerificationConsole',
     });
     setGa4Logs(getGA4EventLogs());
   };
 
-  const htaccessConfig = `# SCRAP ROOT — cPanel / Apache Production .htaccess (Delhi NCR Two-Wheeler SEO)
-RewriteEngine On
-RewriteBase /
-
-# 1. Force HTTPS & Canonical Non-WWW Domain (https://scraproot.com)
-RewriteCond %{HTTPS} off [OR]
-RewriteCond %{HTTP_HOST} ^www\.scraproot\.com$ [NC,OR]
-RewriteCond %{HTTP_HOST} ^(www\.)?scraproot\.in$ [NC]
-RewriteRule ^(.*)$ https://scraproot.com/$1 [L,R=301]
-
-# 2. Prevent Indexing of Internal SEO Audit & 404 Utility Routes via X-Robots-Tag
-<IfModule mod_headers.c>
-  <FilesMatch "^(seo-audit-report|404)">
-    Header set X-Robots-Tag "noindex, nofollow"
-  </FilesMatch>
-</IfModule>
-
-# 3. 301 Redirect Legacy Car / Commercial / Old Slugs to Two-Wheeler Pages
-Redirect 301 /services/car-scrapping https://scraproot.com/bike-scrapping
-Redirect 301 /services/commercial-scrapping https://scraproot.com/services/two-wheeler-scrapping
-Redirect 301 /services/commercial-vehicle-scrapping https://scraproot.com/services/two-wheeler-scrapping
-Redirect 301 /locations/delhi-scrapping https://scraproot.com/service-areas/delhi
-Redirect 301 /locations/noida-scrapping https://scraproot.com/service-areas/noida
-Redirect 301 /locations/gurugram-scrapping https://scraproot.com/service-areas/gurugram
-Redirect 301 /locations/ghaziabad-scrapping https://scraproot.com/service-areas/ghaziabad
-Redirect 301 /locations/mayapuri-scrapping https://scraproot.com/service-areas/mayapuri
-Redirect 301 /locations/dwarka-scrapping https://scraproot.com/service-areas/dwarka
-Redirect 301 /locations/najafgarh-scrapping https://scraproot.com/service-areas/najafgarh
-
-# 4. Serve Static Sitemap & Robots Directly
-RewriteRule ^sitemap\\.xml$ - [L]
-RewriteRule ^robots\\.txt$ - [L]
-
-# 5. SPA Clean URL Routing for All 100 Canonical Routes
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule . /index.html [L]`;
+  const htaccessConfig = generateHostingerHtaccess(
+    COMPLETE_URL_INVENTORY.map((r) => r.path),
+    PRODUCTION_DOMAIN
+  );
 
   const renderStatusBadge = (status: 'VERIFIED' | 'IMPLEMENTED' | 'PENDING' | 'NOT VERIFIED') => {
     if (status === 'VERIFIED') {

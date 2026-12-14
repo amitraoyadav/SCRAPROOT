@@ -1564,7 +1564,9 @@ export const THIRTY_ARTICLE_CONTENT_PLAN: EditorialPlanArticleItem[] = [
 ];
 
 // ============================================================================
-// SECTION 12: META / FACEBOOK / INSTAGRAM PIXEL & CONVERSION TRACKING HELPER
+// SECTION 12: OPT-IN CONSENT MANAGER, GA4 & META PIXEL CONVERSION TRACKING
+// Default consent is strictly DENIED (false) until a visitor explicitly accepts.
+// Zero third-party analytics/marketing scripts or events fire before consent.
 // ============================================================================
 export type ScrapRootConversionEventName =
   | 'ViewContent'
@@ -1574,6 +1576,8 @@ export type ScrapRootConversionEventName =
   | 'WhatsAppClick'
   | 'PhoneClick'
   | 'PickupBookingSubmission';
+
+export type MarketingConsentDecision = 'unset' | 'granted' | 'denied';
 
 export interface ConversionEventLogItem {
   id: string;
@@ -1585,28 +1589,198 @@ export interface ConversionEventLogItem {
   consentGranted: boolean;
 }
 
-const CONSENT_STORAGE_KEY = 'scrap_root_marketing_consent_v1';
+export const CONSENT_STORAGE_KEY = 'scrap_root_marketing_consent_v1';
+export const CONSENT_CHANGED_EVENT = 'scraproot:consent-changed';
 const EVENT_LOG_STORAGE_KEY = 'scrap_root_conversion_events_v1';
 
-export function getMarketingTrackingConsent(): boolean {
+/**
+ * Scrubs any potential PII (phone numbers, emails, Indian vehicle RC registration plates)
+ * before any non-PII analytics parameter is logged or sent to GA4 / Meta Pixel.
+ */
+export function scrubAnalyticsValue(value: unknown, maxLen = 120): string {
+  return String(value ?? '')
+    .replace(/\+?91[\s-]?\d{5}[\s-]?\d{5}/g, '[REDACTED]')
+    .replace(/\b[6-9]\d{9}\b/g, '[REDACTED]')
+    .replace(/\b\d{6,}\b/g, '[REDACTED]')
+    .replace(/\b[A-Z]{2}\s?-?\d{1,2}\s?-?[A-Z]{1,3}\s?-?\d{3,4}\b/gi, '[REDACTED_RC]')
+    .replace(/[^\s@]+@[^\s@]+\.[^\s@]+/g, '[REDACTED_EMAIL]')
+    .trim()
+    .slice(0, maxLen);
+}
+
+function getConfiguredAnalyticsIds(): { gaId: string; metaPixelId: string } {
   try {
-    const val = localStorage.getItem(CONSENT_STORAGE_KEY);
-    return val === null ? true : val === 'true';
+    const env = (import.meta as unknown as { env?: Record<string, string | undefined> }).env || {};
+    const rawGa = (env.VITE_GA_ID || '').trim();
+    const rawPixel = (env.VITE_META_PIXEL_ID || '').trim();
+    const gaId =
+      rawGa && !rawGa.startsWith('[') && /^G-[A-Z0-9]+$/i.test(rawGa) ? rawGa : '';
+    const metaPixelId =
+      rawPixel && !rawPixel.startsWith('[') && /^\d{8,20}$/.test(rawPixel) ? rawPixel : '';
+    return { gaId, metaPixelId };
   } catch {
-    return true;
+    return { gaId: '', metaPixelId: '' };
+  }
+}
+
+export function getMarketingConsentDecision(): MarketingConsentDecision {
+  try {
+    if (typeof localStorage === 'undefined') return 'unset';
+    const val = localStorage.getItem(CONSENT_STORAGE_KEY);
+    if (val === 'true') return 'granted';
+    if (val === 'false') return 'denied';
+    return 'unset';
+  } catch {
+    return 'unset';
+  }
+}
+
+/**
+ * Returns true ONLY when the visitor has explicitly accepted analytics/marketing consent.
+ * Defaults to false when no choice has been made or when storage is unavailable.
+ */
+export function getMarketingTrackingConsent(): boolean {
+  return getMarketingConsentDecision() === 'granted';
+}
+
+/**
+ * Dynamically initializes GA4 (gtag.js) and Meta Pixel (fbevents.js) strictly AFTER
+ * explicit visitor consent is granted and only when real IDs are configured in env.
+ */
+export function initializeConsentGatedTrackers(): void {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  if (!getMarketingTrackingConsent()) return;
+
+  const { gaId, metaPixelId } = getConfiguredAnalyticsIds();
+  interface MetaFbqFn {
+    (...args: unknown[]): void;
+    callMethod?: (...args: unknown[]) => void;
+    queue?: unknown[];
+    loaded?: boolean;
+    version?: string;
+    push?: (...args: unknown[]) => void;
+  }
+
+  const win = window as unknown as Record<string, unknown> & {
+    dataLayer?: unknown[];
+    gtag?: (...args: unknown[]) => void;
+    fbq?: MetaFbqFn;
+    _fbq?: unknown;
+  };
+
+  if (gaId) {
+    win[`ga-disable-${gaId}`] = false;
+    win.dataLayer = win.dataLayer || [];
+    if (typeof win.gtag !== 'function') {
+      win.gtag = function (...args: unknown[]) {
+        (win.dataLayer as unknown[]).push(args);
+      };
+    }
+    win.gtag('consent', 'update', {
+      analytics_storage: 'granted',
+      ad_storage: 'granted',
+      ad_user_data: 'granted',
+      ad_personalization: 'granted',
+    });
+
+    if (!document.getElementById('scraproot-ga4-loader')) {
+      const script = document.createElement('script');
+      script.id = 'scraproot-ga4-loader';
+      script.async = true;
+      script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`;
+      document.head.appendChild(script);
+
+      win.gtag('js', new Date());
+      win.gtag('config', gaId, {
+        anonymize_ip: true,
+        allow_google_signals: false,
+      });
+    }
+  }
+
+  if (metaPixelId) {
+    if (typeof win.fbq !== 'function') {
+      const fbqFn: MetaFbqFn = function (...args: unknown[]) {
+        if (fbqFn.callMethod) {
+          fbqFn.callMethod(...args);
+        } else {
+          (fbqFn.queue = fbqFn.queue || []).push(args);
+        }
+      };
+      fbqFn.push = fbqFn;
+      fbqFn.loaded = true;
+      fbqFn.version = '2.0';
+      fbqFn.queue = [];
+      win.fbq = fbqFn;
+      if (!win._fbq) win._fbq = fbqFn;
+    }
+
+    if (!document.getElementById('scraproot-meta-pixel-loader')) {
+      const script = document.createElement('script');
+      script.id = 'scraproot-meta-pixel-loader';
+      script.async = true;
+      script.src = 'https://connect.facebook.net/en_US/fbevents.js';
+      document.head.appendChild(script);
+
+      win.fbq('consent', 'grant');
+      win.fbq('init', metaPixelId);
+      win.fbq('track', 'PageView');
+    } else {
+      win.fbq('consent', 'grant');
+    }
   }
 }
 
 export function setMarketingTrackingConsent(granted: boolean): void {
   try {
-    localStorage.setItem(CONSENT_STORAGE_KEY, granted ? 'true' : 'false');
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(CONSENT_STORAGE_KEY, granted ? 'true' : 'false');
+    }
   } catch {
-    // ignore
+    // ignore storage errors
+  }
+
+  if (typeof window !== 'undefined') {
+    const { gaId } = getConfiguredAnalyticsIds();
+    const win = window as unknown as Record<string, unknown> & {
+      gtag?: (...args: unknown[]) => void;
+      fbq?: (...args: unknown[]) => void;
+    };
+
+    if (granted) {
+      initializeConsentGatedTrackers();
+    } else {
+      if (gaId) {
+        win[`ga-disable-${gaId}`] = true;
+      }
+      if (typeof win.gtag === 'function') {
+        win.gtag('consent', 'update', {
+          analytics_storage: 'denied',
+          ad_storage: 'denied',
+          ad_user_data: 'denied',
+          ad_personalization: 'denied',
+        });
+      }
+      if (typeof win.fbq === 'function') {
+        win.fbq('consent', 'revoke');
+      }
+    }
+
+    try {
+      window.dispatchEvent(
+        new CustomEvent(CONSENT_CHANGED_EVENT, {
+          detail: { granted, decision: granted ? 'granted' : 'denied' },
+        })
+      );
+    } catch {
+      // ignore in environments without CustomEvent
+    }
   }
 }
 
 export function getLoggedConversionEvents(): ConversionEventLogItem[] {
   try {
+    if (typeof localStorage === 'undefined') return [];
     const raw = localStorage.getItem(EVENT_LOG_STORAGE_KEY);
     return raw ? JSON.parse(raw) : [];
   } catch {
@@ -1614,6 +1788,10 @@ export function getLoggedConversionEvents(): ConversionEventLogItem[] {
   }
 }
 
+/**
+ * Fires a strictly consent-gated, PII-scrubbed Meta Pixel / GA4 conversion event.
+ * Does nothing when visitor consent is unset or rejected.
+ */
 export function trackScrapRootConversion(
   eventName: ScrapRootConversionEventName,
   params: {
@@ -1623,14 +1801,20 @@ export function trackScrapRootConversion(
   }
 ): void {
   const consentGranted = getMarketingTrackingConsent();
+  if (!consentGranted) return;
+
+  const safeVehicleCategory = scrubAnalyticsValue(params.vehicleCategory || 'Two-Wheeler', 60);
+  const safeCity = scrubAnalyticsValue(params.city || 'Delhi NCR', 60);
+  const safeSource = scrubAnalyticsValue(params.sourceComponent, 80);
+
   const entry: ConversionEventLogItem = {
     id: `evt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     timestamp: new Date().toLocaleTimeString(),
     eventName,
-    vehicleCategory: params.vehicleCategory || 'Two-Wheeler',
-    city: params.city || 'Delhi NCR',
-    sourceComponent: params.sourceComponent,
-    consentGranted,
+    vehicleCategory: safeVehicleCategory,
+    city: safeCity,
+    sourceComponent: safeSource,
+    consentGranted: true,
   };
 
   try {
@@ -1641,9 +1825,7 @@ export function trackScrapRootConversion(
     // ignore
   }
 
-  if (!consentGranted) return;
-
-  // Fire standard Meta Pixel (fbq) and Google gtag if configured by owner
+  // Fire standard Meta Pixel (fbq) and Google gtag strictly after explicit opt-in consent
   try {
     const win = window as unknown as {
       fbq?: (action: string, event: string, data?: Record<string, unknown>) => void;
@@ -1655,16 +1837,17 @@ export function trackScrapRootConversion(
       );
       win.fbq(isStandardMeta ? 'track' : 'trackCustom', eventName, {
         content_category: 'Two-Wheeler Scrapping',
-        vehicle_type: params.vehicleCategory || 'Bike / Scooty',
-        city: params.city || 'Delhi NCR',
-        source: params.sourceComponent,
+        vehicle_type: safeVehicleCategory,
+        city: safeCity,
+        source: safeSource,
       });
     }
     if (typeof win.gtag === 'function') {
       win.gtag('event', eventName, {
         event_category: 'Two_Wheeler_Lead',
-        vehicle_type: params.vehicleCategory || 'Bike / Scooty',
-        city: params.city || 'Delhi NCR',
+        vehicle_type: safeVehicleCategory,
+        city: safeCity,
+        source_component: safeSource,
       });
     }
   } catch {

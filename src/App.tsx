@@ -42,7 +42,10 @@ import {
   GUIDES_DATA,
   URL_REDIRECT_MAP,
 } from './config/seo30PagesData';
-import { TWO_WHEELER_MODEL_PROFILES } from './config/seoMasterCommandData';
+import {
+  TWO_WHEELER_MODEL_PROFILES,
+  initializeConsentGatedTrackers,
+} from './config/seoMasterCommandData';
 import {
   ALL_30_BLOG_ARTICLES,
   PRODUCTION_DOMAIN,
@@ -70,6 +73,7 @@ import { ScrapRootLogo } from './components/ScrapRootLogo';
 import { ResilientImage } from './components/ResilientImage';
 import { CompactEstimateCard } from './components/CompactEstimateCard';
 import { FaqSection } from './components/FaqSection';
+import { AnalyticsConsentBanner } from './components/AnalyticsConsentBanner';
 
 // Code-split heavy route & modal views for fast initial LCP and small homepage JS bundle
 const SmartEnquiryWizard = lazy(() =>
@@ -179,6 +183,7 @@ export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isOwnerModalOpen, setIsOwnerModalOpen] = useState(false);
   const [showDetailedWizardModal, setShowDetailedWizardModal] = useState(false);
+  const [isConsentPrefsOpen, setIsConsentPrefsOpen] = useState(false);
 
   // Verified Review Form State
   const [showReviewForm, setShowReviewForm] = useState(false);
@@ -373,6 +378,7 @@ export default function App() {
   useEffect(() => {
     captureSessionFirstTouchAttribution();
     initPhase31CwvObservers();
+    initializeConsentGatedTrackers();
     applyUrlPathname(window.location.pathname, true);
     const onPopState = () => {
       applyUrlPathname(window.location.pathname, true);
@@ -2504,6 +2510,14 @@ export default function App() {
                 Terms
               </a>
               <span aria-hidden="true">·</span>
+              <button
+                type="button"
+                onClick={() => setIsConsentPrefsOpen(true)}
+                className="hover:text-white cursor-pointer"
+              >
+                Cookie Preferences
+              </button>
+              <span aria-hidden="true">·</span>
               <a
                 href="/sitemap.xml"
                 target="_blank"
@@ -2651,6 +2665,13 @@ export default function App() {
           <span>Book Pickup</span>
         </button>
       </div>
+
+      {/* VISITOR-FACING OPT-IN COOKIE & ANALYTICS CONSENT BANNER + PREFERENCES MODAL */}
+      <AnalyticsConsentBanner
+        isPreferencesOpen={isConsentPrefsOpen}
+        onClosePreferences={() => setIsConsentPrefsOpen(false)}
+        onOpenPrivacyPolicy={() => handleNavigatePage('privacy-policy')}
+      />
 
       {/* OWNER CONFIGURATION & DEPLOYMENT GUIDE MODAL */}
       {isOwnerModalOpen && (

@@ -139,7 +139,7 @@ export function buildRouteJsonLdGraph(routePath: string): Record<string, unknown
     name: VERIFIED_BUSINESS_NAP.name,
     parentOrganization: { '@id': `${PRODUCTION_DOMAIN}/#organization` },
     description:
-      'SCRAP ROOT provides responsible two-wheeler, bike, and scooty scrapping across Delhi NCR with free doorstep pickup, on-the-spot payment (UPI/cash), scrapping certificate support through an authorised RVSF partner, and a 100% No-Misuse Commitment.',
+      'SCRAP ROOT provides two-wheeler, old bike, and scooty scrapping services across Delhi NCR with free doorstep pickup, weight-based valuation, on-the-spot payment, and handover documentation from E-114, Mayapuri, New Delhi.',
     url: `${PRODUCTION_DOMAIN}/`,
     telephone: VERIFIED_BUSINESS_NAP.telephoneSchema,
     image: `${PRODUCTION_DOMAIN}/src/assets/images/scooter_motorcycle_recycling_1796712366196.jpg`,
@@ -307,6 +307,7 @@ export function buildRouteJsonLdGraph(routePath: string): Record<string, unknown
         '@id': `${record.canonicalUrl}#article`,
         headline: guide.h1,
         description: guide.seoDescription,
+        image: `${PRODUCTION_DOMAIN}${guide.heroImage}`,
         datePublished: '2026-12-08',
         dateModified: record.lastmod,
         author: {

@@ -17,7 +17,9 @@ import {
   THIRTY_ARTICLE_CONTENT_PLAN,
   TwoWheelerModelSeoProfile,
   getMarketingTrackingConsent,
+  scrubAnalyticsValue,
 } from './seoMasterCommandData';
+import { LEGACY_REDIRECT_LOOKUP } from './hostingerRedirects';
 
 import { UNIQUE_BLOG_CONTENT_MAP } from './blogUniqueContentMap';
 import { PRIORITY_MODEL_DETAIL_PAGES } from './indiaVehicleCatalogueData';
@@ -231,14 +233,58 @@ export function getGA4EventLogs(): GA4EventLogRecord[] {
   }
 }
 
+// Strict allowlist of non-PII analytics parameter keys — blocks phone, name, RC, email, WhatsApp text, and form contents
+export const ALLOWED_GA4_PARAM_KEYS = new Set([
+  'page_path',
+  'source_component',
+  'form_id',
+  'vehicle_category',
+  'vehicle_brand',
+  'vehicle_model',
+  'vehicle_year',
+  'city_region',
+  'city',
+  'active_page',
+  'cta_location',
+  'cta_type',
+  'interaction_type',
+  'step_name',
+  'channel',
+  'lead_source',
+  'brand',
+  'model',
+  'variant',
+  'year',
+  'area',
+]);
+
+export function sanitizeGA4Payload(
+  params: Record<string, string | number | boolean | undefined> = {}
+): Record<string, string> {
+  const sanitizedParams: Record<string, string> = {};
+  for (const [key, val] of Object.entries(params)) {
+    if (val === undefined || key === 'dedupeWindowMs') continue;
+    if (!ALLOWED_GA4_PARAM_KEYS.has(key)) continue;
+    sanitizedParams[key] = scrubAnalyticsValue(val, 120);
+  }
+  if (!sanitizedParams.page_path) {
+    sanitizedParams.page_path = typeof window !== 'undefined' ? window.location.pathname : '/';
+  }
+  return sanitizedParams;
+}
+
 /**
- * Fires a PII-safe, deduplicated GA4 event and logs it for audit inspection.
- * Never transmits mobile numbers, personal names, or raw registration numbers.
+ * Fires a strictly opt-in, PII-safe, deduplicated GA4 event.
+ * Never logs or transmits any event before explicit visitor consent is granted.
+ * Never transmits names, phone numbers, emails, RC numbers, WhatsApp text, or form contents.
  */
 export function trackGA4Event(
   eventName: GA4StandardEventName,
   params: Record<string, string | number | boolean | undefined> = {}
 ): void {
+  // Strict opt-in gate: block all analytics logging & external transmission before consent
+  if (!getMarketingTrackingConsent()) return;
+
   // Build a deduplication signature for conversion events so rapid double clicks are blocked
   const isConversionEvent =
     eventName === 'generate_lead' ||
@@ -262,47 +308,7 @@ export function trackGA4Event(
     firedDedupeSignatures.add(signature);
   }
 
-  // Strict allowlist of non-PII analytics parameter keys — blocks phone, name, RC, email, WhatsApp text
-  const ALLOWED_GA4_PARAM_KEYS = new Set([
-    'page_path',
-    'source_component',
-    'form_id',
-    'vehicle_category',
-    'vehicle_brand',
-    'vehicle_model',
-    'vehicle_year',
-    'city_region',
-    'city',
-    'active_page',
-    'cta_location',
-    'cta_type',
-    'interaction_type',
-    'step_name',
-    'channel',
-    'lead_source',
-    'brand',
-    'model',
-    'variant',
-    'year',
-    'area',
-  ]);
-
-  const sanitizedParams: Record<string, string> = {};
-  for (const [key, val] of Object.entries(params)) {
-    if (val === undefined || key === 'dedupeWindowMs') continue;
-    if (!ALLOWED_GA4_PARAM_KEYS.has(key)) continue;
-    // Strip Indian phone numbers (6+ digits / +91), emails, and Indian vehicle RC plates (e.g. DL4SAB1234)
-    const scrubbed = String(val)
-      .replace(/\+?91[\s-]?\d{5}[\s-]?\d{5}/g, '[REDACTED]')
-      .replace(/\b\d{6,}\b/g, '[REDACTED]')
-      .replace(/\b[A-Z]{2}\s?-?\d{1,2}\s?-?[A-Z]{1,3}\s?-?\d{3,4}\b/gi, '[REDACTED_RC]')
-      .replace(/[^\s@]+@[^\s@]+\.[^\s@]+/g, '[REDACTED_EMAIL]')
-      .slice(0, 120);
-    sanitizedParams[key] = scrubbed;
-  }
-  if (!sanitizedParams.page_path) {
-    sanitizedParams.page_path = typeof window !== 'undefined' ? window.location.pathname : '/';
-  }
+  const sanitizedParams = sanitizeGA4Payload(params);
 
   const record: GA4EventLogRecord = {
     id: `ga4-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -319,8 +325,6 @@ export function trackGA4Event(
   } catch {
     // ignore
   }
-
-  if (!getMarketingTrackingConsent()) return;
 
   try {
     const win = window as unknown as {
@@ -704,10 +708,20 @@ export function findInventoryRecordByPath(pathname: string): MasterUrlInventoryR
 }
 
 export function generateSitemapXmlFromInventory(): string {
-  // Strict Google Sitemap Compliance: HTTPS, canonical https://scraproot.com/, HTTP 200, indexable only (98 URLs)
-  const sitemapRecords = COMPLETE_URL_INVENTORY.filter(
-    (item) => item.inSitemap && item.isIndexable && item.httpStatus === 200
-  );
+  // Single source of truth: COMPLETE_URL_INVENTORY
+  // Strict Google Sitemap Compliance: HTTPS, canonical https://scraproot.com, HTTP 200,
+  // indexable only, zero duplicates, zero redirected slugs, excludes /seo-audit-report and /404.
+  const seenCanonicalUrls = new Set<string>();
+  const sitemapRecords = COMPLETE_URL_INVENTORY.filter((item) => {
+    if (!item.inSitemap || !item.isIndexable || item.httpStatus !== 200) return false;
+    if (item.path === '/seo-audit-report' || item.path === '/404') return false;
+    if (Object.prototype.hasOwnProperty.call(LEGACY_REDIRECT_LOOKUP, item.path)) return false;
+    if (!item.canonicalUrl.startsWith(`${PRODUCTION_DOMAIN}/`)) return false;
+    if (item.canonicalUrl.includes('scraproot.in')) return false;
+    if (seenCanonicalUrls.has(item.canonicalUrl)) return false;
+    seenCanonicalUrls.add(item.canonicalUrl);
+    return true;
+  });
 
   const lines: string[] = [
     '<?xml version="1.0" encoding="UTF-8"?>',
