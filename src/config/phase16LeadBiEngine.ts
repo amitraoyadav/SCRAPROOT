@@ -183,7 +183,7 @@ export function buildCurrentAttributionSnapshot(
   if (document.referrer) {
     try {
       const refUrl = new URL(document.referrer);
-      if (refUrl.hostname && !refUrl.hostname.includes('scraproot.in')) {
+      if (refUrl.hostname && !refUrl.hostname.includes('scraproot.com')) {
         rawReferrerHost = refUrl.hostname;
       }
     } catch {
@@ -652,7 +652,7 @@ export function generatePhase16SeoOpportunities(
       dataBasis: 'CODEBASE_STATIC_GRAPH',
       signalSummary: 'High-volume valuation intent ("bike scrap price delhi") where searchers compare numbers in SERP snippets',
       actionableFix:
-        'Keep explicit kerb-weight brackets (100cc–125cc Commuter ~105–118 kg vs 150cc–350cc Heavy Bike ~140–195 kg) in meta description and FAQPage schema.',
+        'Keep explicit kerb-weight brackets (100cc–125cc Commuter ~105–118 kg vs 150cc–350cc Heavy Bike ~140–195 kg) in the meta description and visible valuation breakdown.',
       expectedBusinessImpact:
         'Higher organic CTR from riders looking for transparent per-kg metal valuation.',
     },

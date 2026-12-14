@@ -199,6 +199,18 @@ export const OwnerConfigModal: React.FC<OwnerConfigModalProps> = ({
                     className="w-full px-3.5 py-2 text-sm border border-neutral-300 rounded-lg"
                   />
                 </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-semibold text-[#1C1F23] mb-1">
+                    Authorised RVSF Partner Name (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    value={draft.rvsfPartnerName}
+                    onChange={(e) => setDraft({ ...draft, rvsfPartnerName: e.target.value })}
+                    placeholder="e.g. Authorised RVSF Partner Name"
+                    className="w-full px-3.5 py-2 text-sm border border-neutral-300 rounded-lg"
+                  />
+                </div>
               </div>
             </form>
           )}

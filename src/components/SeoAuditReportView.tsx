@@ -99,7 +99,16 @@ import {
   computePhase17CityOrganicPerformance,
   PHASE_17_NINETY_DAY_PLAN,
 } from '../config/phase17LocalDominationEngine';
+import {
+  PHASE_3_KEYWORD_MAPPING_DATABASE,
+  PHASE_5_GBP_OPTIMIZATION_PLAN,
+  PHASE_8_COMPETITOR_GAP_REPORT,
+  PHASE_11_TECHNICAL_AUDIT_FIXES,
+  PHASE_11_NINETY_DAY_ROADMAP,
+} from '../config/masterSeoEngineeringData';
 import { PageId } from '../config/redesignData';
+import { Phase2SeoGrowthPanel } from './Phase2SeoGrowthPanel';
+import { Phase3GrowthCommandCenter } from './Phase3GrowthCommandCenter';
 
 interface SeoAuditReportViewProps {
   is404?: boolean;
@@ -129,7 +138,7 @@ export const SeoAuditReportView: React.FC<SeoAuditReportViewProps> = ({
 
   // Phase 15 Live Google Ranking & Organic Growth Engine State
   const [gscState, setGscState] = useState<GscConnectionState>(INITIAL_GSC_CONNECTION_STATE);
-  const [gscSiteUrlInput, setGscSiteUrlInput] = useState<string>('sc-domain:scraproot.in');
+  const [gscSiteUrlInput, setGscSiteUrlInput] = useState<string>('sc-domain:scraproot.com');
   const [gscAccessTokenInput, setGscAccessTokenInput] = useState<string>('');
   const [gscStartDate, setGscStartDate] = useState<string>('2026-11-10');
   const [gscEndDate, setGscEndDate] = useState<string>('2026-12-08');
@@ -440,10 +449,11 @@ export const SeoAuditReportView: React.FC<SeoAuditReportViewProps> = ({
 RewriteEngine On
 RewriteBase /
 
-# 1. Force HTTPS & Canonical Non-WWW Domain (https://scraproot.in)
+# 1. Force HTTPS & Canonical Non-WWW Domain (https://scraproot.com)
 RewriteCond %{HTTPS} off [OR]
-RewriteCond %{HTTP_HOST} ^www\\.scraproot\\.in [NC]
-RewriteRule ^(.*)$ https://scraproot.in/$1 [L,R=301]
+RewriteCond %{HTTP_HOST} ^www\.scraproot\.com$ [NC,OR]
+RewriteCond %{HTTP_HOST} ^(www\.)?scraproot\.in$ [NC]
+RewriteRule ^(.*)$ https://scraproot.com/$1 [L,R=301]
 
 # 2. Prevent Indexing of Internal SEO Audit & 404 Utility Routes via X-Robots-Tag
 <IfModule mod_headers.c>
@@ -453,16 +463,16 @@ RewriteRule ^(.*)$ https://scraproot.in/$1 [L,R=301]
 </IfModule>
 
 # 3. 301 Redirect Legacy Car / Commercial / Old Slugs to Two-Wheeler Pages
-Redirect 301 /services/car-scrapping https://scraproot.in/bike-scrapping
-Redirect 301 /services/commercial-scrapping https://scraproot.in/services/two-wheeler-scrapping
-Redirect 301 /services/commercial-vehicle-scrapping https://scraproot.in/services/two-wheeler-scrapping
-Redirect 301 /locations/delhi-scrapping https://scraproot.in/service-areas/delhi
-Redirect 301 /locations/noida-scrapping https://scraproot.in/service-areas/noida
-Redirect 301 /locations/gurugram-scrapping https://scraproot.in/service-areas/gurugram
-Redirect 301 /locations/ghaziabad-scrapping https://scraproot.in/service-areas/ghaziabad
-Redirect 301 /locations/mayapuri-scrapping https://scraproot.in/service-areas/mayapuri
-Redirect 301 /locations/dwarka-scrapping https://scraproot.in/service-areas/dwarka
-Redirect 301 /locations/najafgarh-scrapping https://scraproot.in/service-areas/najafgarh
+Redirect 301 /services/car-scrapping https://scraproot.com/bike-scrapping
+Redirect 301 /services/commercial-scrapping https://scraproot.com/services/two-wheeler-scrapping
+Redirect 301 /services/commercial-vehicle-scrapping https://scraproot.com/services/two-wheeler-scrapping
+Redirect 301 /locations/delhi-scrapping https://scraproot.com/service-areas/delhi
+Redirect 301 /locations/noida-scrapping https://scraproot.com/service-areas/noida
+Redirect 301 /locations/gurugram-scrapping https://scraproot.com/service-areas/gurugram
+Redirect 301 /locations/ghaziabad-scrapping https://scraproot.com/service-areas/ghaziabad
+Redirect 301 /locations/mayapuri-scrapping https://scraproot.com/service-areas/mayapuri
+Redirect 301 /locations/dwarka-scrapping https://scraproot.com/service-areas/dwarka
+Redirect 301 /locations/najafgarh-scrapping https://scraproot.com/service-areas/najafgarh
 
 # 4. Serve Static Sitemap & Robots Directly
 RewriteRule ^sitemap\\.xml$ - [L]
@@ -615,6 +625,26 @@ RewriteRule . /index.html [L]`;
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-8">
+        {/* =====================================================================
+            PHASE 3: GOOGLE RANKING, LOCAL SEO, BACKLINK GAP, CONTENT AUDIT, CRO & MONTHLY REPORTING
+           ===================================================================== */}
+        <Phase3GrowthCommandCenter
+          gscState={gscState}
+          gscCoverageMap={gscCoverageMap}
+          ga4Logs={ga4Logs}
+          leads={attributedLeads}
+          onNavigateCanonicalPath={onNavigateCanonicalPath}
+        />
+
+        {/* =====================================================================
+            PHASE 2: ADVANCED VEHICLE SEO, LIVE PROD VERIFICATION, COMPETITOR BENCHMARK & RANKING TRACKER
+           ===================================================================== */}
+        <Phase2SeoGrowthPanel
+          gscState={gscState}
+          leads={attributedLeads}
+          onNavigateCanonicalPath={onNavigateCanonicalPath}
+        />
+
         {/* =====================================================================
             PHASE 16: ORGANIC LEAD GENERATION & BUSINESS INTELLIGENCE ENGINE
            ===================================================================== */}
@@ -1736,7 +1766,7 @@ RewriteRule . /index.html [L]`;
                     type="text"
                     value={gscSiteUrlInput}
                     onChange={(e) => setGscSiteUrlInput(e.target.value)}
-                    placeholder="sc-domain:scraproot.in"
+                    placeholder="sc-domain:scraproot.com"
                     className="w-full px-2.5 py-1.5 rounded-lg bg-[#04150E] border border-white/20 text-xs text-white font-mono-num"
                   />
                 </div>
@@ -1838,7 +1868,7 @@ RewriteRule . /index.html [L]`;
                 placeholder={
                   csvImportMode === 'queries'
                     ? 'Top queries,Clicks,Impressions,CTR,Position\nbike scrap dealer delhi,18,420,4.29%,3.2\nscooty scrap price delhi,9,390,2.31%,4.8'
-                    : 'Top pages,Clicks,Impressions,CTR,Position\nhttps://scraproot.in/service-areas/delhi,24,610,3.93%,3.1\nhttps://scraproot.in/guides/bike-scrap-price-guide,4,310,1.29%,5.4'
+                    : 'Top pages,Clicks,Impressions,CTR,Position\nhttps://scraproot.com/service-areas/delhi,24,610,3.93%,3.1\nhttps://scraproot.com/guides/bike-scrap-price-guide,4,310,1.29%,5.4'
                 }
                 className="w-full p-2.5 rounded-lg bg-[#04150E] border border-white/20 text-[11px] text-white font-mono-num"
               />
@@ -3046,7 +3076,7 @@ RewriteRule . /index.html [L]`;
                   rows={3}
                   value={gscCoverageCsvInput}
                   onChange={(e) => setGscCoverageCsvInput(e.target.value)}
-                  placeholder={'URL,Status,Last crawled\nhttps://scraproot.in/,Submitted and indexed,2026-12-08\nhttps://scraproot.in/locations/bike-scrap-dealer-delhi,Submitted and indexed,2026-12-08'}
+                  placeholder={'URL,Status,Last crawled\nhttps://scraproot.com/,Submitted and indexed,2026-12-08\nhttps://scraproot.com/locations/bike-scrap-dealer-delhi,Submitted and indexed,2026-12-08'}
                   className="w-full p-2 rounded-lg border border-[#CBE5D4] bg-white font-mono-num text-[11px] text-[#072318]"
                 />
                 {gscCoverageCsvError && (
@@ -3712,6 +3742,156 @@ RewriteRule . /index.html [L]`;
             >
               Open All 30 Live Editorial Blog Articles (/blog) →
             </a>
+          </div>
+        </div>
+        {/* MASTER SEO ENGINEERING DELIVERABLES: TECHNICAL FIXES, 42-KEYWORD MAP, COMPETITOR GAPS, GBP PLAN & 90-DAY ROADMAP */}
+        <div className="bg-white border-2 border-[#072318] rounded-2xl p-5 sm:p-7 space-y-6 shadow-2xs">
+          <div className="space-y-1.5 border-b border-[#CBE5D4] pb-4">
+            <span className="inline-block font-mono-num text-[11px] font-bold uppercase tracking-wider text-[#072318] bg-[#C7F36B] px-2.5 py-1 rounded">
+              Master SEO Engineering • https://scraproot.com/ Production Audit &amp; Blueprint
+            </span>
+            <h2 className="font-heading text-xl sm:text-2xl font-extrabold text-[#072318]">
+              Before-and-After Technical Fixes, 42-Keyword Mapping, Competitor Gap &amp; GBP Plan
+            </h2>
+          </div>
+
+          {/* 1. Before-and-After Technical Audit Fixes */}
+          <div className="space-y-2.5">
+            <h3 className="font-heading text-base font-extrabold text-[#072318]">
+              1. Technical SEO Audit: Critical &amp; High-Priority Fixes Completed
+            </h3>
+            <div className="overflow-x-auto border border-[#CBE5D4] rounded-xl">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead className="bg-[#072318] text-white">
+                  <tr>
+                    <th className="p-2.5 font-heading">Severity</th>
+                    <th className="p-2.5 font-heading">Audit Issue</th>
+                    <th className="p-2.5 font-heading">Before</th>
+                    <th className="p-2.5 font-heading">After Fix</th>
+                    <th className="p-2.5 font-heading">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E2EFE6]">
+                  {PHASE_11_TECHNICAL_AUDIT_FIXES.map((row) => (
+                    <tr key={row.issue} className="hover:bg-[#F4FAF6]">
+                      <td className="p-2.5 font-mono-num font-bold text-[#072318]">{row.severity}</td>
+                      <td className="p-2.5 font-bold text-[#072318]">{row.issue}</td>
+                      <td className="p-2.5 text-[#4F6659]">{row.beforeState}</td>
+                      <td className="p-2.5 text-[#0D6838] font-medium">{row.afterState}</td>
+                      <td className="p-2.5 font-mono-num text-[10px] font-bold text-[#0D6838]">
+                        {row.verificationStatus}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* 2. Phase 3: 42-Keyword Anti-Cannibalization Mapping Database */}
+          <div className="space-y-2.5">
+            <h3 className="font-heading text-base font-extrabold text-[#072318]">
+              2. Phase 3 Keyword-to-URL Mapping Database ({PHASE_3_KEYWORD_MAPPING_DATABASE.length} Priority Keywords)
+            </h3>
+            <div className="max-h-80 overflow-y-auto border border-[#CBE5D4] rounded-xl">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead className="bg-[#072318] text-white sticky top-0">
+                  <tr>
+                    <th className="p-2.5 font-heading">Cluster</th>
+                    <th className="p-2.5 font-heading">Keyword</th>
+                    <th className="p-2.5 font-heading">Class &amp; Intent</th>
+                    <th className="p-2.5 font-heading">Canonical Target URL</th>
+                    <th className="p-2.5 font-heading">Suggested Title</th>
+                    <th className="p-2.5 font-heading">Volume / CPC / Diff</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E2EFE6]">
+                  {PHASE_3_KEYWORD_MAPPING_DATABASE.map((kw) => (
+                    <tr key={kw.keyword} className="hover:bg-[#F4FAF6]">
+                      <td className="p-2 font-mono-num text-[10px] font-bold text-[#0D6838]">{kw.cluster}</td>
+                      <td className="p-2 font-bold text-[#072318]">{kw.keyword}</td>
+                      <td className="p-2 text-[11px] text-[#4F6659]">
+                        {kw.classification} · {kw.searchIntent}
+                      </td>
+                      <td className="p-2 font-mono-num font-bold text-[#0D6838]">{kw.targetUrl}</td>
+                      <td className="p-2 text-[11px] text-[#072318]">{kw.suggestedTitle}</td>
+                      <td className="p-2 text-[10px] text-slate-600">{kw.searchVolumeCpcDifficulty}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* 3. Phase 8 Competitor Gap Report */}
+          <div className="space-y-2.5">
+            <h3 className="font-heading text-base font-extrabold text-[#072318]">
+              3. Phase 8 Competitor Gap Report (Mariinox, MotoScrap, Hero MotoCorp, ScrapFleet)
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {PHASE_8_COMPETITOR_GAP_REPORT.map((comp) => (
+                <div key={comp.competitorName} className="p-4 rounded-xl border border-[#CBE5D4] bg-[#F4FAF6]/50 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-heading text-sm font-extrabold text-[#072318]">
+                      {comp.competitorName}
+                    </span>
+                    <span className="font-mono-num text-[10px] text-[#0D6838] truncate max-w-[200px]">
+                      {comp.url}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-[#4F6659]">{comp.observedPositioning}</p>
+                  <div className="text-[11px] text-[#072318]">
+                    <strong>Key Gaps:</strong>
+                    <ul className="list-disc pl-4 mt-1 space-y-0.5 text-[#4F6659]">
+                      {comp.observedGapsForScrapRoot.map((g) => (
+                        <li key={g}>{g}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <p className="text-[11px] font-semibold text-[#0D6838]">
+                    SCRAP ROOT Win Strategy: {comp.scrapRootAdvantageAction}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* 4. Phase 5 GBP Optimization & Phase 11 90-Day Roadmap */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div className="p-4 rounded-xl border border-[#CBE5D4] bg-[#F4FAF6]/40 space-y-2 text-xs">
+              <h3 className="font-heading text-sm font-extrabold text-[#072318]">
+                4. Google Business Profile Optimization Plan (E-114 Mayapuri)
+              </h3>
+              <p className="text-[#4F6659]">
+                <strong>Primary Category:</strong> {PHASE_5_GBP_OPTIMIZATION_PLAN.primaryCategoryRecommendation}
+              </p>
+              <p className="text-[#4F6659]">
+                <strong>Secondary Categories:</strong>{' '}
+                {PHASE_5_GBP_OPTIMIZATION_PLAN.secondaryCategoriesRecommendation.join(', ')}
+              </p>
+              <p className="text-[#4F6659]">
+                <strong>Citations:</strong> {PHASE_5_GBP_OPTIMIZATION_PLAN.consistentCitationsChecklist.join(' • ')}
+              </p>
+              <p className="text-[11px] text-amber-900 bg-amber-50 border border-amber-200 p-2 rounded-lg">
+                {PHASE_5_GBP_OPTIMIZATION_PLAN.strictIntegrityRule}
+              </p>
+            </div>
+
+            <div className="p-4 rounded-xl border border-[#CBE5D4] bg-[#F4FAF6]/40 space-y-2 text-xs">
+              <h3 className="font-heading text-sm font-extrabold text-[#072318]">
+                5. 90-Day SEO Execution Roadmap
+              </h3>
+              {PHASE_11_NINETY_DAY_ROADMAP.map((phase) => (
+                <div key={phase.phase} className="space-y-1">
+                  <p className="font-heading font-bold text-[#0D6838]">{phase.phase}</p>
+                  <ul className="list-disc pl-4 text-[11px] text-[#4F6659] space-y-0.5">
+                    {phase.tasks.map((t) => (
+                      <li key={t}>{t}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>

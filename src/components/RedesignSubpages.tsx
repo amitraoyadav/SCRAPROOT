@@ -40,6 +40,11 @@ import {
   buildTelLink,
 } from '../config/businessConfig';
 import { NCR_282_LOCATION_DATABASE } from '../config/masterNcr240LocationStrategy';
+import { PRIORITY_MODEL_DETAIL_PAGES } from '../config/indiaVehicleCatalogueData';
+import {
+  BRAND_SEO_PAGES,
+  findLocalNcrBriefByPageId,
+} from '../config/phase2VehicleSeoData';
 import { ResilientImage } from './ResilientImage';
 import { CompactEstimateCard } from './CompactEstimateCard';
 import { SmartEnquiryWizard } from './SmartEnquiryWizard';
@@ -53,6 +58,7 @@ interface RedesignSubpagesProps {
   pageId: PageId;
   config: BusinessConfig;
   onNavigatePage: (page: PageId, presetCategory?: string, presetCity?: string) => void;
+  onNavigatePath?: (path: string) => void;
   onOpenArticle: (slug: string) => void;
   onOpenGuide: (slug: string) => void;
   onUpdateMedia: (updates: Partial<BusinessConfig['mediaAssets']>) => void;
@@ -66,6 +72,7 @@ export const RedesignSubpages: React.FC<RedesignSubpagesProps> = ({
   pageId,
   config,
   onNavigatePage,
+  onNavigatePath,
   onOpenArticle,
   onOpenGuide,
   onUpdateMedia,
@@ -95,7 +102,7 @@ export const RedesignSubpages: React.FC<RedesignSubpagesProps> = ({
         '@type': 'ListItem',
         position: 1,
         name: 'Home',
-        item: 'https://scraproot.in/',
+        item: 'https://scraproot.com/',
       },
       ...(meta.parentPage && meta.parentPage !== 'home'
         ? [
@@ -103,13 +110,13 @@ export const RedesignSubpages: React.FC<RedesignSubpagesProps> = ({
               '@type': 'ListItem',
               position: 2,
               name: PAGE_SEO_REGISTRY[meta.parentPage].label,
-              item: `https://scraproot.in${PAGE_SEO_REGISTRY[meta.parentPage].canonicalPath}`,
+              item: `https://scraproot.com${PAGE_SEO_REGISTRY[meta.parentPage].canonicalPath}`,
             },
             {
               '@type': 'ListItem',
               position: 3,
               name: meta.label,
-              item: `https://scraproot.in${meta.canonicalPath}`,
+              item: `https://scraproot.com${meta.canonicalPath}`,
             },
           ]
         : [
@@ -117,7 +124,7 @@ export const RedesignSubpages: React.FC<RedesignSubpagesProps> = ({
               '@type': 'ListItem',
               position: 2,
               name: meta.label,
-              item: `https://scraproot.in${meta.canonicalPath}`,
+              item: `https://scraproot.com${meta.canonicalPath}`,
             },
           ]),
     ],
@@ -169,28 +176,11 @@ export const RedesignSubpages: React.FC<RedesignSubpagesProps> = ({
       bp.relatedArticleSlugs.includes(a.slug)
     );
 
-    const categoryFaqSchema = {
-      '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      mainEntity: bp.serviceFaqs.map((f) => ({
-        '@type': 'Question',
-        name: f.q,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: f.a,
-        },
-      })),
-    };
-
     return (
       <div className="bg-[#F5F2E9] min-h-screen pb-20">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(categoryFaqSchema) }}
         />
         {renderBreadcrumbBar()}
 
@@ -508,28 +498,11 @@ export const RedesignSubpages: React.FC<RedesignSubpagesProps> = ({
   if (LOCATION_BLUEPRINTS[pageId]) {
     const loc = LOCATION_BLUEPRINTS[pageId];
     const relatedGuides = GUIDES_DATA.filter((g) => loc.relatedGuideSlugs.includes(g.slug));
-    const locFaqSchema = {
-      '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      mainEntity: loc.localFaqs.map((f) => ({
-        '@type': 'Question',
-        name: f.q,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: f.a,
-        },
-      })),
-    };
-
     return (
       <div className="bg-[#F5F2E9] min-h-screen pb-20">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(locFaqSchema) }}
         />
         {renderBreadcrumbBar()}
 
@@ -713,6 +686,121 @@ export const RedesignSubpages: React.FC<RedesignSubpagesProps> = ({
               </div>
             </div>
           </div>
+
+          {/* Phase 2: Unique Local RTO, Dispatch Corridor & Parking Brief (Non-Doorway Local Relevance) */}
+          {(() => {
+            const localBrief = findLocalNcrBriefByPageId(pageId);
+            if (!localBrief) return null;
+            return (
+              <div className="bg-white border border-[#CBE5D4] rounded-2xl p-6 sm:p-8 space-y-5">
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-4 border-b border-[#E2EFE6]">
+                  <div>
+                    <span className="font-mono-num text-[10px] font-bold uppercase tracking-wider text-[#0D6838]">
+                      LOCAL DISPATCH &amp; RTO CONTEXT · {localBrief.areaLabel}
+                    </span>
+                    <h2 className="font-heading text-xl font-bold text-[#072318] mt-0.5">
+                      Pickup Logistics &amp; RTO Overview for {localBrief.areaLabel}
+                    </h2>
+                  </div>
+                  <span className="text-xs font-semibold text-[#4F6659]">
+                    Dispatched from E-114, Mayapuri, New Delhi
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+                  <div className="p-4 rounded-xl bg-[#FAFDFB] border border-[#E2EFE6] space-y-1">
+                    <h3 className="font-heading text-xs font-bold uppercase tracking-wider text-[#0D6838]">
+                      RTO Jurisdiction &amp; Series Context
+                    </h3>
+                    <p className="text-[#2E4A3B] leading-relaxed">
+                      {localBrief.rtoJurisdictionNote}
+                    </p>
+                  </div>
+                  <div className="p-4 rounded-xl bg-[#FAFDFB] border border-[#E2EFE6] space-y-1">
+                    <h3 className="font-heading text-xs font-bold uppercase tracking-wider text-[#0D6838]">
+                      Mayapuri Pickup Dispatch Route
+                    </h3>
+                    <p className="text-[#2E4A3B] leading-relaxed">
+                      {localBrief.dispatchCorridor}
+                    </p>
+                  </div>
+                  <div className="p-4 rounded-xl bg-[#FAFDFB] border border-[#E2EFE6] space-y-1">
+                    <h3 className="font-heading text-xs font-bold uppercase tracking-wider text-[#0D6838]">
+                      Common Two-Wheelers Retired Here
+                    </h3>
+                    <p className="text-[#2E4A3B] leading-relaxed">
+                      {localBrief.commonVehicleMix}
+                    </p>
+                  </div>
+                  <div className="p-4 rounded-xl bg-[#FAFDFB] border border-[#E2EFE6] space-y-1">
+                    <h3 className="font-heading text-xs font-bold uppercase tracking-wider text-[#0D6838]">
+                      Basement, RWA &amp; Non-Running Recovery
+                    </h3>
+                    <p className="text-[#2E4A3B] leading-relaxed">
+                      {localBrief.parkingAndRecoveryTip}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Crawlable Brand Hubs & Priority Model Links for Local + Brand/Model SEO */}
+                <div className="pt-4 border-t border-[#E2EFE6] space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="font-heading text-sm font-bold text-[#072318]">
+                      Brand &amp; Popular Model Scrapping Pages Serving {localBrief.areaLabel}
+                    </h3>
+                    <a
+                      href="/bike-scooty-models"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        if (onNavigatePath) onNavigatePath('/bike-scooty-models');
+                        else onNavigatePage('bike-scooty-models');
+                      }}
+                      className="text-xs font-heading font-bold text-[#0D6838] hover:underline"
+                    >
+                      Search All 2009–2021 Models →
+                    </a>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2 text-xs">
+                    {BRAND_SEO_PAGES.map((bp) => (
+                      <a
+                        key={bp.path}
+                        href={bp.path}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          if (onNavigatePath) onNavigatePath(bp.path);
+                          else onNavigatePage('bike-scooty-models');
+                        }}
+                        className="px-3 py-1.5 rounded-lg bg-[#FAFDFB] hover:bg-[#E6F7EB] border border-[#CBE5D4] font-heading font-bold text-[#072318] transition-colors"
+                      >
+                        {bp.brand} Scrap →
+                      </a>
+                    ))}
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs">
+                    {PRIORITY_MODEL_DETAIL_PAGES.slice(0, 6).map((pm) => (
+                      <a
+                        key={pm.path}
+                        href={pm.path}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          if (onNavigatePath) onNavigatePath(pm.path);
+                          else onNavigatePage('bike-scooty-models');
+                        }}
+                        className="p-2.5 rounded-xl bg-[#F4FBF6] hover:bg-[#E6F7EB] border border-[#CBE5D4] font-heading font-bold text-[#072318] flex items-center justify-between"
+                      >
+                        <span>
+                          {pm.modelName} Scrap in {localBrief.areaLabel}
+                        </span>
+                        <ArrowRight className="w-3.5 h-3.5 text-[#0D6838] shrink-0" />
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
 
           {/* Phase 4 Crawlable Internal Links: Model Guides, Price Guides, Related City Pages & Blog Articles */}
           <div className="bg-white border border-[#D9E2D9] rounded-2xl p-5 sm:p-6 space-y-3">
@@ -1191,6 +1279,7 @@ export const RedesignSubpages: React.FC<RedesignSubpagesProps> = ({
           config={config}
           onUpdateMedia={onUpdateMedia}
           onNavigateFaq={() => onNavigatePage('faqs')}
+          isStandalonePage
         />
       </div>
     );
@@ -1218,8 +1307,8 @@ export const RedesignSubpages: React.FC<RedesignSubpagesProps> = ({
             </h1>
             <p className="text-base sm:text-lg text-white/85 max-w-2xl">
               Operating from E-114, Mayapuri, New Delhi, we coordinate free doorstep pickup across
-              confirmed zones in Delhi, Mayapuri, Dwarka, Najafgarh, Uttam Nagar, Noida, Greater
-              Noida, Gurugram, Ghaziabad, and Faridabad.
+              confirmed zones in Delhi, Dwarka, Najafgarh, Janakpuri, Uttam Nagar, Rohini, Mayapuri,
+              Noida, Greater Noida, Gurgaon (Gurugram), Ghaziabad, and Faridabad.
             </p>
           </div>
         </section>
@@ -1533,14 +1622,20 @@ export const RedesignSubpages: React.FC<RedesignSubpagesProps> = ({
                   <MessageSquare className="w-4 h-4 text-[#176B52] shrink-0" />
                   <span>{config.whatsappDisplay}</span>
                 </p>
-                <p className="flex items-center gap-2.5">
-                  <Mail className="w-4 h-4 text-[#176B52] shrink-0" />
-                  <span>{config.emailDisplay}</span>
-                </p>
-                <p className="flex items-center gap-2.5">
-                  <Clock className="w-4 h-4 text-[#176B52] shrink-0" />
-                  <span>{config.workingHours}</span>
-                </p>
+                {config.emailDisplay && (
+                  <p className="flex items-center gap-2.5">
+                    <Mail className="w-4 h-4 text-[#176B52] shrink-0" />
+                    <a href={`mailto:${config.emailAddress}`} className="hover:underline">
+                      {config.emailDisplay}
+                    </a>
+                  </p>
+                )}
+                {config.workingHours && (
+                  <p className="flex items-center gap-2.5">
+                    <Clock className="w-4 h-4 text-[#176B52] shrink-0" />
+                    <span>{config.workingHours}</span>
+                  </p>
+                )}
               </div>
               <div className="pt-3">
                 <a
@@ -1606,50 +1701,38 @@ export const RedesignSubpages: React.FC<RedesignSubpagesProps> = ({
         '@graph': [
           {
             '@type': 'Service',
-            '@id': `https://scraproot.in/models/${dedicatedModel.slug}#service`,
+            '@id': `https://scraproot.com/models/${dedicatedModel.slug}#service`,
             name: `${dedicatedModel.modelName} Scrapping & Doorstep Pickup in Delhi NCR`,
             serviceType: `${dedicatedModel.category} Scrapping and Recycling`,
             provider: {
-              '@id': 'https://scraproot.in/#organization',
+              '@id': 'https://scraproot.com/#organization',
             },
-            areaServed: ['Delhi', 'Noida', 'Greater Noida', 'Ghaziabad', 'Gurugram', 'Faridabad'],
+            areaServed: ['Delhi', 'Dwarka', 'Najafgarh', 'Janakpuri', 'Uttam Nagar', 'Rohini', 'Noida', 'Greater Noida', 'Ghaziabad', 'Gurgaon', 'Gurugram', 'Faridabad'],
             description: dedicatedModel.eligibilitySummary,
           },
           {
             '@type': 'BreadcrumbList',
-            '@id': `https://scraproot.in/models/${dedicatedModel.slug}#breadcrumb`,
+            '@id': `https://scraproot.com/models/${dedicatedModel.slug}#breadcrumb`,
             itemListElement: [
               {
                 '@type': 'ListItem',
                 position: 1,
                 name: 'Home',
-                item: 'https://scraproot.in/',
+                item: 'https://scraproot.com/',
               },
               {
                 '@type': 'ListItem',
                 position: 2,
                 name: '23 Two-Wheeler Model Valuation Guides',
-                item: 'https://scraproot.in/models',
+                item: 'https://scraproot.com/models',
               },
               {
                 '@type': 'ListItem',
                 position: 3,
                 name: `${dedicatedModel.modelName} Scrapping Guide`,
-                item: `https://scraproot.in/models/${dedicatedModel.slug}`,
+                item: `https://scraproot.com/models/${dedicatedModel.slug}`,
               },
             ],
-          },
-          {
-            '@type': 'FAQPage',
-            '@id': `https://scraproot.in/models/${dedicatedModel.slug}#faq`,
-            mainEntity: modelFaqs.map((f) => ({
-              '@type': 'Question',
-              name: f.q,
-              acceptedAnswer: {
-                '@type': 'Answer',
-                text: f.a,
-              },
-            })),
           },
         ],
       };
@@ -1711,13 +1794,34 @@ export const RedesignSubpages: React.FC<RedesignSubpagesProps> = ({
                   {dedicatedModel.brand} {dedicatedModel.category} SCRAPPING GUIDE · DELHI NCR
                 </span>
                 <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-                  {dedicatedModel.modelName} Scrapping in Delhi NCR — Scrap Value, Pickup &amp; Documents
+                  {dedicatedModel.primaryTransactionalPath
+                    ? `${dedicatedModel.modelName} — Kerb Weight, Metal Recovery & Scrap Valuation Guide`
+                    : `${dedicatedModel.modelName} Scrapping in Delhi NCR — Scrap Value, Pickup & Documents`}
                 </h1>
                 <p className="text-xs sm:text-sm text-white/85 leading-relaxed">
                   {dedicatedModel.eligibilitySummary} Approximate kerb weight:{' '}
                   <strong className="text-[#C7F36B]">{dedicatedModel.approxKerbWeightRange}</strong> (
                   {dedicatedModel.bodyConstruction}).
                 </p>
+                {dedicatedModel.primaryTransactionalPath && (
+                  <div className="rounded-xl bg-white/10 border border-[#C7F36B]/40 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs text-white/95">
+                      Ready to book free doorstep pickup &amp; select your 2009–2021 variant?
+                    </span>
+                    <a
+                      href={dedicatedModel.primaryTransactionalPath}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        window.history.pushState({}, '', dedicatedModel.primaryTransactionalPath);
+                        window.dispatchEvent(new PopStateEvent('popstate'));
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className="inline-flex items-center gap-1 font-heading text-xs font-bold text-[#072318] bg-[#C7F36B] px-3 py-1.5 rounded-lg hover:bg-[#d8fa8f] transition-colors"
+                    >
+                      <span>Open Dedicated Pickup Page →</span>
+                    </a>
+                  </div>
+                )}
                 <div className="rounded-xl bg-[#0B3829]/90 border border-[#36A66A]/50 px-3.5 py-2.5 flex items-center gap-2.5">
                   <ShieldCheck className="w-4 h-4 text-[#C7F36B] shrink-0" />
                   <p className="text-xs text-white/95">

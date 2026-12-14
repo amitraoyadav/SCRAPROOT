@@ -35,6 +35,7 @@ export interface BusinessConfig {
   googleMapsLink: string;
   googleMapsEmbedUrl: string;
   googleReviewsUrl: string; // Empty until owner adds verified Google Business Profile URL
+  rvsfPartnerName: string; // Optional authorised RVSF partner name once confirmed
   leadEndpointUrl?: string; // Optional configurable webhook/endpoint for saving enquiry leads
   socialLinks: {
     instagram: string;
@@ -54,7 +55,7 @@ export interface BusinessConfig {
 
 export const DEFAULT_BUSINESS_CONFIG: BusinessConfig = {
   businessName: 'SCRAP ROOT',
-  tagline: 'The Smarter Way to Retire Your Vehicle.',
+  tagline: 'The Best Way to Retire Your Vehicle.',
   primaryMarket: 'Delhi NCR, India',
   officeAddress: 'E-114, Mayapuri, New Delhi, India',
   // Clearly marked placeholders for owner replacement, with dialable fallback for testing
@@ -62,14 +63,15 @@ export const DEFAULT_BUSINESS_CONFIG: BusinessConfig = {
   phoneDial: '+918506925495',
   whatsappDisplay: '+91 85069 25495',
   whatsappNumber: '918506925495',
-  emailDisplay: '[REPLACE WITH BUSINESS EMAIL]',
-  emailAddress: 'contact@scraproot.in',
-  workingHours: '[ADD ACTUAL BUSINESS HOURS]',
+  emailDisplay: '',
+  emailAddress: 'contact@scraproot.com',
+  workingHours: '',
   googleMapsLink:
     'https://www.google.com/maps/search/?api=1&query=E-114,+Mayapuri,+New+Delhi,+Delhi,+India',
   googleMapsEmbedUrl:
     'https://www.google.com/maps?q=E-114,+Mayapuri,+New+Delhi,+Delhi,+India&output=embed',
   googleReviewsUrl: '', // Only displayed once owner provides verified Google Business Profile URL
+  rvsfPartnerName: '', // Optional authorised RVSF partner name once confirmed
   leadEndpointUrl: '',
   socialLinks: {
     instagram: 'https://instagram.com/',
@@ -155,13 +157,15 @@ export const SERVICE_CITIES = [
 
 export const ALL_SERVICE_AREAS = [
   'Delhi',
-  'Mayapuri',
   'Dwarka',
   'Najafgarh',
+  'Janakpuri',
   'Uttam Nagar',
+  'Rohini',
+  'Mayapuri',
   'Noida',
   'Greater Noida',
-  'Gurugram',
+  'Gurgaon (Gurugram)',
   'Ghaziabad',
   'Faridabad',
 ];
@@ -269,14 +273,14 @@ export const FAQ_ITEMS: FaqItem[] = [
     category: 'Pickup & Areas',
     question: '3. Is doorstep pickup free across Delhi NCR?',
     answer:
-      'Yes, doorstep pickup is free within our confirmed service areas across Delhi (including Mayapuri, Dwarka, Najafgarh, Uttam Nagar), Noida, Greater Noida, Gurugram, Ghaziabad, and Faridabad. Because route availability depends on your exact locality and access, we confirm pickup availability when reviewing your enquiry.',
+      'Yes, doorstep pickup is free within our confirmed service areas across Delhi (including Mayapuri, Dwarka, Najafgarh, Janakpuri, Uttam Nagar, Rohini), Noida, Greater Noida, Gurgaon (Gurugram), Ghaziabad, and Faridabad. Because route availability depends on your exact locality and access, we confirm pickup availability when reviewing your enquiry.',
   },
   {
     id: 'faq-payment',
     category: 'Valuation & Payment',
     question: '4. How and when does the payment process work?',
     answer:
-      'Payment is made at the time of pickup after on-site verification and final mutual agreement on the valuation—before your bike or scooty leaves your premises. We never deduct hidden pickup charges within confirmed service areas.',
+      'On-the-spot payment (UPI, cash, or instant bank transfer) is made at the time of pickup after on-site verification and final mutual agreement on the valuation—before your bike or scooty leaves your premises. We never deduct hidden pickup charges within confirmed service areas.',
   },
   {
     id: 'faq-rc-available',
@@ -304,7 +308,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     category: 'Certificates',
     question: '8. How does certificate documentation (Handover Record, CoD, and CVS) work?',
     answer:
-      'There are three distinct documents in the vehicle scrapping lifecycle: (1) Vehicle Handover Acknowledgement, issued directly by SCRAP ROOT at pickup to confirm transfer of custody and our No-Misuse Commitment; (2) Certificate of Deposit (CoD); and (3) Certificate of Vehicle Scrapping (CVS). Where statutory CoD and CVS documents apply, they are issued through the designated authorised Registered Vehicle Scrapping Facility (RVSF) channel, not fabricated by SCRAP ROOT. Eligibility and timelines depend on your two-wheeler’s registration status and require confirmation during booking.',
+      'There are three distinct documents in the vehicle scrapping lifecycle: (1) Vehicle Handover Acknowledgement, issued directly by SCRAP ROOT at pickup to confirm transfer of custody and our No-Misuse Commitment; (2) Certificate of Deposit (CoD); and (3) Certificate of Vehicle Scrapping (CVS). Where statutory CoD and CVS documents apply, scrapping certificate support is coordinated through an authorised Registered Vehicle Scrapping Facility (RVSF) channel, not fabricated by SCRAP ROOT. Eligibility and timelines depend on your two-wheeler’s registration status and require confirmation during booking.',
   },
   {
     id: 'faq-no-misuse',

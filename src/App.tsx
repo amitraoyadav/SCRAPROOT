@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import {
   ArrowRight,
   ArrowUp,
@@ -45,22 +45,60 @@ import {
 import { TWO_WHEELER_MODEL_PROFILES } from './config/seoMasterCommandData';
 import {
   ALL_30_BLOG_ARTICLES,
+  PRODUCTION_DOMAIN,
   findBlogArticleBySlug,
   findModelProfileBySlug,
   BRANDED_OG_IMAGES,
+  normalizeMetaDescription,
   trackGA4Event,
 } from './config/finalSeoEngineData';
+import { buildRouteJsonLdGraph } from './config/seoSchemaAndPrerender';
 import { captureSessionFirstTouchAttribution } from './config/phase16LeadBiEngine';
+import { initPhase31CwvObservers } from './config/phase31RefinementEngine';
+import {
+  MODEL_LOCATION_CONTEXTUAL_LINKS,
+  PRIORITY_MODEL_DETAIL_PAGES,
+  VehicleEnquirySelection,
+  findPriorityModelDetailByPath,
+  getVehicleCatalogueStats,
+} from './config/indiaVehicleCatalogueData';
+import {
+  BRAND_SEO_PAGES,
+  findBrandSeoPageByPath,
+} from './config/phase2VehicleSeoData';
 import { ScrapRootLogo } from './components/ScrapRootLogo';
 import { ResilientImage } from './components/ResilientImage';
 import { CompactEstimateCard } from './components/CompactEstimateCard';
-import { SmartEnquiryWizard } from './components/SmartEnquiryWizard';
 import { FaqSection } from './components/FaqSection';
-import { GuidesHubView } from './components/GuidesHubView';
-import { RedesignJournalView } from './components/RedesignJournalView';
-import { RedesignSubpages } from './components/RedesignSubpages';
-import { SeoAuditReportView } from './components/SeoAuditReportView';
-import { OwnerConfigModal } from './components/OwnerConfigModal';
+
+// Code-split heavy route & modal views for fast initial LCP and small homepage JS bundle
+const SmartEnquiryWizard = lazy(() =>
+  import('./components/SmartEnquiryWizard').then((m) => ({ default: m.SmartEnquiryWizard }))
+);
+const GuidesHubView = lazy(() =>
+  import('./components/GuidesHubView').then((m) => ({ default: m.GuidesHubView }))
+);
+const RedesignJournalView = lazy(() =>
+  import('./components/RedesignJournalView').then((m) => ({ default: m.RedesignJournalView }))
+);
+const RedesignSubpages = lazy(() =>
+  import('./components/RedesignSubpages').then((m) => ({ default: m.RedesignSubpages }))
+);
+const SeoAuditReportView = lazy(() =>
+  import('./components/SeoAuditReportView').then((m) => ({ default: m.SeoAuditReportView }))
+);
+const OwnerConfigModal = lazy(() =>
+  import('./components/OwnerConfigModal').then((m) => ({ default: m.OwnerConfigModal }))
+);
+const VehicleCataloguePage = lazy(() =>
+  import('./components/VehicleCataloguePage').then((m) => ({ default: m.VehicleCataloguePage }))
+);
+const PriorityModelDetailView = lazy(() =>
+  import('./components/PriorityModelDetailView').then((m) => ({ default: m.PriorityModelDetailView }))
+);
+const BrandSeoPageView = lazy(() =>
+  import('./components/BrandSeoPageView').then((m) => ({ default: m.BrandSeoPageView }))
+);
 
 const STORAGE_KEY_CONFIG = 'scrap_root_business_config_v5';
 const STORAGE_KEY_REVIEWS = 'scrap_root_verified_reviews_v5';
@@ -78,6 +116,9 @@ export default function App() {
           val.includes('99999') ||
           val.includes('REPLACE');
 
+        const clearPlaceholder = (val: unknown) =>
+          typeof val === 'string' && !/\[[A-Z0-9_ ]+\]/.test(val) ? val : '';
+
         return {
           ...DEFAULT_BUSINESS_CONFIG,
           ...parsed,
@@ -93,6 +134,9 @@ export default function App() {
           whatsappNumber: isLegacyPhone(parsed.whatsappNumber)
             ? DEFAULT_BUSINESS_CONFIG.whatsappNumber
             : parsed.whatsappNumber,
+          emailDisplay: clearPlaceholder(parsed.emailDisplay),
+          workingHours: clearPlaceholder(parsed.workingHours),
+          rvsfPartnerName: clearPlaceholder(parsed.rvsfPartnerName),
           mediaAssets: {
             ...DEFAULT_BUSINESS_CONFIG.mediaAssets,
             ...(parsed.mediaAssets || {}),
@@ -121,9 +165,13 @@ export default function App() {
   const [activeGuideSlug, setActiveGuideSlug] = useState<string | null>(null);
   const [activeArticleSlug, setActiveArticleSlug] = useState<string | null>(null);
   const [activeModelSlug, setActiveModelSlug] = useState<string | null>(null);
+  const [activePriorityModelPath, setActivePriorityModelPath] = useState<string | null>(null);
+  const [activeBrandPagePath, setActiveBrandPagePath] = useState<string | null>(null);
   const [notFoundPath, setNotFoundPath] = useState<string>('');
   const [bookingPresetCategory, setBookingPresetCategory] = useState<string | undefined>(undefined);
   const [bookingPresetCity, setBookingPresetCity] = useState<string | undefined>(undefined);
+  const [enquiryPresetSelection, setEnquiryPresetSelection] =
+    useState<VehicleEnquirySelection | null>(null);
   const [estimateFocusInputId, setEstimateFocusInputId] = useState<string | null>(null);
 
   const [isScrolled, setIsScrolled] = useState(false);
@@ -158,15 +206,57 @@ export default function App() {
       return;
     }
 
-    // 2. Check Individual Guide Slugs (/guides/:slug)
-    if (cleanPath.startsWith('/guides/')) {
-      const gSlug = cleanPath.replace('/guides/', '');
+    // 1.5. Check Interactive Vehicle Catalogue, Brand SEO Pages & Priority Model Detail Pages
+    if (cleanPath === '/bike-scooty-models') {
+      setActivePage('bike-scooty-models');
+      setActiveGuideSlug(null);
+      setActiveArticleSlug(null);
+      setActiveModelSlug(null);
+      setActivePriorityModelPath(null);
+      setActiveBrandPagePath(null);
+      setNotFoundPath('');
+      return;
+    }
+
+    const foundBrandPage = findBrandSeoPageByPath(cleanPath);
+    if (foundBrandPage) {
+      setActivePage('brand-seo-page');
+      setActiveBrandPagePath(foundBrandPage.path);
+      setActivePriorityModelPath(null);
+      setActiveGuideSlug(null);
+      setActiveArticleSlug(null);
+      setActiveModelSlug(null);
+      setNotFoundPath('');
+      return;
+    }
+
+    const foundPriorityModel = findPriorityModelDetailByPath(cleanPath);
+    if (foundPriorityModel) {
+      setActivePage('priority-model-detail');
+      setActivePriorityModelPath(foundPriorityModel.path);
+      setActiveBrandPagePath(null);
+      setActiveGuideSlug(null);
+      setActiveArticleSlug(null);
+      setActiveModelSlug(null);
+      setNotFoundPath('');
+      return;
+    }
+
+    // 2. Check Individual Guide Slugs (/guides/:slug) + Clean Guide Aliases
+    const GUIDE_ALIASES: Record<string, string> = {
+      '/documents-required': 'two-wheeler-scrapping-document-checklist',
+      '/scrap-price-guide': 'bike-scrap-price-guide',
+    };
+    if (GUIDE_ALIASES[cleanPath] || cleanPath.startsWith('/guides/')) {
+      const gSlug = GUIDE_ALIASES[cleanPath] || cleanPath.replace('/guides/', '');
       const foundGuide = GUIDES_DATA.find((g) => g.slug === gSlug);
       if (foundGuide) {
         setActivePage('guides');
         setActiveGuideSlug(foundGuide.slug);
         setActiveArticleSlug(null);
         setActiveModelSlug(null);
+        setActivePriorityModelPath(null);
+        setActiveBrandPagePath(null);
         setNotFoundPath('');
         return;
       }
@@ -181,6 +271,8 @@ export default function App() {
         setActiveArticleSlug(foundBlog.slug);
         setActiveGuideSlug(null);
         setActiveModelSlug(null);
+        setActivePriorityModelPath(null);
+        setActiveBrandPagePath(null);
         setNotFoundPath('');
         return;
       }
@@ -195,6 +287,8 @@ export default function App() {
         setActiveModelSlug(foundModel.slug);
         setActiveGuideSlug(null);
         setActiveArticleSlug(null);
+        setActivePriorityModelPath(null);
+        setActiveBrandPagePath(null);
         setNotFoundPath('');
         return;
       }
@@ -233,6 +327,12 @@ export default function App() {
       '/documents': 'certificate-video-proof',
       '/terms': 'terms-and-conditions',
       '/responsible-recycling': 'no-misuse-commitment',
+      '/scrap-bike-delhi': 'delhi-scrapping',
+      '/scrap-scooty-delhi': 'scooty-scrap-dealer-delhi',
+      '/scrapping-certificate': 'certificate-video-proof',
+      '/areas-we-serve': 'service-areas',
+      '/faq': 'faqs',
+      '/gurgaon': 'gurugram-scrapping',
     };
 
     const aliasPageId = CLEAN_SPEC_ROUTE_ALIASES[cleanPath];
@@ -247,6 +347,8 @@ export default function App() {
       setActiveGuideSlug(null);
       setActiveArticleSlug(null);
       setActiveModelSlug(null);
+      setActivePriorityModelPath(null);
+      setActiveBrandPagePath(null);
       setNotFoundPath('');
       if (!replaceHistory && window.location.pathname !== cleanPath) {
         try {
@@ -263,11 +365,14 @@ export default function App() {
     setActiveGuideSlug(null);
     setActiveArticleSlug(null);
     setActiveModelSlug(null);
+    setActivePriorityModelPath(null);
+    setActiveBrandPagePath(null);
     setNotFoundPath(cleanPath);
   };
 
   useEffect(() => {
     captureSessionFirstTouchAttribution();
+    initPhase31CwvObservers();
     applyUrlPathname(window.location.pathname, true);
     const onPopState = () => {
       applyUrlPathname(window.location.pathname, true);
@@ -311,7 +416,28 @@ export default function App() {
     let ogType: 'website' | 'article' = 'website';
     let ogImage = BRANDED_OG_IMAGES.default;
 
-    if (activeGuideSlug) {
+    if (activeBrandPagePath) {
+      const brandPage = findBrandSeoPageByPath(activeBrandPagePath);
+      if (brandPage) {
+        title = brandPage.seoTitle;
+        desc = brandPage.metaDescription;
+        canonicalPath = brandPage.path;
+        ogType = 'website';
+        ogImage = BRANDED_OG_IMAGES.models;
+      }
+    } else if (activePriorityModelPath) {
+      const priorityModel = findPriorityModelDetailByPath(activePriorityModelPath);
+      if (priorityModel) {
+        title = priorityModel.seoTitle;
+        desc = priorityModel.metaDescription;
+        canonicalPath = priorityModel.path;
+        ogType = 'article';
+        ogImage =
+          priorityModel.vehicleType === 'Scooty'
+            ? BRANDED_OG_IMAGES.scootyScrapping
+            : BRANDED_OG_IMAGES.bikeScrapping;
+      }
+    } else if (activeGuideSlug) {
       const guide = GUIDES_DATA.find((g) => g.slug === activeGuideSlug);
       if (guide) {
         title = guide.seoTitle;
@@ -338,6 +464,8 @@ export default function App() {
         ogType = 'article';
         ogImage = BRANDED_OG_IMAGES.models;
       }
+    } else if (activePage === 'bike-scooty-models') {
+      ogImage = BRANDED_OG_IMAGES.models;
     } else if (activePage === 'scooty-scrapping' || activePage === 'scooter-recycling') {
       ogImage = BRANDED_OG_IMAGES.scootyScrapping;
     } else if (activePage === 'bike-scrapping' || activePage === 'motorcycle-scrapping') {
@@ -349,7 +477,9 @@ export default function App() {
       ? 'noindex, nofollow'
       : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 
-    const canonical = `https://scraproot.in${canonicalPath}`;
+    const cleanDesc =
+      canonicalPath === '/' ? desc.trim() : normalizeMetaDescription(desc, 158);
+    const canonical = `${PRODUCTION_DOMAIN}${canonicalPath}`;
     document.title = title;
 
     const setMetaTag = (selector: string, attr: string, val: string) => {
@@ -357,24 +487,40 @@ export default function App() {
       if (el) el.setAttribute(attr, val);
     };
 
-    setMetaTag('meta[name="description"]', 'content', desc);
+    setMetaTag('meta[name="description"]', 'content', cleanDesc);
     setMetaTag('meta[name="robots"]', 'content', robotsValue);
     setMetaTag('link[rel="canonical"]', 'href', canonical);
+    setMetaTag('link[rel="alternate"][hreflang="en-IN"]', 'href', canonical);
     setMetaTag('meta[property="og:title"]', 'content', title);
-    setMetaTag('meta[property="og:description"]', 'content', desc);
+    setMetaTag('meta[property="og:description"]', 'content', cleanDesc);
     setMetaTag('meta[property="og:url"]', 'content', canonical);
     setMetaTag('meta[property="og:type"]', 'content', ogType);
     setMetaTag('meta[property="og:image"]', 'content', ogImage);
     setMetaTag('meta[name="twitter:title"]', 'content', title);
-    setMetaTag('meta[name="twitter:description"]', 'content', desc);
+    setMetaTag('meta[name="twitter:description"]', 'content', cleanDesc);
     setMetaTag('meta[name="twitter:image"]', 'content', ogImage);
+
+    // Sync route-specific connected Schema.org JSON-LD @graph
+    const jsonLdEl =
+      document.getElementById('scrap-root-jsonld') ||
+      document.querySelector('script[type="application/ld+json"]');
+    if (jsonLdEl) {
+      jsonLdEl.textContent = JSON.stringify(buildRouteJsonLdGraph(canonicalPath));
+    }
 
     trackGA4Event('page_view', {
       page_path: canonicalPath,
       page_title: title,
       indexable: !isNoIndex,
     });
-  }, [activePage, activeGuideSlug, activeArticleSlug, activeModelSlug]);
+  }, [
+    activePage,
+    activeGuideSlug,
+    activeArticleSlug,
+    activeModelSlug,
+    activePriorityModelPath,
+    activeBrandPagePath,
+  ]);
 
   const pushBrowserUrl = (path: string) => {
     try {
@@ -395,6 +541,8 @@ export default function App() {
     setActiveArticleSlug(null);
     setActiveGuideSlug(null);
     setActiveModelSlug(null);
+    setActivePriorityModelPath(null);
+    setActiveBrandPagePath(null);
     setNotFoundPath('');
     if (presetCategory) setBookingPresetCategory(presetCategory);
     if (presetCity) setBookingPresetCity(presetCity);
@@ -408,6 +556,8 @@ export default function App() {
     setMobileMenuOpen(false);
     setActiveArticleSlug(null);
     setActiveModelSlug(null);
+    setActivePriorityModelPath(null);
+    setActiveBrandPagePath(null);
     setNotFoundPath('');
     setActivePage('guides');
     setActiveGuideSlug(slug);
@@ -419,6 +569,8 @@ export default function App() {
     setMobileMenuOpen(false);
     setActiveGuideSlug(null);
     setActiveModelSlug(null);
+    setActivePriorityModelPath(null);
+    setActiveBrandPagePath(null);
     setNotFoundPath('');
     setActivePage('journal');
     setActiveArticleSlug(slug);
@@ -430,6 +582,8 @@ export default function App() {
     setMobileMenuOpen(false);
     setActiveGuideSlug(null);
     setActiveArticleSlug(null);
+    setActivePriorityModelPath(null);
+    setActiveBrandPagePath(null);
     setNotFoundPath('');
     setActivePage('model-guides');
     setActiveModelSlug(slug);
@@ -442,6 +596,13 @@ export default function App() {
     pushBrowserUrl(path);
     applyUrlPathname(path, true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenEnquiryWithSelection = (selection: VehicleEnquirySelection) => {
+    setEnquiryPresetSelection(selection);
+    setBookingPresetCategory(selection.vehicleType);
+    if (selection.city) setBookingPresetCity(selection.city);
+    setShowDetailedWizardModal(true);
   };
 
   const scrollToEstimateForm = (
@@ -457,9 +618,17 @@ export default function App() {
       setTimeout(() => setEstimateFocusInputId(focusInput), 120);
     }
 
-    if (activePage !== 'home' || activeArticleSlug || activeGuideSlug) {
+    if (
+      activePage !== 'home' ||
+      activeArticleSlug ||
+      activeGuideSlug ||
+      activePriorityModelPath ||
+      activeBrandPagePath
+    ) {
       setActiveArticleSlug(null);
       setActiveGuideSlug(null);
+      setActivePriorityModelPath(null);
+      setActiveBrandPagePath(null);
       setActivePage('home');
       pushBrowserUrl('/');
       setTimeout(() => {
@@ -526,54 +695,52 @@ export default function App() {
       >
         <div className="max-w-7xl mx-auto h-full px-3.5 sm:px-6 lg:px-8 flex items-center justify-between gap-2">
           {/* Left: SCRAP ROOT | SCRAPPING FROM ROOT */}
-          <button
-            type="button"
-            onClick={() => handleNavigatePage('home')}
+          <a
+            href="/"
+            onClick={(e) => {
+              e.preventDefault();
+              handleNavigatePage('home');
+            }}
             className="focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C7F36B] rounded cursor-pointer shrink-0"
             aria-label="SCRAP ROOT Home"
           >
             <ScrapRootLogo variant="light" />
-          </button>
+          </a>
 
-          {/* Desktop Navigation Links */}
+          {/* Desktop Navigation Links (Crawlable <a href> anchors for all 9 core pages) */}
           <nav
-            className="hidden lg:flex items-center gap-5 text-xs font-heading font-semibold tracking-wide"
+            className="hidden lg:flex items-center gap-3.5 xl:gap-4 text-[11px] xl:text-xs font-heading font-semibold tracking-wide"
             aria-label="Primary Navigation"
           >
             {(
               [
-                { id: 'home' as PageId, label: 'Home' },
-                { id: 'services' as PageId, label: 'Two-Wheelers' },
-                { id: 'how-it-works' as PageId, label: 'How It Works' },
-                { id: 'no-misuse-commitment' as PageId, label: 'No-Misuse' },
-                { id: 'service-areas' as PageId, label: 'Delhi NCR Areas' },
-                { id: 'guides' as PageId, label: 'Guides' },
-                { id: 'journal' as PageId, label: 'Blog' },
-                { id: 'contact' as PageId, label: 'Contact' },
+                { key: 'home', label: 'Home', href: '/', onClick: () => handleNavigatePage('home'), active: activePage === 'home' },
+                { key: 'catalogue', label: 'Bike & Scooty Models', href: '/bike-scooty-models', onClick: () => handleNavigatePage('bike-scooty-models'), active: activePage === 'bike-scooty-models' || activePage === 'priority-model-detail' || activePage === 'brand-seo-page' },
+                { key: 'bike-delhi', label: 'Scrap Bike Delhi', href: '/locations/bike-scrap-dealer-delhi', onClick: () => handleNavigatePage('delhi-scrapping'), active: activePage === 'delhi-scrapping' || activePage === 'bike-scrapping' },
+                { key: 'scooty-delhi', label: 'Scrap Scooty Delhi', href: '/locations/scooty-scrap-dealer-delhi', onClick: () => handleNavigatePage('scooty-scrap-dealer-delhi'), active: activePage === 'scooty-scrap-dealer-delhi' || activePage === 'scooty-scrapping' },
+                { key: 'certificate', label: 'Certificate', href: '/certificate-video-proof', onClick: () => handleNavigatePage('certificate-video-proof'), active: activePage === 'certificate-video-proof' },
+                { key: 'price-guide', label: 'Price Guide', href: '/guides/bike-scrap-price-guide', onClick: () => handleOpenGuide('bike-scrap-price-guide'), active: activeGuideSlug === 'bike-scrap-price-guide' },
+                { key: 'areas', label: 'Areas', href: '/service-areas', onClick: () => handleNavigatePage('service-areas'), active: activePage === 'service-areas' },
+                { key: 'faq', label: 'FAQ', href: '/faqs', onClick: () => handleNavigatePage('faqs'), active: activePage === 'faqs' },
+                { key: 'contact', label: 'Contact', href: '/contact', onClick: () => handleNavigatePage('contact'), active: activePage === 'contact' },
               ] as const
-            ).map((navItem) => {
-              const isCurrent =
-                activePage === navItem.id ||
-                (navItem.id === 'services' &&
-                  PAGE_SEO_REGISTRY[activePage]?.parentPage === 'services') ||
-                (navItem.id === 'service-areas' &&
-                  PAGE_SEO_REGISTRY[activePage]?.parentPage === 'service-areas');
-
-              return (
-                <button
-                  key={navItem.id}
-                  type="button"
-                  onClick={() => handleNavigatePage(navItem.id)}
-                  className={`py-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer border-b-2 ${
-                    isCurrent
-                      ? 'text-[#C7F36B] border-[#C7F36B]'
-                      : 'text-white/85 border-transparent hover:text-white'
-                  }`}
-                >
-                  {navItem.label}
-                </button>
-              );
-            })}
+            ).map((navItem) => (
+              <a
+                key={navItem.key}
+                href={navItem.href}
+                onClick={(e) => {
+                  e.preventDefault();
+                  navItem.onClick();
+                }}
+                className={`py-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer border-b-2 ${
+                  navItem.active
+                    ? 'text-[#C7F36B] border-[#C7F36B]'
+                    : 'text-white/85 border-transparent hover:text-white'
+                }`}
+              >
+                {navItem.label}
+              </a>
+            ))}
           </nav>
 
           {/* Right: Book Pickup Button & Hamburger Menu */}
@@ -603,34 +770,36 @@ export default function App() {
         {mobileMenuOpen && (
           <div className="bg-[#072318] border-b border-[#176B52] px-4 py-5 max-h-[84vh] overflow-y-auto shadow-2xl">
             <div className="max-w-7xl mx-auto space-y-5">
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
                 {(
                   [
-                    { id: 'home' as PageId, label: 'Home' },
-                    { id: 'about' as PageId, label: 'About SCRAP ROOT' },
-                    { id: 'services' as PageId, label: 'Two-Wheeler Services' },
-                    { id: 'how-it-works' as PageId, label: 'How It Works' },
-                    { id: 'no-misuse-commitment' as PageId, label: '100% No-Misuse' },
-                    { id: 'guides' as PageId, label: '7 Regulatory Guides' },
-                    { id: 'journal' as PageId, label: 'Blog & Resources (7)' },
-                    { id: 'service-areas' as PageId, label: 'Delhi NCR Areas' },
-                    { id: 'faqs' as PageId, label: 'FAQs' },
-                    { id: 'contact' as PageId, label: 'Contact & Office' },
-                    { id: 'seo-audit-report' as PageId, label: '30-Page SEO Report' },
+                    { key: 'home', label: 'Home', href: '/', onClick: () => handleNavigatePage('home'), active: activePage === 'home' },
+                    { key: 'catalogue', label: '2009–2021 Models Catalogue', href: '/bike-scooty-models', onClick: () => handleNavigatePage('bike-scooty-models'), active: activePage === 'bike-scooty-models' },
+                    { key: 'bike-delhi', label: 'Scrap Bike Delhi', href: '/locations/bike-scrap-dealer-delhi', onClick: () => handleNavigatePage('delhi-scrapping'), active: activePage === 'delhi-scrapping' },
+                    { key: 'scooty-delhi', label: 'Scrap Scooty Delhi', href: '/locations/scooty-scrap-dealer-delhi', onClick: () => handleNavigatePage('scooty-scrap-dealer-delhi'), active: activePage === 'scooty-scrap-dealer-delhi' },
+                    { key: 'certificate', label: 'Scrapping Certificate', href: '/certificate-video-proof', onClick: () => handleNavigatePage('certificate-video-proof'), active: activePage === 'certificate-video-proof' },
+                    { key: 'documents', label: 'Documents Required', href: '/guides/two-wheeler-scrapping-document-checklist', onClick: () => handleOpenGuide('two-wheeler-scrapping-document-checklist'), active: activeGuideSlug === 'two-wheeler-scrapping-document-checklist' },
+                    { key: 'price-guide', label: 'Scrap Price Guide', href: '/guides/bike-scrap-price-guide', onClick: () => handleOpenGuide('bike-scrap-price-guide'), active: activeGuideSlug === 'bike-scrap-price-guide' },
+                    { key: 'areas', label: 'Areas We Serve', href: '/service-areas', onClick: () => handleNavigatePage('service-areas'), active: activePage === 'service-areas' },
+                    { key: 'faq', label: 'FAQ', href: '/faqs', onClick: () => handleNavigatePage('faqs'), active: activePage === 'faqs' },
+                    { key: 'contact', label: 'Contact', href: '/contact', onClick: () => handleNavigatePage('contact'), active: activePage === 'contact' },
                   ] as const
                 ).map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => handleNavigatePage(item.id)}
-                    className={`w-full px-3.5 py-2.5 text-left text-xs font-heading font-bold rounded-xl transition-colors cursor-pointer ${
-                      activePage === item.id
+                  <a
+                    key={item.key}
+                    href={item.href}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      item.onClick();
+                    }}
+                    className={`w-full px-3.5 py-2.5 text-left text-xs font-heading font-bold rounded-xl transition-colors cursor-pointer block ${
+                      item.active
                         ? 'bg-[#C7F36B] text-[#072318]'
                         : 'bg-white/5 text-white hover:bg-white/10'
                     }`}
                   >
                     {item.label}
-                  </button>
+                  </a>
                 ))}
               </div>
 
@@ -713,67 +882,120 @@ export default function App() {
       </header>
 
       {/* ==================================================
-          MAIN 30-PAGE CONTENT ROUTER
+          MAIN 100-ROUTE CONTENT ROUTER (Code-Split via Suspense)
          ================================================== */}
       {activePage === 'not-found-404' ? (
         <main className="flex-1">
-          <SeoAuditReportView
-            is404
-            attemptedPath={notFoundPath}
-            onNavigateCanonicalPath={handleNavigateCanonicalPath}
-            onNavigatePage={handleNavigatePage}
-            onOpenOwnerConfig={() => setIsOwnerModalOpen(true)}
-          />
+          <Suspense fallback={<div className="py-20 text-center text-sm text-[#4F6659]">Loading directory...</div>}>
+            <SeoAuditReportView
+              is404
+              attemptedPath={notFoundPath}
+              onNavigateCanonicalPath={handleNavigateCanonicalPath}
+              onNavigatePage={handleNavigatePage}
+              onOpenOwnerConfig={() => setIsOwnerModalOpen(true)}
+            />
+          </Suspense>
         </main>
       ) : activePage === 'seo-audit-report' ? (
         <main className="flex-1">
-          <SeoAuditReportView
-            onNavigateCanonicalPath={handleNavigateCanonicalPath}
-            onNavigatePage={handleNavigatePage}
-            onOpenOwnerConfig={() => setIsOwnerModalOpen(true)}
-          />
+          <Suspense fallback={<div className="py-20 text-center text-sm text-[#4F6659]">Loading SEO Audit Report...</div>}>
+            <SeoAuditReportView
+              onNavigateCanonicalPath={handleNavigateCanonicalPath}
+              onNavigatePage={handleNavigatePage}
+              onOpenOwnerConfig={() => setIsOwnerModalOpen(true)}
+            />
+          </Suspense>
         </main>
       ) : activeGuideSlug || activePage === 'guides' ? (
         <main className="flex-1">
-          <GuidesHubView
-            activeGuideSlug={activeGuideSlug}
-            config={config}
-            onSelectGuide={handleOpenGuide}
-            onOpenBlogArticle={(slug) => handleOpenArticle(slug)}
-            onNavigatePage={handleNavigatePage}
-            onBookPickupClick={() =>
-              scrollToEstimateForm(undefined, undefined, 'compact-reg-no')
-            }
-          />
+          <Suspense fallback={<div className="py-20 text-center text-sm text-[#4F6659]">Loading guide...</div>}>
+            <GuidesHubView
+              activeGuideSlug={activeGuideSlug}
+              config={config}
+              onSelectGuide={handleOpenGuide}
+              onOpenBlogArticle={(slug) => handleOpenArticle(slug)}
+              onNavigatePage={handleNavigatePage}
+              onBookPickupClick={() =>
+                scrollToEstimateForm(undefined, undefined, 'compact-reg-no')
+              }
+            />
+          </Suspense>
         </main>
       ) : activeArticleSlug || activePage === 'journal' ? (
         <main className="flex-1">
-          <RedesignJournalView
-            activeArticleSlug={activeArticleSlug}
-            config={config}
-            onSelectArticle={handleOpenArticle}
-            onOpenGuide={(gSlug) => handleOpenGuide(gSlug)}
-            onNavigatePage={handleNavigatePage}
-            onBookPickupClick={() =>
-              scrollToEstimateForm(undefined, undefined, 'compact-reg-no')
-            }
-            onOpenModel={handleOpenModel}
-          />
+          <Suspense fallback={<div className="py-20 text-center text-sm text-[#4F6659]">Loading article...</div>}>
+            <RedesignJournalView
+              activeArticleSlug={activeArticleSlug}
+              config={config}
+              onSelectArticle={handleOpenArticle}
+              onOpenGuide={(gSlug) => handleOpenGuide(gSlug)}
+              onNavigatePage={handleNavigatePage}
+              onBookPickupClick={() =>
+                scrollToEstimateForm(undefined, undefined, 'compact-reg-no')
+              }
+              onOpenModel={handleOpenModel}
+            />
+          </Suspense>
+        </main>
+      ) : activePage === 'bike-scooty-models' ? (
+        <main className="flex-1">
+          <Suspense fallback={<div className="py-20 text-center text-sm text-[#4F6659]">Loading Indian Bike &amp; Scooty Catalogue...</div>}>
+            <VehicleCataloguePage
+              config={config}
+              onNavigatePath={handleNavigateCanonicalPath}
+              onSelectForEnquiry={handleOpenEnquiryWithSelection}
+            />
+          </Suspense>
+        </main>
+      ) : activePage === 'brand-seo-page' && activeBrandPagePath ? (
+        <main className="flex-1">
+          <Suspense fallback={<div className="py-20 text-center text-sm text-[#4F6659]">Loading brand scrapping page...</div>}>
+            {(() => {
+              const brandProfile = findBrandSeoPageByPath(activeBrandPagePath);
+              return brandProfile ? (
+                <BrandSeoPageView
+                  profile={brandProfile}
+                  config={config}
+                  onNavigatePath={handleNavigateCanonicalPath}
+                  onSelectForEnquiry={handleOpenEnquiryWithSelection}
+                />
+              ) : null;
+            })()}
+          </Suspense>
+        </main>
+      ) : activePage === 'priority-model-detail' && activePriorityModelPath ? (
+        <main className="flex-1">
+          <Suspense fallback={<div className="py-20 text-center text-sm text-[#4F6659]">Loading model scrapping guide...</div>}>
+            {(() => {
+              const priorityProfile = findPriorityModelDetailByPath(activePriorityModelPath);
+              return priorityProfile ? (
+                <PriorityModelDetailView
+                  profile={priorityProfile}
+                  config={config}
+                  onNavigatePath={handleNavigateCanonicalPath}
+                  onSelectForEnquiry={handleOpenEnquiryWithSelection}
+                />
+              ) : null;
+            })()}
+          </Suspense>
         </main>
       ) : activePage !== 'home' ? (
         <main className="flex-1">
-          <RedesignSubpages
-            pageId={activePage}
-            config={config}
-            onNavigatePage={handleNavigatePage}
-            onOpenArticle={(slug) => handleOpenArticle(slug)}
-            onOpenGuide={(gSlug) => handleOpenGuide(gSlug)}
-            onUpdateMedia={handleUpdateMedia}
-            bookingPresetCategory={bookingPresetCategory}
-            bookingPresetCity={bookingPresetCity}
-            activeModelSlug={activeModelSlug}
-            onOpenModel={handleOpenModel}
-          />
+          <Suspense fallback={<div className="py-20 text-center text-sm text-[#4F6659]">Loading page...</div>}>
+            <RedesignSubpages
+              pageId={activePage}
+              config={config}
+              onNavigatePage={handleNavigatePage}
+              onNavigatePath={handleNavigateCanonicalPath}
+              onOpenArticle={(slug) => handleOpenArticle(slug)}
+              onOpenGuide={(gSlug) => handleOpenGuide(gSlug)}
+              onUpdateMedia={handleUpdateMedia}
+              bookingPresetCategory={bookingPresetCategory}
+              bookingPresetCity={bookingPresetCity}
+              activeModelSlug={activeModelSlug}
+              onOpenModel={handleOpenModel}
+            />
+          </Suspense>
         </main>
       ) : (
         <main className="flex-1">
@@ -796,72 +1018,89 @@ export default function App() {
                       |
                     </span>
                     <span className="text-[#176B52]">
-                      The Smarter Way to Retire Your Vehicle.
+                      The Best Way to Retire Your Vehicle
                     </span>
                   </div>
 
-                  {/* Compact Green Corporate Typography */}
-                  <div className="space-y-1.5">
-                    <h1 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#072318] tracking-tight leading-tight">
-                      Scrap your old Two-Wheeler.
-                      <span className="block text-[#0D6838] mt-0.5">
-                        With complete peace of mind.
-                      </span>
+                  {/* Part 1: Prominent Homepage Visible H1 & Subheading */}
+                  <div className="space-y-2.5">
+                    <h1 className="font-heading text-2xl sm:text-3xl lg:text-[2.15rem] xl:text-[2.35rem] font-extrabold text-[#072318] tracking-tight leading-[1.16] text-balance">
+                      Scrap Your Old Bike or Scooty in Delhi NCR – Free Doorstep Pickup &amp;
+                      On-the-Spot Payment
                     </h1>
 
-                    <p className="text-xs sm:text-sm text-[#2E4A3B] font-medium leading-relaxed max-w-xl">
-                      Free doorstep pickup. Fair price. Responsible bike &amp; scooty scrapping.
+                    <p className="text-sm sm:text-[15px] text-[#2E4A3B] font-medium leading-relaxed max-w-2xl">
+                      Retire old, non-running, or end-of-life motorcycles and scooters with fair
+                      scrap valuation, instant UPI/cash payment at pickup, and scrapping
+                      certificate support through{' '}
+                      <strong className="text-[#072318]">
+                        {config.rvsfPartnerName || 'an authorised RVSF partner'}
+                      </strong>
+                      .
                     </p>
                   </div>
 
-                  {/* Two Prominent Hero Buttons: Get Instant Estimate & Check Pickup Availability */}
-                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                  {/* Two Clear Hero CTA Buttons: Book Free Pickup & WhatsApp Now */}
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-0.5">
                     <button
                       type="button"
                       onClick={() =>
                         scrollToEstimateForm(undefined, undefined, 'compact-reg-no')
                       }
-                      className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0D6838] hover:bg-[#094D29] text-white font-heading text-xs font-bold shadow-xs transition-colors cursor-pointer"
+                      className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#0D6838] hover:bg-[#094D29] text-white font-heading text-xs sm:text-sm font-extrabold shadow-xs transition-colors cursor-pointer"
                     >
-                      <span>Get Instant Estimate</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
+                      <span>Book Free Pickup</span>
+                      <ArrowRight className="w-4 h-4" />
                     </button>
 
-                    <button
-                      type="button"
+                    <a
+                      href={generalWhatsAppLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
                       onClick={() =>
-                        scrollToEstimateForm(undefined, undefined, 'compact-pincode')
+                        trackGA4Event('click_whatsapp', { source_component: 'hero_primary_cta' })
                       }
-                      className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-white hover:bg-[#EFF9F2] text-[#0B3829] border border-[#0D6838]/35 font-heading text-xs font-bold shadow-2xs transition-colors cursor-pointer"
+                      className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#072318] hover:bg-[#103828] text-[#C7F36B] font-heading text-xs sm:text-sm font-extrabold shadow-xs transition-colors"
                     >
-                      <MapPin className="w-3.5 h-3.5 text-[#0D6838]" />
-                      <span>Check Pickup Availability</span>
-                    </button>
+                      <MessageSquare className="w-4 h-4" />
+                      <span>WhatsApp Now</span>
+                    </a>
                   </div>
 
-                  {/* Compact Corporate Trust Strip (4 Pillars) */}
-                  <div
-                    className="grid grid-cols-2 sm:grid-cols-4 gap-2"
-                    aria-label="Corporate Trust Highlights"
-                  >
-                    {[
-                      'Free Doorstep Pickup',
-                      'Payment at Pickup',
-                      'Transparent Valuation',
-                      '100% No-Misuse',
-                    ].map((trustPoint) => (
-                      <div
-                        key={trustPoint}
-                        className="bg-white/95 border border-[#CBE5D4] rounded-xl px-2.5 py-2 flex items-center gap-1.5 shadow-2xs"
+                  {/* Supporting Trust Points + Catalogue Link */}
+                  <div className="space-y-2.5 pt-0.5">
+                    <ul
+                      className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-heading font-bold text-[#072318]"
+                      aria-label="Key Service Assurances"
+                    >
+                      {[
+                        'Free Doorstep Pickup',
+                        'On-the-Spot Payment',
+                        'Scrapping Documentation',
+                      ].map((trustPoint) => (
+                        <li key={trustPoint} className="inline-flex items-center gap-1.5">
+                          <CheckCircle2 className="w-4 h-4 text-[#0D6838] shrink-0" />
+                          <span>{trustPoint}</span>
+                        </li>
+                      ))}
+                    </ul>
+
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+                      <a
+                        href="/bike-scooty-models"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handleNavigatePage('bike-scooty-models');
+                        }}
+                        className="inline-flex items-center gap-1 font-heading font-bold text-[#0D6838] hover:underline cursor-pointer"
                       >
-                        <span className="w-4 h-4 rounded-full bg-[#E6F7EB] text-[#0D6838] flex items-center justify-center text-[10px] font-extrabold shrink-0">
-                          ✓
+                        <span>
+                          Search All {getVehicleCatalogueStats().modelCount} Indian Bike &amp;
+                          Scooty Models (2009–2021)
                         </span>
-                        <span className="font-heading text-[11px] font-bold text-[#072318] leading-tight">
-                          {trustPoint}
-                        </span>
-                      </div>
-                    ))}
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </a>
+                    </div>
                   </div>
 
                   {/* Promotional Visual Card Featuring ONLY a Scooter and Motorcycle */}
@@ -869,7 +1108,9 @@ export default function App() {
                     <div className="relative aspect-[16/8] w-full bg-[#EAF7EE] overflow-hidden">
                       <ResilientImage
                         src={config.mediaAssets.scooterMotorcyclePromoImage}
-                        alt="SCRAP ROOT Responsible Scooter and Motorcycle Recycling"
+                        alt="SCRAP ROOT Responsible Scooter and Motorcycle Recycling in Delhi NCR"
+                        width={1200}
+                        height={600}
                         className="w-full h-full object-cover object-center"
                         eager
                       />
@@ -946,13 +1187,16 @@ export default function App() {
                     Why Choose SCRAP ROOT
                   </h2>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => handleNavigatePage('about')}
+                <a
+                  href="/about"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleNavigatePage('about');
+                  }}
                   className="text-xs font-heading font-bold text-[#0D6838] hover:underline self-start sm:self-auto cursor-pointer"
                 >
                   About Us →
-                </button>
+                </a>
               </div>
 
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -969,13 +1213,13 @@ export default function App() {
                   },
                   {
                     icon: ShieldCheck,
-                    title: 'Pay at Pickup',
-                    desc: 'Instant UPI or bank transfer at your doorstep after final agreement.',
+                    title: 'UPI / Cash at Pickup',
+                    desc: 'On-the-spot UPI, cash, or bank transfer at your doorstep before loading.',
                   },
                   {
                     icon: FileCheck2,
-                    title: 'Handover & Proof',
-                    desc: 'Written handover record & dismantling video proof on request.',
+                    title: 'Certificate Support',
+                    desc: `Written handover receipt plus statutory scrapping certificate support through ${config.rvsfPartnerName || 'an authorised RVSF partner'}.`,
                   },
                 ].map((item) => {
                   const Icon = item.icon;
@@ -1077,14 +1321,17 @@ export default function App() {
               </div>
 
               <div className="mt-4 text-center">
-                <button
-                  type="button"
-                  onClick={() => handleNavigatePage('how-it-works')}
+                <a
+                  href="/how-it-works"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleNavigatePage('how-it-works');
+                  }}
                   className="inline-flex items-center gap-1 text-xs font-heading font-bold text-[#0D6838] hover:underline cursor-pointer"
                 >
                   <span>Full process &amp; document checklist</span>
                   <ArrowRight className="w-3 h-3" />
-                </button>
+                </a>
               </div>
             </div>
           </section>
@@ -1137,20 +1384,26 @@ export default function App() {
                     </div>
 
                     <div className="pt-1 flex flex-wrap items-center gap-2.5">
-                      <button
-                        type="button"
-                        onClick={() => handleNavigatePage('no-misuse-commitment')}
+                      <a
+                        href="/no-misuse-commitment"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handleNavigatePage('no-misuse-commitment');
+                        }}
                         className="px-3.5 py-2 text-xs font-heading font-bold text-[#072318] bg-[#C7F36B] hover:bg-[#b8e855] rounded-xl transition-colors cursor-pointer"
                       >
                         No-Misuse Policy →
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleNavigatePage('certificate-video-proof')}
+                      </a>
+                      <a
+                        href="/certificate-video-proof"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handleNavigatePage('certificate-video-proof');
+                        }}
                         className="px-3.5 py-2 text-xs font-heading font-bold text-white bg-white/10 hover:bg-white/15 rounded-xl transition-colors cursor-pointer"
                       >
                         Docs &amp; Video Proof
-                      </button>
+                      </a>
                     </div>
                   </div>
 
@@ -1208,13 +1461,16 @@ export default function App() {
                     Two-Wheelers We Scrap
                   </h2>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => handleNavigatePage('services')}
+                <a
+                  href="/services"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleNavigatePage('services');
+                  }}
                   className="text-xs font-heading font-bold text-[#0D6838] hover:underline self-start sm:self-auto cursor-pointer"
                 >
                   All Two-Wheeler Guides →
-                </button>
+                </a>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -1252,7 +1508,9 @@ export default function App() {
                       <div className="aspect-[16/9] w-full bg-[#EAF7EE] overflow-hidden">
                         <ResilientImage
                           src={cat.image}
-                          alt={cat.title}
+                          alt={`${cat.title} in Delhi NCR — SCRAP ROOT`}
+                          width={640}
+                          height={360}
                           className="w-full h-full object-cover"
                         />
                       </div>
@@ -1268,13 +1526,16 @@ export default function App() {
                     </div>
 
                     <div className="px-3.5 pb-3.5 pt-2.5 border-t border-[#E2EFE6] grid grid-cols-2 gap-2">
-                      <button
-                        type="button"
-                        onClick={() => handleNavigatePage(cat.pageId)}
-                        className="py-2 px-2.5 text-[11px] font-heading font-bold text-[#072318] bg-[#F4FAF6] hover:bg-[#E2EFE6] border border-[#CBE5D4] rounded-lg transition-colors cursor-pointer"
+                      <a
+                        href={PAGE_SEO_REGISTRY[cat.pageId].canonicalPath}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handleNavigatePage(cat.pageId);
+                        }}
+                        className="py-2 px-2.5 text-center text-[11px] font-heading font-bold text-[#072318] bg-[#F4FAF6] hover:bg-[#E2EFE6] border border-[#CBE5D4] rounded-lg transition-colors cursor-pointer"
                       >
                         Guide
-                      </button>
+                      </a>
                       <button
                         type="button"
                         onClick={() =>
@@ -1312,13 +1573,16 @@ export default function App() {
                     Service Areas — Delhi NCR
                   </h2>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => handleNavigatePage('service-areas')}
+                <a
+                  href="/service-areas"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleNavigatePage('service-areas');
+                  }}
                   className="text-xs font-heading font-bold text-[#0D6838] hover:underline self-start sm:self-auto cursor-pointer"
                 >
                   All NCR Areas →
-                </button>
+                </a>
               </div>
 
               {/* Compact Grid of Delhi NCR Hubs */}
@@ -1359,13 +1623,16 @@ export default function App() {
                       >
                         Pickup
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => handleNavigatePage(card.pageId as PageId)}
+                      <a
+                        href={PAGE_SEO_REGISTRY[card.pageId as PageId].canonicalPath}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handleNavigatePage(card.pageId as PageId);
+                        }}
                         className="text-[11px] font-semibold text-[#4F6659] hover:text-[#072318] cursor-pointer"
                       >
                         View →
-                      </button>
+                      </a>
                     </div>
                   </div>
                 ))}
@@ -1481,14 +1748,15 @@ export default function App() {
                         <ExternalLink className="w-3 h-3" />
                       </a>
                     ) : (
-                      <button
-                        type="button"
-                        onClick={() => setIsOwnerModalOpen(true)}
-                        className="inline-flex items-center gap-1 px-3.5 py-2 text-xs font-heading font-bold text-[#072318] bg-[#F4FAF6] border border-[#CBE5D4] rounded-xl cursor-pointer"
+                      <a
+                        href={generalWhatsAppLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 px-3.5 py-2 text-xs font-heading font-bold text-[#072318] bg-[#F4FAF6] border border-[#CBE5D4] hover:border-[#0D6838] rounded-xl"
                       >
-                        <Settings className="w-3 h-3 text-[#0D6838]" />
-                        <span>Connect Google Reviews</span>
-                      </button>
+                        <MessageSquare className="w-3 h-3 text-[#0D6838]" />
+                        <span>Share Pickup Feedback</span>
+                      </a>
                     )}
                   </div>
                 </div>
@@ -1593,10 +1861,10 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Phase 4 Homepage Crawlable Internal Links: Services, Price Guides & Popular Two-Wheeler Models */}
+              {/* Phase 4 Homepage Crawlable Internal Links: Canonical Services, Price Guides & Popular Two-Wheeler Models */}
               <div className="flex flex-wrap gap-1.5">
                 <a
-                  href="/bike-scrapping"
+                  href="/services/bike-scrapping"
                   onClick={(e) => {
                     e.preventDefault();
                     handleNavigatePage('bike-scrapping');
@@ -1606,7 +1874,7 @@ export default function App() {
                   Old Bike Scrapping Delhi NCR →
                 </a>
                 <a
-                  href="/scooty-scrapping"
+                  href="/services/scooty-scrapping"
                   onClick={(e) => {
                     e.preventDefault();
                     handleNavigatePage('scooty-scrapping');
@@ -1650,37 +1918,133 @@ export default function App() {
                 ))}
               </div>
 
-              {/* Popular Two-Wheeler Model Valuation Guides Links */}
-              <div className="bg-white border border-[#CBE5D4] rounded-xl p-3.5 space-y-2">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono-num text-[10px] font-bold uppercase text-[#0D6838]">
-                    POPULAR TWO-WHEELER MODEL SCRAP GUIDES (23 MODELS)
-                  </span>
+              {/* Part 4, 5 & 6: All-India 2009–2021 Model Catalogue & Priority Model Scrapping Pages */}
+              <div className="bg-white border border-[#CBE5D4] rounded-xl p-4 sm:p-5 space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <span className="font-mono-num text-[10px] font-bold uppercase text-[#0D6838]">
+                      ALL-INDIA 2009–2021 TWO-WHEELER MODEL CATALOGUE ({getVehicleCatalogueStats().manufacturerCount} BRANDS · {getVehicleCatalogueStats().modelCount} MODELS)
+                    </span>
+                    <h3 className="font-heading text-sm sm:text-base font-extrabold text-[#072318] mt-0.5">
+                      Scrap Specific Indian Bike &amp; Scooty Models in Delhi NCR
+                    </h3>
+                  </div>
                   <a
-                    href="/models"
+                    href="/bike-scooty-models"
                     onClick={(e) => {
                       e.preventDefault();
-                      handleNavigatePage('model-guides');
+                      handleNavigatePage('bike-scooty-models');
                     }}
-                    className="text-[11px] font-heading font-bold text-[#0D6838] hover:underline"
+                    className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-[#0D6838] hover:bg-[#094D29] text-white text-xs font-heading font-bold self-start sm:self-auto"
                   >
-                    All 23 Models →
+                    <span>Open Full Model Finder</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
                   </a>
                 </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {TWO_WHEELER_MODEL_PROFILES.slice(0, 10).map((m) => (
+
+                {/* 7 Major Brand Scrapping Hubs */}
+                <div className="space-y-2 pb-3 border-b border-[#E2EFE6]">
+                  <span className="font-mono-num text-[10px] font-bold uppercase text-[#4F6659] block">
+                    BRAND-WISE TWO-WHEELER SCRAPPING HUBS (7 MAJOR INDIAN BRANDS)
+                  </span>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
+                    {BRAND_SEO_PAGES.map((bp) => (
+                      <a
+                        key={bp.path}
+                        href={bp.path}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handleNavigateCanonicalPath(bp.path);
+                        }}
+                        className="p-2.5 rounded-xl bg-white hover:bg-[#E6F7EB] border border-[#CBE5D4] hover:border-[#0D6838] transition-colors flex flex-col justify-between"
+                      >
+                        <span className="font-heading text-xs font-extrabold text-[#072318]">
+                          {bp.brand}
+                        </span>
+                        <span className="text-[10px] text-[#0D6838] font-semibold mt-0.5">
+                          {bp.vehicleScope} →
+                        </span>
+                      </a>
+                    ))}
+                  </div>
+                </div>
+
+                {/* 14 Priority Model Detail Pages */}
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
+                  {PRIORITY_MODEL_DETAIL_PAGES.map((pm) => (
                     <a
-                      key={m.slug}
-                      href={`/models/${m.slug}`}
+                      key={pm.path}
+                      href={pm.path}
                       onClick={(e) => {
                         e.preventDefault();
-                        handleOpenModel(m.slug);
+                        handleNavigateCanonicalPath(pm.path);
                       }}
-                      className="px-2.5 py-1 rounded-lg bg-[#F4FAF6] hover:bg-[#E6F7EB] border border-[#CBE5D4] text-[11px] font-heading font-bold text-[#072318]"
+                      className="p-2.5 rounded-xl bg-[#F4FBF6] hover:bg-[#E4F5EA] border border-[#CBE5D4] transition-colors flex flex-col justify-between"
                     >
-                      {m.modelName} Scrap Value
+                      <span className="font-heading text-xs font-extrabold text-[#072318]">
+                        {pm.modelName} Scrap
+                      </span>
+                      <span className="text-[10px] text-[#4F6659] tabular-nums mt-0.5">
+                        {pm.validYears[0]}–{pm.validYears[pm.validYears.length - 1]} · Free Pickup →
+                      </span>
                     </a>
                   ))}
+                </div>
+
+                {/* Contextual Model + Location Links */}
+                <div className="pt-3 border-t border-[#E2EFE6] space-y-1.5">
+                  <span className="font-mono-num text-[10px] font-bold uppercase text-[#4F6659] block">
+                    POPULAR MODEL + DELHI NCR LOCATION SEARCHES
+                  </span>
+                  <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs">
+                    {MODEL_LOCATION_CONTEXTUAL_LINKS.map((item) => (
+                      <a
+                        key={item.keyword}
+                        href={item.modelPath}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handleNavigateCanonicalPath(item.modelPath);
+                        }}
+                        className="font-semibold text-[#0D6838] hover:underline"
+                      >
+                        {item.keyword}
+                      </a>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Existing 23 Model Valuation Guides */}
+                <div className="pt-3 border-t border-[#E2EFE6] space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono-num text-[10px] font-bold uppercase text-[#4F6659]">
+                      ADDITIONAL MODEL SCRAP VALUE GUIDES (23 MODELS)
+                    </span>
+                    <a
+                      href="/models"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleNavigatePage('model-guides');
+                      }}
+                      className="text-[11px] font-heading font-bold text-[#0D6838] hover:underline"
+                    >
+                      All 23 Guides →
+                    </a>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {TWO_WHEELER_MODEL_PROFILES.slice(0, 10).map((m) => (
+                      <a
+                        key={m.slug}
+                        href={`/models/${m.slug}`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handleOpenModel(m.slug);
+                        }}
+                        className="px-2.5 py-1 rounded-lg bg-[#F4FAF6] hover:bg-[#E6F7EB] border border-[#CBE5D4] text-[11px] font-heading font-bold text-[#072318]"
+                      >
+                        {m.modelName} Scrap Value
+                      </a>
+                    ))}
+                  </div>
                 </div>
               </div>
 
@@ -1760,12 +2124,21 @@ export default function App() {
                         <strong>Office:</strong> {config.officeAddress}
                       </span>
                     </div>
-                    <div className="flex items-start gap-1.5">
-                      <Clock className="w-3.5 h-3.5 text-[#0D6838] shrink-0 mt-0.5" />
-                      <span>
-                        <strong>Hours:</strong> {config.workingHours}
-                      </span>
-                    </div>
+                    {config.workingHours ? (
+                      <div className="flex items-start gap-1.5">
+                        <Clock className="w-3.5 h-3.5 text-[#0D6838] shrink-0 mt-0.5" />
+                        <span>
+                          <strong>Hours:</strong> {config.workingHours}
+                        </span>
+                      </div>
+                    ) : (
+                      <div className="flex items-start gap-1.5">
+                        <PhoneCall className="w-3.5 h-3.5 text-[#0D6838] shrink-0 mt-0.5" />
+                        <span>
+                          <strong>Pickup Desk:</strong> {config.phoneDisplay}
+                        </span>
+                      </div>
+                    )}
                   </div>
 
                   <div className="pt-1.5 flex flex-wrap items-center gap-2">
@@ -1782,6 +2155,7 @@ export default function App() {
                       href={generalWhatsAppLink}
                       target="_blank"
                       rel="noopener noreferrer"
+                      onClick={() => trackGA4Event('click_whatsapp', { source_component: 'home_contact_card' })}
                       className="inline-flex items-center gap-1 px-3.5 py-2 text-xs font-heading font-bold text-[#072318] bg-[#C7F36B] hover:bg-[#b8e855] rounded-xl"
                     >
                       <MessageSquare className="w-3.5 h-3.5" />
@@ -1789,6 +2163,7 @@ export default function App() {
                     </a>
                     <a
                       href={buildTelLink(config.phoneDial)}
+                      onClick={() => trackGA4Event('click_phone', { source_component: 'home_contact_card' })}
                       className="inline-flex items-center gap-1 px-3.5 py-2 text-xs font-heading font-bold text-[#072318] bg-white border border-[#CBE5D4] rounded-xl"
                     >
                       <PhoneCall className="w-3.5 h-3.5 text-[#0D6838]" />
@@ -1822,96 +2197,180 @@ export default function App() {
             <div className="lg:col-span-3 space-y-2.5">
               <ScrapRootLogo variant="light" />
               <p className="font-heading text-xs font-bold text-[#C7F36B]">
-                The Smarter Way to Retire Your Vehicle.
+                {config.tagline}
               </p>
               <p className="text-[11px] text-white/75 leading-snug">
                 Bike, scooty &amp; motorcycle scrapping across Delhi NCR from E-114, Mayapuri, New
                 Delhi. 100% No-Misuse Commitment — we do not resell parts or tyres.
               </p>
-              <div className="pt-1 flex flex-wrap gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => setIsOwnerModalOpen(true)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-heading font-bold text-[#C7F36B] bg-white/5 hover:bg-white/10 border border-white/15 rounded-lg transition-colors cursor-pointer"
-                >
-                  <Settings className="w-3 h-3" />
-                  <span>Owner Config</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleNavigatePage('seo-audit-report')}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-heading font-bold text-[#072318] bg-[#C7F36B] hover:bg-[#b8e855] rounded-lg transition-colors cursor-pointer"
-                >
-                  <FileCheck2 className="w-3 h-3" />
-                  <span>SEO Report</span>
-                </button>
-              </div>
             </div>
 
-            {/* Column 2: Services & 7 Regulatory Guides */}
+            {/* Column 2: All 9 Core Pages (Crawlable <a href> links) */}
             <div className="lg:col-span-3 space-y-2.5">
               <h3 className="font-heading text-xs font-bold uppercase tracking-widest text-[#C7F36B]">
-                Services &amp; 7 Guides
+                Core Pages &amp; Guides
               </h3>
               <ul className="space-y-1.5 text-xs text-white/80">
-                {(
-                  [
-                    'bike-scrapping',
-                    'scooty-scrapping',
-                    'motorcycle-scrapping',
-                    'guides',
-                  ] as PageId[]
-                ).map((pid) => (
-                  <li key={pid}>
-                    <button
-                      type="button"
-                      onClick={() => handleNavigatePage(pid)}
-                      className="hover:text-[#C7F36B] transition-colors text-left cursor-pointer font-semibold"
-                    >
-                      {PAGE_SEO_REGISTRY[pid].label}
-                    </button>
-                  </li>
-                ))}
-                {GUIDES_DATA.slice(0, 4).map((g) => (
-                  <li key={g.slug}>
-                    <button
-                      type="button"
-                      onClick={() => handleOpenGuide(g.slug)}
-                      className="hover:text-[#C7F36B] transition-colors text-left cursor-pointer"
-                    >
-                      → {g.shortTitle}
-                    </button>
-                  </li>
-                ))}
+                <li>
+                  <a
+                    href="/"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavigatePage('home');
+                    }}
+                    className="hover:text-[#C7F36B] transition-colors text-left cursor-pointer font-semibold"
+                  >
+                    Home
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/bike-scooty-models"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavigatePage('bike-scooty-models');
+                    }}
+                    className="hover:text-[#C7F36B] transition-colors text-left cursor-pointer font-semibold"
+                  >
+                    Bike &amp; Scooty Models (2009–2021)
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/locations/bike-scrap-dealer-delhi"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavigatePage('delhi-scrapping');
+                    }}
+                    className="hover:text-[#C7F36B] transition-colors text-left cursor-pointer font-semibold"
+                  >
+                    Scrap Bike Delhi
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/locations/scooty-scrap-dealer-delhi"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavigatePage('scooty-scrap-dealer-delhi');
+                    }}
+                    className="hover:text-[#C7F36B] transition-colors text-left cursor-pointer font-semibold"
+                  >
+                    Scrap Scooty Delhi
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/certificate-video-proof"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavigatePage('certificate-video-proof');
+                    }}
+                    className="hover:text-[#C7F36B] transition-colors text-left cursor-pointer font-semibold"
+                  >
+                    {config.rvsfPartnerName
+                      ? `Scrapping Certificate (${config.rvsfPartnerName})`
+                      : 'Scrapping Certificate Support'}
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/guides/two-wheeler-scrapping-document-checklist"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleOpenGuide('two-wheeler-scrapping-document-checklist');
+                    }}
+                    className="hover:text-[#C7F36B] transition-colors text-left cursor-pointer font-semibold"
+                  >
+                    Documents Required
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/guides/bike-scrap-price-guide"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleOpenGuide('bike-scrap-price-guide');
+                    }}
+                    className="hover:text-[#C7F36B] transition-colors text-left cursor-pointer font-semibold"
+                  >
+                    Scrap Price Guide
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/service-areas"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavigatePage('service-areas');
+                    }}
+                    className="hover:text-[#C7F36B] transition-colors text-left cursor-pointer font-semibold"
+                  >
+                    Areas We Serve
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/faqs"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavigatePage('faqs');
+                    }}
+                    className="hover:text-[#C7F36B] transition-colors text-left cursor-pointer font-semibold"
+                  >
+                    FAQ
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/contact"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavigatePage('contact');
+                    }}
+                    className="hover:text-[#C7F36B] transition-colors text-left cursor-pointer font-semibold"
+                  >
+                    Contact
+                  </a>
+                </li>
               </ul>
             </div>
 
-            {/* Column 3: 8 Local SEO Delhi NCR Pages */}
+            {/* Column 3: Service Areas Across Delhi NCR (Crawlable <a href> links) */}
             <div className="lg:col-span-3 space-y-2.5">
               <h3 className="font-heading text-xs font-bold uppercase tracking-widest text-[#C7F36B]">
-                Delhi NCR Local Pages
+                Service Areas We Serve
               </h3>
-              <ul className="space-y-1.5 text-xs text-white/80">
+              <p className="text-[11px] text-white/70 leading-snug">
+                Delhi, Dwarka, Najafgarh, Janakpuri, Uttam Nagar, Rohini, Mayapuri, Noida, Greater
+                Noida, Gurgaon (Gurugram), Ghaziabad &amp; Faridabad.
+              </p>
+              <ul className="grid grid-cols-2 gap-x-2 gap-y-1.5 text-xs text-white/80">
                 {(
                   [
                     'delhi-scrapping',
-                    'scooty-scrap-dealer-delhi',
-                    'mayapuri-scrapping',
                     'dwarka-scrapping',
                     'najafgarh-scrapping',
+                    'uttam-nagar-scrapping',
+                    'mayapuri-scrapping',
                     'noida-scrapping',
-                    'ghaziabad-scrapping',
+                    'greater-noida-scrapping',
                     'gurugram-scrapping',
+                    'ghaziabad-scrapping',
+                    'faridabad-scrapping',
                   ] as PageId[]
                 ).map((lid) => (
                   <li key={lid}>
-                    <button
-                      type="button"
-                      onClick={() => handleNavigatePage(lid)}
+                    <a
+                      href={PAGE_SEO_REGISTRY[lid].canonicalPath}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleNavigatePage(lid);
+                      }}
                       className="hover:text-[#C7F36B] transition-colors text-left cursor-pointer"
                     >
-                      {PAGE_SEO_REGISTRY[lid].label}
-                    </button>
+                      {PAGE_SEO_REGISTRY[lid].label.replace('Bike Scrap ', '').replace('Scrapping ', '')}
+                    </a>
                   </li>
                 ))}
               </ul>
@@ -1929,7 +2388,11 @@ export default function App() {
                 </li>
                 <li className="flex items-center gap-2">
                   <PhoneCall className="w-3.5 h-3.5 text-[#C7F36B] shrink-0" />
-                  <a href={buildTelLink(config.phoneDial)} className="hover:text-[#C7F36B]">
+                  <a
+                    href={buildTelLink(config.phoneDial)}
+                    onClick={() => trackGA4Event('click_phone', { source_component: 'footer_nap' })}
+                    className="hover:text-[#C7F36B]"
+                  >
                     {config.phoneDisplay}
                   </a>
                 </li>
@@ -1939,21 +2402,26 @@ export default function App() {
                     href={generalWhatsAppLink}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() => trackGA4Event('click_whatsapp', { source_component: 'footer_nap' })}
                     className="hover:text-[#C7F36B]"
                   >
                     {config.whatsappDisplay}
                   </a>
                 </li>
-                <li className="flex items-center gap-2">
-                  <Mail className="w-3.5 h-3.5 text-[#C7F36B] shrink-0" />
-                  <a href={`mailto:${config.emailAddress}`} className="hover:text-[#C7F36B]">
-                    {config.emailDisplay}
-                  </a>
-                </li>
-                <li className="flex items-center gap-2">
-                  <Clock className="w-3.5 h-3.5 text-[#C7F36B] shrink-0" />
-                  <span>{config.workingHours}</span>
-                </li>
+                {config.emailDisplay && (
+                  <li className="flex items-center gap-2">
+                    <Mail className="w-3.5 h-3.5 text-[#C7F36B] shrink-0" />
+                    <a href={`mailto:${config.emailAddress}`} className="hover:text-[#C7F36B]">
+                      {config.emailDisplay}
+                    </a>
+                  </li>
+                )}
+                {config.workingHours && (
+                  <li className="flex items-center gap-2">
+                    <Clock className="w-3.5 h-3.5 text-[#C7F36B] shrink-0" />
+                    <span>{config.workingHours}</span>
+                  </li>
+                )}
               </ul>
             </div>
           </div>
@@ -1962,61 +2430,79 @@ export default function App() {
           <div className="pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-white/65">
             <p>© SCRAP ROOT (Scrapping from Root). E-114, Mayapuri, New Delhi.</p>
             <div className="flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={() => handleNavigatePage('how-it-works')}
+              <a
+                href="/how-it-works"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNavigatePage('how-it-works');
+                }}
                 className="hover:text-white cursor-pointer"
               >
                 How It Works
-              </button>
+              </a>
               <span aria-hidden="true">·</span>
-              <button
-                type="button"
-                onClick={() => handleNavigatePage('no-misuse-commitment')}
+              <a
+                href="/no-misuse-commitment"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNavigatePage('no-misuse-commitment');
+                }}
                 className="hover:text-white cursor-pointer"
               >
                 No-Misuse
-              </button>
+              </a>
               <span aria-hidden="true">·</span>
-              <button
-                type="button"
-                onClick={() => handleNavigatePage('guides')}
+              <a
+                href="/guides"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNavigatePage('guides');
+                }}
                 className="hover:text-white cursor-pointer"
               >
                 Guides
-              </button>
+              </a>
               <span aria-hidden="true">·</span>
-              <button
-                type="button"
-                onClick={() => handleNavigatePage('journal')}
+              <a
+                href="/blog"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNavigatePage('journal');
+                }}
                 className="hover:text-white cursor-pointer"
               >
                 Blog
-              </button>
+              </a>
               <span aria-hidden="true">·</span>
               <button
                 type="button"
                 onClick={() => handleNavigatePage('seo-audit-report')}
                 className="hover:text-white cursor-pointer text-[#C7F36B] font-semibold"
               >
-                30-Page SEO Audit
+                SEO Audit Report
               </button>
               <span aria-hidden="true">·</span>
-              <button
-                type="button"
-                onClick={() => handleNavigatePage('privacy-policy')}
+              <a
+                href="/privacy-policy"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNavigatePage('privacy-policy');
+                }}
                 className="hover:text-white cursor-pointer"
               >
                 Privacy Policy
-              </button>
+              </a>
               <span aria-hidden="true">·</span>
-              <button
-                type="button"
-                onClick={() => handleNavigatePage('terms-and-conditions')}
+              <a
+                href="/terms-and-conditions"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNavigatePage('terms-and-conditions');
+                }}
                 className="hover:text-white cursor-pointer"
               >
                 Terms
-              </button>
+              </a>
               <span aria-hidden="true">·</span>
               <a
                 href="/sitemap.xml"
@@ -2052,15 +2538,18 @@ export default function App() {
                 <span>Close</span>
               </button>
             </div>
-            <SmartEnquiryWizard
-              config={config}
-              presetVehicleType={bookingPresetCategory}
-              presetCity={bookingPresetCity}
-              onNavigatePrivacy={() => {
-                setShowDetailedWizardModal(false);
-                handleNavigatePage('privacy-policy');
-              }}
-            />
+            <Suspense fallback={<div className="p-6 bg-white rounded-2xl text-center text-sm">Loading form...</div>}>
+              <SmartEnquiryWizard
+                config={config}
+                presetVehicleType={bookingPresetCategory}
+                presetCity={bookingPresetCity}
+                presetSelection={enquiryPresetSelection}
+                onNavigatePrivacy={() => {
+                  setShowDetailedWizardModal(false);
+                  handleNavigatePage('privacy-policy');
+                }}
+              />
+            </Suspense>
           </div>
         </div>
       )}
@@ -2084,6 +2573,7 @@ export default function App() {
           href={generalWhatsAppLink}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={() => trackGA4Event('click_whatsapp', { source_component: 'floating_whatsapp' })}
           className="hidden md:inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#0D6838] hover:bg-[#094D29] text-white border border-[#C7F36B]/40 shadow-xl text-xs font-heading font-bold transition-colors"
           aria-label="Chat with SCRAP ROOT on WhatsApp"
         >
@@ -2102,6 +2592,7 @@ export default function App() {
       >
         <a
           href={buildTelLink(config.phoneDial)}
+          onClick={() => trackGA4Event('click_phone', { source_component: 'mobile_sticky_bar' })}
           className="flex items-center justify-center gap-1.5 text-xs font-heading font-bold text-white hover:bg-white/10 transition-colors whitespace-nowrap"
         >
           <PhoneCall className="w-3.5 h-3.5 text-[#C7F36B] shrink-0" />
@@ -2109,9 +2600,42 @@ export default function App() {
         </a>
 
         <a
-          href={generalWhatsAppLink}
+          href={(() => {
+            if (activePriorityModelPath) {
+              const pm = findPriorityModelDetailByPath(activePriorityModelPath);
+              if (pm) {
+                return buildWhatsAppLink(
+                  config.whatsappNumber,
+                  `Hello SCRAP ROOT, I want a scrap quote and free doorstep pickup for my ${pm.modelName} in Delhi NCR.`
+                );
+              }
+            }
+            if (activeBrandPagePath) {
+              const bp = findBrandSeoPageByPath(activeBrandPagePath);
+              if (bp) {
+                return buildWhatsAppLink(
+                  config.whatsappNumber,
+                  `Hello SCRAP ROOT, I want a scrap valuation and free pickup for my ${bp.brand} two-wheeler in Delhi NCR.`
+                );
+              }
+            }
+            const pageLabel = PAGE_SEO_REGISTRY[activePage]?.label;
+            if (activePage !== 'home' && pageLabel) {
+              return buildWhatsAppLink(
+                config.whatsappNumber,
+                `Hello SCRAP ROOT, I am enquiring from ${pageLabel} and want a two-wheeler scrap valuation and free pickup in Delhi NCR.`
+              );
+            }
+            return generalWhatsAppLink;
+          })()}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={() =>
+            trackGA4Event('click_whatsapp', {
+              source_component: 'mobile_sticky_bar',
+              active_page: activePage,
+            })
+          }
           className="flex items-center justify-center gap-1.5 text-xs font-heading font-bold text-white bg-[#0D6838] hover:bg-[#094D29] transition-colors whitespace-nowrap"
         >
           <MessageSquare className="w-3.5 h-3.5 text-[#C7F36B] shrink-0" />
@@ -2129,13 +2653,17 @@ export default function App() {
       </div>
 
       {/* OWNER CONFIGURATION & DEPLOYMENT GUIDE MODAL */}
-      <OwnerConfigModal
-        isOpen={isOwnerModalOpen}
-        onClose={() => setIsOwnerModalOpen(false)}
-        config={config}
-        onSaveConfig={setConfig}
-        onResetConfig={() => setConfig(DEFAULT_BUSINESS_CONFIG)}
-      />
+      {isOwnerModalOpen && (
+        <Suspense fallback={null}>
+          <OwnerConfigModal
+            isOpen={isOwnerModalOpen}
+            onClose={() => setIsOwnerModalOpen(false)}
+            config={config}
+            onSaveConfig={setConfig}
+            onResetConfig={() => setConfig(DEFAULT_BUSINESS_CONFIG)}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

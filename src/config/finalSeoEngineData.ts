@@ -19,7 +19,20 @@ import {
   getMarketingTrackingConsent,
 } from './seoMasterCommandData';
 
-export const PRODUCTION_DOMAIN = 'https://scraproot.in';
+import { UNIQUE_BLOG_CONTENT_MAP } from './blogUniqueContentMap';
+import { PRIORITY_MODEL_DETAIL_PAGES } from './indiaVehicleCatalogueData';
+import { BRAND_SEO_PAGES } from './phase2VehicleSeoData';
+
+export const PRODUCTION_DOMAIN = 'https://scraproot.com';
+
+export function normalizeMetaDescription(desc: string, maxLen = 158): string {
+  const clean = desc.replace(/\s+/g, ' ').trim();
+  if (clean.length <= maxLen) return clean;
+  const sliced = clean.slice(0, maxLen - 1);
+  const lastBoundary = Math.max(sliced.lastIndexOf('. '), sliced.lastIndexOf(', '), sliced.lastIndexOf(' '));
+  const trimmed = lastBoundary > 110 ? sliced.slice(0, lastBoundary).replace(/[,;:\-—\s]+$/, '') : sliced.trim();
+  return trimmed.endsWith('.') ? trimmed : `${trimmed}.`;
+}
 
 export const BRANDED_OG_IMAGES = {
   default: `${PRODUCTION_DOMAIN}/src/assets/images/scooter_motorcycle_recycling_1796712366196.jpg`,
@@ -91,6 +104,8 @@ export function getAll30PublishedBlogArticles(): ReusableBlogArticleSchema[] {
         'Pre-Handover Checklist for Bike Scrapping | SCRAP ROOT',
     };
 
+    const uniqueContent = UNIQUE_BLOG_CONTENT_MAP[plan.slug];
+
     const generatedArticle: ReusableBlogArticleSchema = {
       slug: plan.slug,
       pageNumber: 30 + plan.articleNumber,
@@ -102,39 +117,40 @@ export function getAll30PublishedBlogArticles(): ReusableBlogArticleSchema[] {
       readingTime: '5 min read',
       seoTitle:
         conciseBlogTitleOverrides[plan.slug] || `${plan.title} | SCRAP ROOT`,
-      seoDescription: `Complete factual guide on ${plan.title.toLowerCase()} across Delhi NCR. Free doorstep pickup, payment at pickup, kerb-weight valuation & 100% No-Misuse Commitment.`,
+      seoDescription: normalizeMetaDescription(
+        uniqueContent?.seoDescription ||
+          `Practical guide on ${plan.title.toLowerCase()} in Delhi NCR. Free doorstep pickup, on-the-spot payment, fair valuation & 100% No-Misuse Commitment.`
+      ),
       canonicalPath: `/blog/${plan.slug}`,
-      h1: `${plan.title}: Complete Delhi NCR Two-Wheeler Owner Guide`,
-      excerpt: `Detailed guide covering ${plan.targetKeyword.toLowerCase()} for bike and scooty owners in Delhi, Noida, Greater Noida, Gurugram, Ghaziabad, and Faridabad—backed by SCRAP ROOT's 100% No-Misuse Commitment.`,
-      hinglishTakeaway: `Aasaan Samajh: ${plan.title} ke liye SCRAP ROOT (E-114, Mayapuri, New Delhi) aapko free doorstep pickup, spot par UPI/bank payment, written Vehicle Handover record, aur 100% No-Misuse guarantee deta hai—koi bhi part ya tyre resell nahi hota.`,
+      h1: `${plan.title}: Delhi NCR Two-Wheeler Guide`,
+      excerpt:
+        uniqueContent?.excerpt ||
+        `Practical guide covering ${plan.targetKeyword.toLowerCase()} for bike and scooty owners across Delhi NCR with SCRAP ROOT.`,
+      hinglishTakeaway: `Aasaan Samajh: ${plan.title} ke liye SCRAP ROOT (E-114, Mayapuri, New Delhi) free doorstep pickup, spot par UPI/bank payment, written handover record, aur 100% No-Misuse guarantee deta hai.`,
       heroImage: heroImg,
       imageAlt: `${plan.title} — SCRAP ROOT Delhi NCR two-wheeler scrapping guide`,
       toc: plan.h2Outline.map((heading, idx) => ({
         id: `section-${idx + 1}`,
         title: heading,
       })),
-      sections: plan.h2Outline.map((heading, idx) => ({
-        id: `section-${idx + 1}`,
-        heading,
-        paragraphs: [
-          `When evaluating ${plan.targetKeyword.toLowerCase()} in Delhi NCR, two-wheeler owners must balance convenience, transparent material valuation, and permanent legal protection. Operating from our verifiable headquarters at E-114, Mayapuri, New Delhi, SCRAP ROOT ensures every retired bike, scooty, scooter, and motorcycle is handled through a documented doorstep workflow.`,
-          `Unlike informal roadside scrap buyers who frequently strip engines or resell worn parts without updating official Vahan registration records, SCRAP ROOT enforces a strict 100% No-Misuse Commitment: we do not resell vehicle parts — not even tyres. Every two-wheeler undergoes fluid depollution and permanent chassis cutting for raw metal recovery.`,
-        ],
-        bullets: [
-          'Free doorstep pickup across confirmed zones in Delhi, Noida, Greater Noida, Ghaziabad, Gurugram, and Faridabad.',
-          'Transparent kerb-weight valuation based on steel frame, cast-aluminium engine block, and component completeness.',
-          'Instant UPI or bank transfer settlement at your doorstep before the two-wheeler is loaded.',
-          'Signed Vehicle Handover Acknowledgement recording stamped chassis and engine serial numbers.',
-        ],
-      })),
-      faqs: [
+      sections: plan.h2Outline.map((heading, idx) => {
+        const customSection = uniqueContent?.sectionBodies[idx];
+        return {
+          id: `section-${idx + 1}`,
+          heading,
+          paragraphs: customSection?.paragraphs || [
+            `For ${plan.targetKeyword.toLowerCase()} in Delhi NCR, confirm vehicle ownership documents, review weight-based material valuation upfront, and arrange free doorstep pickup directly from E-114, Mayapuri, New Delhi.`,
+          ],
+          bullets: customSection?.bullets || [
+            'Free doorstep pickup across Delhi, Najafgarh, Dwarka, Uttam Nagar, Mayapuri, Noida, Greater Noida, Gurugram, Ghaziabad & Faridabad.',
+            'Instant UPI or bank payment at pickup with signed Vehicle Handover Acknowledgement.',
+          ],
+        };
+      }),
+      faqs: uniqueContent?.faqs || [
         {
-          q: `How do I book free doorstep pickup for ${plan.targetKeyword.toLowerCase()}?`,
-          a: 'Simply enter your Vehicle Name, 10-digit Mobile Number, Your Name, and Location/City in our 4-field estimate card on this page. Our valuation desk will confirm your offer and schedule a doorstep pickup slot.',
-        },
-        {
-          q: 'Will any parts or tyres from my two-wheeler be resold?',
-          a: 'Never. Under SCRAP ROOT’s 100% No-Misuse Commitment, we do not resell vehicle parts — not even tyres. Your vehicle is permanently dismantled for raw material recycling.',
+          q: `How do I request free pickup for ${plan.targetKeyword.toLowerCase()}?`,
+          a: 'Submit your Vehicle Name, Mobile Number, Name, and City in our 4-field estimate form or message +91 85069 25495 on WhatsApp for a fast offer and doorstep pickup slot.',
         },
       ],
       relatedServicePage:
@@ -188,6 +204,8 @@ export type GA4StandardEventName =
   | 'click_whatsapp'
   | 'click_phone'
   | 'vehicle_category_selection'
+  | 'vehicle_selector_use'
+  | 'location_select'
   | 'pickup_booking';
 
 export type GA4EventName = GA4StandardEventName;
@@ -244,11 +262,43 @@ export function trackGA4Event(
     firedDedupeSignatures.add(signature);
   }
 
-  // Strictly sanitize parameters — never allow 10-digit phone numbers or person names
+  // Strict allowlist of non-PII analytics parameter keys — blocks phone, name, RC, email, WhatsApp text
+  const ALLOWED_GA4_PARAM_KEYS = new Set([
+    'page_path',
+    'source_component',
+    'form_id',
+    'vehicle_category',
+    'vehicle_brand',
+    'vehicle_model',
+    'vehicle_year',
+    'city_region',
+    'city',
+    'active_page',
+    'cta_location',
+    'cta_type',
+    'interaction_type',
+    'step_name',
+    'channel',
+    'lead_source',
+    'brand',
+    'model',
+    'variant',
+    'year',
+    'area',
+  ]);
+
   const sanitizedParams: Record<string, string> = {};
   for (const [key, val] of Object.entries(params)) {
     if (val === undefined || key === 'dedupeWindowMs') continue;
-    sanitizedParams[key] = String(val).replace(/\d{6,}/g, '[REDACTED]');
+    if (!ALLOWED_GA4_PARAM_KEYS.has(key)) continue;
+    // Strip Indian phone numbers (6+ digits / +91), emails, and Indian vehicle RC plates (e.g. DL4SAB1234)
+    const scrubbed = String(val)
+      .replace(/\+?91[\s-]?\d{5}[\s-]?\d{5}/g, '[REDACTED]')
+      .replace(/\b\d{6,}\b/g, '[REDACTED]')
+      .replace(/\b[A-Z]{2}\s?-?\d{1,2}\s?-?[A-Z]{1,3}\s?-?\d{3,4}\b/gi, '[REDACTED_RC]')
+      .replace(/[^\s@]+@[^\s@]+\.[^\s@]+/g, '[REDACTED_EMAIL]')
+      .slice(0, 120);
+    sanitizedParams[key] = scrubbed;
   }
   if (!sanitizedParams.page_path) {
     sanitizedParams.page_path = typeof window !== 'undefined' ? window.location.pathname : '/';
@@ -265,7 +315,7 @@ export function trackGA4Event(
 
   try {
     const existing = getGA4EventLogs();
-    localStorage.setItem(GA4_LOG_STORAGE_KEY, JSON.stringify([record, ...existing].slice(0, 35)));
+    localStorage.setItem(GA4_LOG_STORAGE_KEY, JSON.stringify([record, ...existing].slice(0, 250)));
   } catch {
     // ignore
   }
@@ -292,6 +342,7 @@ export interface MasterUrlInventoryRecord {
   group:
     | '30 Core & Location Pages'
     | '23 Model-Specific Pages'
+    | 'All-India Vehicle Catalogue & Priority Models'
     | '30 Editorial Blog Articles'
     | '7 Regulatory Guides'
     | 'Supporting Indexable Pages'
@@ -368,7 +419,7 @@ export function buildCompleteUrlInventory(): MasterUrlInventoryRecord[] {
       inSitemap: true,
       lastmod: '2026-12-08',
       schemaTypes: isCity
-        ? ['Organization', 'LocalBusiness', 'Service', 'BreadcrumbList', 'FAQPage']
+        ? ['Organization', 'LocalBusiness', 'Service', 'BreadcrumbList']
         : ['Organization', 'WebSite', 'WebPage', 'Service', 'BreadcrumbList'],
       internalLinksOut: 18,
       internalLinksIn: 14,
@@ -387,18 +438,65 @@ export function buildCompleteUrlInventory(): MasterUrlInventoryRecord[] {
       robotsMeta: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
       seoTitle: model.seoTitle,
       metaDescription: model.metaDescription,
-      h1: `${model.modelName} Scrapping & Kerb-Weight Valuation Guide in Delhi NCR`,
+      h1: model.primaryTransactionalPath
+        ? `${model.modelName} — Kerb Weight, Metal Recovery & Scrap Valuation Guide`
+        : `${model.modelName} Scrapping & Kerb-Weight Valuation Guide in Delhi NCR`,
       ogImage:
         model.category === 'Scooty'
           ? BRANDED_OG_IMAGES.scootyScrapping
           : BRANDED_OG_IMAGES.modelGuides,
       ogType: 'article',
-      primaryIntent: `${model.targetKeyword} (Model Valuation & Pickup)`,
+      primaryIntent: model.primaryTransactionalPath
+        ? `${model.targetKeyword} (Educational Valuation Guide — links to ${model.primaryTransactionalPath})`
+        : `${model.targetKeyword} (Standalone Model Valuation & Pickup)`,
       inSitemap: true,
-      lastmod: '2026-12-08',
-      schemaTypes: ['Organization', 'Service', 'BreadcrumbList', 'FAQPage'],
+      lastmod: '2026-12-14',
+      schemaTypes: ['Organization', 'Service', 'BreadcrumbList'],
       internalLinksOut: 12,
       internalLinksIn: 8,
+    });
+  }
+
+  // 2B. All-India Vehicle Catalogue (/bike-scooty-models) & 12 Priority Model Detail Pages
+  rawRecords.push({
+    group: 'All-India Vehicle Catalogue & Priority Models',
+    path: '/bike-scooty-models',
+    canonicalUrl: `${PRODUCTION_DOMAIN}/bike-scooty-models`,
+    httpStatus: 200,
+    isIndexable: true,
+    robotsMeta: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
+    seoTitle: PAGE_SEO_REGISTRY['bike-scooty-models'].title,
+    metaDescription: PAGE_SEO_REGISTRY['bike-scooty-models'].description,
+    h1: 'All India Bike & Scooty Scrap Catalogue (2009–2021) – Search Your Model',
+    ogImage: BRANDED_OG_IMAGES.models,
+    ogType: 'website',
+    primaryIntent: 'Search Indian bike & scooty models (2009–2021) for scrap valuation & pickup',
+    inSitemap: true,
+    lastmod: '2026-12-14',
+    schemaTypes: ['Organization', 'LocalBusiness', 'WebPage', 'BreadcrumbList', 'ItemList'],
+    internalLinksOut: 24,
+    internalLinksIn: 16,
+  });
+
+  for (const pm of PRIORITY_MODEL_DETAIL_PAGES) {
+    rawRecords.push({
+      group: 'All-India Vehicle Catalogue & Priority Models',
+      path: pm.path,
+      canonicalUrl: `${PRODUCTION_DOMAIN}${pm.path}`,
+      httpStatus: 200,
+      isIndexable: true,
+      robotsMeta: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
+      seoTitle: pm.seoTitle,
+      metaDescription: pm.metaDescription,
+      h1: pm.h1,
+      ogImage: `${PRODUCTION_DOMAIN}${pm.heroImage}`,
+      ogType: 'article',
+      primaryIntent: `${pm.modelName} scrap dealer Delhi NCR (Model Detail & Quote)`,
+      inSitemap: true,
+      lastmod: '2026-12-14',
+      schemaTypes: ['Organization', 'LocalBusiness', 'Service', 'BreadcrumbList'],
+      internalLinksOut: 14,
+      internalLinksIn: 10,
     });
   }
 
@@ -419,7 +517,7 @@ export function buildCompleteUrlInventory(): MasterUrlInventoryRecord[] {
       primaryIntent: `${art.title} (Informational & Commercial)`,
       inSitemap: true,
       lastmod: '2026-12-08',
-      schemaTypes: ['Organization', 'BlogPosting', 'Article', 'BreadcrumbList', 'FAQPage'],
+      schemaTypes: ['Organization', 'BlogPosting', 'Article', 'BreadcrumbList'],
       internalLinksOut: 11,
       internalLinksIn: 7,
     });
@@ -442,7 +540,7 @@ export function buildCompleteUrlInventory(): MasterUrlInventoryRecord[] {
       primaryIntent: `${guide.shortTitle} (Regulatory & Compliance Guide)`,
       inSitemap: true,
       lastmod: '2026-12-08',
-      schemaTypes: ['Organization', 'Article', 'BreadcrumbList', 'FAQPage'],
+      schemaTypes: ['Organization', 'Article', 'BreadcrumbList'],
       internalLinksOut: 14,
       internalLinksIn: 12,
     });
@@ -482,7 +580,30 @@ export function buildCompleteUrlInventory(): MasterUrlInventoryRecord[] {
     });
   }
 
-  // 6. Internal / Protected Noindex Pages (/seo-audit-report & /404)
+  // 5.5. Phase 2 Brand-Wise SEO Landing Pages (/brands/* — 7 Major Indian Manufacturers)
+  for (const brandPage of BRAND_SEO_PAGES) {
+    rawRecords.push({
+      group: 'All-India Vehicle Catalogue & Priority Models',
+      path: brandPage.path,
+      canonicalUrl: `${PRODUCTION_DOMAIN}${brandPage.path}`,
+      httpStatus: 200,
+      isIndexable: true,
+      robotsMeta: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
+      seoTitle: brandPage.seoTitle,
+      metaDescription: brandPage.metaDescription,
+      h1: brandPage.h1,
+      ogImage: BRANDED_OG_IMAGES.models,
+      ogType: 'website',
+      primaryIntent: `${brandPage.displayName} bike & scooty scrapping hub in Delhi NCR (2009–2021)`,
+      inSitemap: true,
+      lastmod: '2026-12-14',
+      schemaTypes: ['Organization', 'LocalBusiness', 'Service', 'ItemList', 'BreadcrumbList'],
+      internalLinksOut: 18,
+      internalLinksIn: 12,
+    });
+  }
+
+  // 6. Internal / Protected Noindex Pages (/seo-audit-report & /404) — EXCLUDED FROM SITEMAP & INDEX
   rawRecords.push({
     group: 'Internal / Noindex Pages',
     path: '/seo-audit-report',
@@ -492,15 +613,15 @@ export function buildCompleteUrlInventory(): MasterUrlInventoryRecord[] {
     robotsMeta: 'noindex, nofollow',
     seoTitle: PAGE_SEO_REGISTRY['seo-audit-report'].title,
     metaDescription: PAGE_SEO_REGISTRY['seo-audit-report'].description,
-    h1: 'FINAL GOOGLE SEO, INDEXING & DIGITAL GROWTH ENGINE AUDIT REPORT',
+    h1: 'SCRAP ROOT Technical SEO Audit & Growth Engine Report',
     ogImage: BRANDED_OG_IMAGES.default,
     ogType: 'website',
     primaryIntent: 'Internal Technical SEO Audit & QA Report (Excluded from Public Index)',
-    inSitemap: true,
-    lastmod: '2026-12-08',
+    inSitemap: false,
+    lastmod: '2026-12-14',
     schemaTypes: ['WebPage'],
-    internalLinksOut: 94,
-    internalLinksIn: 1,
+    internalLinksOut: 98,
+    internalLinksIn: 0,
   });
 
   rawRecords.push({
@@ -516,22 +637,28 @@ export function buildCompleteUrlInventory(): MasterUrlInventoryRecord[] {
     ogImage: BRANDED_OG_IMAGES.default,
     ogType: 'website',
     primaryIntent: '404 Error Recovery Page (Excluded from Sitemap & Index)',
-    inSitemap: true,
-    lastmod: '2026-12-08',
+    inSitemap: false,
+    lastmod: '2026-12-14',
     schemaTypes: ['WebPage'],
     internalLinksOut: 30,
     internalLinksIn: 0,
   });
 
-  // Verify Title and Meta Description Uniqueness across all 100 URLs
+  // Normalize meta descriptions to <= 158 chars (preserving exact user-specified homepage meta description)
+  const normalizedRecords = rawRecords.map((r) => ({
+    ...r,
+    metaDescription:
+      r.path === '/' ? r.metaDescription.trim() : normalizeMetaDescription(r.metaDescription, 158),
+  }));
+
   const titleCounts = new Map<string, number>();
   const descCounts = new Map<string, number>();
-  for (const r of rawRecords) {
+  for (const r of normalizedRecords) {
     titleCounts.set(r.seoTitle, (titleCounts.get(r.seoTitle) || 0) + 1);
     descCounts.set(r.metaDescription, (descCounts.get(r.metaDescription) || 0) + 1);
   }
 
-  return rawRecords.map((r, idx) => {
+  return normalizedRecords.map((r, idx) => {
     const isTitleUnique = (titleCounts.get(r.seoTitle) || 0) === 1;
     const isDescUnique = (descCounts.get(r.metaDescription) || 0) === 1;
     const uniqueTitleCheck = isTitleUnique ? 'PASS' : 'FAIL';
@@ -577,7 +704,10 @@ export function findInventoryRecordByPath(pathname: string): MasterUrlInventoryR
 }
 
 export function generateSitemapXmlFromInventory(): string {
-  const sitemapRecords = COMPLETE_URL_INVENTORY;
+  // Strict Google Sitemap Compliance: HTTPS, canonical https://scraproot.com/, HTTP 200, indexable only (98 URLs)
+  const sitemapRecords = COMPLETE_URL_INVENTORY.filter(
+    (item) => item.inSitemap && item.isIndexable && item.httpStatus === 200
+  );
 
   const lines: string[] = [
     '<?xml version="1.0" encoding="UTF-8"?>',
@@ -688,48 +818,48 @@ export const PHASE_14_STATUS_MATRIX: FinalDeliverableStatusRow[] = [
     deliverable: 'Connected Schema.org @graph with Stable @id Entity References',
     status: 'VERIFIED',
     evidenceOrAction:
-      'Connected JSON-LD @graph linking https://scraproot.in/#organization, https://scraproot.in/#localbusiness (E-114 Mayapuri, New Delhi 110064), https://scraproot.in/#website, Service, BreadcrumbList, BlogPosting, and eligible FAQPage schemas. Zero fake AggregateRating markup.',
+      'Connected JSON-LD @graph linking https://scraproot.com/#organization, https://scraproot.com/#localbusiness (E-114 Mayapuri, New Delhi, +91-85069-25495), https://scraproot.com/#website, Service, ItemList, BreadcrumbList, Article, and BlogPosting schemas. Visible FAQs preserved without deprecated FAQPage rich-result markup or fake AggregateRating.',
   },
   {
     phase: 'Phase 6',
-    deliverable: 'Delhi NCR Local SEO Pages (11 Core Regions & Neighbourhoods)',
+    deliverable: 'Delhi NCR Local SEO Pages (10 Confirmed Hubs & Locality Pages)',
     status: 'VERIFIED',
     evidenceOrAction:
-      'Dedicated local pages for Delhi, Noida, Greater Noida, Ghaziabad, Gurugram, Faridabad, Dwarka, Najafgarh, Uttam Nagar, Mayapuri (E-114 HQ), and Indirapuram with genuine pickup logistics and zero fake branch addresses.',
+      'Dedicated local pages for Delhi, Najafgarh, Dwarka, Uttam Nagar, Mayapuri (E-114 HQ), Noida, Greater Noida, Gurugram, Ghaziabad, Faridabad, and Indirapuram with genuine pickup logistics and zero fake branch addresses.',
   },
   {
     phase: 'Phase 7',
     deliverable: 'GA4 & Meta Pixel Conversion Tracking (Deduplicated & PII-Safe)',
     status: 'IMPLEMENTED',
     evidenceOrAction:
-      'Tracks page_view, generate_lead, form_start, form_submit, click_whatsapp, click_phone, vehicle_category_selection, and pickup_booking with 15-second session deduplication and strict PII stripping (never sends mobile numbers or customer names).',
+      'Tracks click_whatsapp, click_phone, vehicle_selector_use, location_select, form_start/form_submit, and pickup_booking/generate_lead with 15-second session deduplication, strict parameter allowlisting, and automated scrubbing of phone numbers, customer names, WhatsApp text, emails, and RC numbers.',
   },
   {
     phase: 'Phase 10 & 12',
-    deliverable: 'Core Web Vitals Optimization, Static Route Prerendering & cPanel .htaccess',
+    deliverable: 'Core Web Vitals Optimization, Full Semantic Static HTML Prerendering & True 404s',
     status: 'VERIFIED',
     evidenceOrAction:
-      'Production build prerenders static index.html files for all 98+ routes in dist/, preloads hero image for LCP < 2.5s, enforces explicit image dimensions for CLS < 0.1, and provides cPanel .htaccess with HTTPS, 301 redirects, and Gzip/Brotli cache headers.',
+      'Production build prerenders full semantic HTML + route-specific JSON-LD for all 120 indexable routes in dist/ plus dist/404.html, code-splits heavy views with React.lazy(), preloads LCP hero image, and adds immutable asset Cache-Control headers.',
   },
   {
     phase: 'Phase 3 & 9',
     deliverable: 'Google Search Console DNS TXT Ownership Verification & Sitemap Submission',
     status: 'PENDING',
     evidenceOrAction:
-      'Requires domain owner access to cPanel DNS Zone Editor and Google Search Console / Bing Webmaster Tools accounts to add DNS TXT record and submit https://scraproot.in/sitemap.xml.',
+      'Requires domain owner access to DNS Zone Editor and Google Search Console / Bing Webmaster Tools accounts to verify scraproot.com and submit https://scraproot.com/sitemap.xml.',
   },
   {
     phase: 'Phase 6 & 8',
     deliverable: 'Live Google Business Profile Claim & Optional Production GA4 / Meta Pixel IDs',
     status: 'PENDING',
     evidenceOrAction:
-      'Requires business owner to claim GBP at E-114, Mayapuri, New Delhi, upload real facility/pickup van photos, and add live GA4 Measurement ID / Meta Pixel ID when running paid campaigns.',
+      'Requires business owner to claim GBP at E-114, Mayapuri, New Delhi, upload real facility/pickup van photos, and set VITE_GA_ID / VITE_GSC_VERIFICATION_CODE in production environment.',
   },
   {
     phase: 'Phase 3 & 10',
-    deliverable: 'Live Google Index Confirmation & Field CrUX PageSpeed Measurement on scraproot.in',
+    deliverable: 'Live Google Index Confirmation & Field CrUX PageSpeed Measurement on scraproot.com',
     status: 'NOT VERIFIED',
     evidenceOrAction:
-      'In accordance with strict truth rules, we do not claim Google has indexed URLs or report live CrUX field scores until DNS verification and Search Console URL Inspection are completed on the live production domain.',
+      'In accordance with strict truth rules, we do not claim Google has indexed URLs or report live CrUX field scores until DNS verification and Search Console URL Inspection are completed on https://scraproot.com/.',
   },
 ];

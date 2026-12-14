@@ -8,9 +8,9 @@
 
 ## 1. Assumptions & Placeholders to Fill Before Launch
 
-1. **Contact & Profile Placeholders (`.env` / Owner Settings Modal):** Replace `[PHONE]`, `[WHATSAPP NUMBER IN INTERNATIONAL FORMAT, e.g. 91XXXXXXXXXX]`, `[EMAIL]`, `[HOURS]`, and `[GBP LINK]` in `.env` (or via the in-app **Owner Settings** modal persisted in `localStorage`).
+1. **Contact & Profile Environment Variables (`.env`):** Configure phone, WhatsApp, email, business hours, and Google Business Profile URL via `.env` (see `.env.example`).
 2. **Confirmed Service Areas (`VITE_CONFIRMED_SERVICE_AREAS`):** By default, service areas are presented with the explicit operational note *"Delhi NCR, subject to pickup availability"* from the single verified address at **E-114, Mayapuri, New Delhi, India**, with zero fake branch offices.
-3. **Search Console & GA4 Verification (`index.html` & `.env`):** Replace `[GSC_VERIFICATION_CODE]` and `[GA_ID]` with your real Google Search Console HTML verification token and GA4 Measurement ID (`G-XXXXXXXXXX`).
+3. **Search Console & GA4 Verification (`.env`):** Set `VITE_GSC_VERIFICATION_CODE` and `VITE_GA_ID` in your hosting environment variables when ready; when unset, both tags are omitted completely from built HTML.
 4. **Default Social Sharing Image (`/og-image.jpg`):** Update or replace `/src/assets/images/scooter_motorcycle_recycling_1796712366196.jpg` (or place your branded `1200x630` photo at `/public/og-image.jpg`) with real on-site Mayapuri facility and pickup vehicle photographs.
 5. **Pickup Request Endpoint & Verified Reviews Array:** Connect `VITE_LEAD_ENDPOINT_URL` to your production CRM/webhook when ready, and populate verified customer reviews only after real completed pickups (the app never invents or auto-publishes fake reviews or `aggregateRating` schema).
 
@@ -88,18 +88,18 @@ During `npm run build`, the custom `scrap-root-100-route-seo-prerenderer` plugin
 ## 4. Post-Launch SEO Checklist
 
 1. **Google Search Console Verification & Sitemap Submission**
-   - Verify domain ownership of `scraproot.in` via DNS TXT record (or replace `[GSC_VERIFICATION_CODE]` in `index.html`).
-   - Submit `https://scraproot.in/sitemap.xml` in Search Console → **Sitemaps**.
-   - Use the **URL Inspection** tool on `/`, `/sell-scrap-bike`, `/sell-scrap-scooty`, `/delhi`, `/noida`, `/ghaziabad`, `/gurugram`, and `/faridabad` to request priority indexing.
+   - Verify domain ownership of `scraproot.com` via DNS TXT record (or set `VITE_GSC_VERIFICATION_CODE` in `.env`).
+   - Submit `https://scraproot.com/sitemap.xml` in Search Console → **Sitemaps**.
+   - Use the **URL Inspection** tool on `/`, `/bike-scooty-models`, `/locations/bike-scrap-dealer-delhi`, `/locations/scooty-scrap-dealer-delhi`, `/locations/bike-scrapping-noida`, `/locations/bike-scrapping-ghaziabad`, `/locations/bike-scrapping-gurugram`, and `/locations/faridabad-scrapping` to request priority indexing.
 2. **Google Business Profile (Exact NAP Alignment)**
    - Ensure your Google Business Profile matches the exact website NAP:
      - **Name:** `SCRAP ROOT`
-     - **Address:** `E-114, Mayapuri, New Delhi, Delhi 110064`
-     - **Phone:** Your verified phone number
+     - **Address:** `E-114, Mayapuri, New Delhi, Delhi`
+     - **Phone:** `+91 85069 25495`
      - **Primary Category:** `Recycling Center`
    - Do not create duplicate branch listings for cities where you only provide doorstep pickup.
 3. **Bing Webmaster Tools**
-   - Import your verified property from Google Search Console into Bing Webmaster Tools and submit `https://scraproot.in/sitemap.xml`.
+   - Import your verified property from Google Search Console into Bing Webmaster Tools and submit `https://scraproot.com/sitemap.xml`.
 4. **Google Maps Listing Photos**
    - Upload authentic, geo-tagged photos of the **E-114, Mayapuri** facility, pickup vehicles, weighing scale, and handover documentation process.
 5. **Honest Review Request Process for Real Customers**

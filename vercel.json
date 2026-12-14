@@ -28,6 +28,24 @@
       ]
     },
     {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/src/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
       "source": "/(seo-audit-report|404)",
       "headers": [
         {
@@ -38,6 +56,39 @@
     }
   ],
   "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.scraproot.com"
+        }
+      ],
+      "destination": "https://scraproot.com/:path*",
+      "statusCode": 301
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "scraproot.in"
+        }
+      ],
+      "destination": "https://scraproot.com/:path*",
+      "statusCode": 301
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.scraproot.in"
+        }
+      ],
+      "destination": "https://scraproot.com/:path*",
+      "statusCode": 301
+    },
     {
       "source": "/bike-scrapping",
       "destination": "/services/bike-scrapping",
@@ -72,12 +123,96 @@
       "source": "/journal",
       "destination": "/blog",
       "statusCode": 301
-    }
-  ],
-  "rewrites": [
+    },
     {
-      "source": "/((?!api/|sitemap\\.xml|robots\\.txt).*)",
-      "destination": "/index.html"
+      "source": "/delhi",
+      "destination": "/locations/bike-scrap-dealer-delhi",
+      "statusCode": 301
+    },
+    {
+      "source": "/noida",
+      "destination": "/locations/bike-scrapping-noida",
+      "statusCode": 301
+    },
+    {
+      "source": "/ghaziabad",
+      "destination": "/locations/bike-scrapping-ghaziabad",
+      "statusCode": 301
+    },
+    {
+      "source": "/gurugram",
+      "destination": "/locations/bike-scrapping-gurugram",
+      "statusCode": 301
+    },
+    {
+      "source": "/faridabad",
+      "destination": "/locations/faridabad-scrapping",
+      "statusCode": 301
+    },
+    {
+      "source": "/price-guide",
+      "destination": "/guides/bike-scrap-price-guide",
+      "statusCode": 301
+    },
+    {
+      "source": "/documents",
+      "destination": "/guides/two-wheeler-scrapping-document-checklist",
+      "statusCode": 301
+    },
+    {
+      "source": "/terms",
+      "destination": "/terms-and-conditions",
+      "statusCode": 301
+    },
+    {
+      "source": "/responsible-recycling",
+      "destination": "/no-misuse-commitment",
+      "statusCode": 301
+    },
+    {
+      "source": "/scrap-bike-delhi",
+      "destination": "/locations/bike-scrap-dealer-delhi",
+      "statusCode": 301
+    },
+    {
+      "source": "/scrap-scooty-delhi",
+      "destination": "/locations/scooty-scrap-dealer-delhi",
+      "statusCode": 301
+    },
+    {
+      "source": "/scrapping-certificate",
+      "destination": "/certificate-video-proof",
+      "statusCode": 301
+    },
+    {
+      "source": "/documents-required",
+      "destination": "/guides/two-wheeler-scrapping-document-checklist",
+      "statusCode": 301
+    },
+    {
+      "source": "/scrap-price-guide",
+      "destination": "/guides/bike-scrap-price-guide",
+      "statusCode": 301
+    },
+    {
+      "source": "/areas-we-serve",
+      "destination": "/service-areas",
+      "statusCode": 301
+    },
+    {
+      "source": "/faq",
+      "destination": "/faqs",
+      "statusCode": 301
+    },
+    {
+      "source": "/gurgaon",
+      "destination": "/locations/bike-scrapping-gurugram",
+      "statusCode": 301
+    },
+    {
+      "source": "/bike-scrapping/yamaha-fz-s",
+      "destination": "/bike-scrapping/yamaha-fzs",
+      "statusCode": 301
     }
   ]
 }

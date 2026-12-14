@@ -11,6 +11,9 @@ export type PageId =
   | 'bike-scrap-price-guide'
   | 'scooty-scrap-price-guide'
   | 'model-guides'
+  | 'bike-scooty-models'
+  | 'priority-model-detail'
+  | 'brand-seo-page'
   | 'customer-reviews'
   | 'how-it-works'
   | 'no-misuse-commitment'
@@ -53,9 +56,9 @@ export const PAGE_SEO_REGISTRY: Record<PageId, PageSeoMeta> = {
   home: {
     id: 'home',
     label: 'Home',
-    title: 'SCRAP ROOT | Bike & Scooty Scrapping in Delhi NCR',
+    title: 'Old Bike & Scooty Scrap Dealer in Delhi NCR | Free Pickup – SCRAP ROOT',
     description:
-      'Scrap your old bike, scooty, scooter, or motorcycle in Delhi NCR with complete peace of mind. Free doorstep pickup, payment at pickup, transparent valuation & 100% No-Misuse Commitment.',
+      'Sell your old bike or scooty for scrap in Delhi NCR. Free pickup, on-the-spot payment and scrapping certificate support. Call or WhatsApp for a quote.',
     canonicalPath: '/',
   },
   about: {
@@ -277,7 +280,7 @@ export const PAGE_SEO_REGISTRY: Record<PageId, PageSeoMeta> = {
   'privacy-policy': {
     id: 'privacy-policy',
     label: 'Privacy Policy',
-    title: 'Privacy Policy | SCRAP ROOT',
+    title: 'Privacy Policy & Data Protection | SCRAP ROOT',
     description:
       'Learn how SCRAP ROOT protects your personal contact and two-wheeler enquiry information with strict data privacy standards.',
     canonicalPath: '/privacy-policy',
@@ -288,7 +291,7 @@ export const PAGE_SEO_REGISTRY: Record<PageId, PageSeoMeta> = {
     label: 'Terms and Conditions',
     title: 'Terms and Conditions | SCRAP ROOT',
     description:
-      'Review the terms and conditions governing two-wheeler scrapping enquiries, ownership verification, mutual valuation agreement, and handover documentation at SCRAP ROOT.',
+      'Review SCRAP ROOT terms for two-wheeler scrapping enquiries, ownership verification, mutual valuation agreement, and handover records.',
     canonicalPath: '/terms-and-conditions',
     parentPage: 'home',
   },
@@ -345,6 +348,33 @@ export const PAGE_SEO_REGISTRY: Record<PageId, PageSeoMeta> = {
       'Model-by-model two-wheeler scrapping eligibility, kerb-weight valuation factors, and document checklists for Honda, TVS, Hero, Bajaj, Suzuki, Yamaha & Royal Enfield in Delhi NCR.',
     canonicalPath: '/models',
     parentPage: 'services',
+  },
+  'bike-scooty-models': {
+    id: 'bike-scooty-models',
+    label: 'Bike & Scooty Models (2009–2021)',
+    title: 'All India Bike & Scooty Scrap Catalogue (2009–2021) | SCRAP ROOT',
+    description:
+      'Search 17 Indian two-wheeler brands and 115+ bike & scooty models (2009–2021) for free doorstep scrap pickup and on-the-spot payment in Delhi NCR.',
+    canonicalPath: '/bike-scooty-models',
+    parentPage: 'home',
+  },
+  'priority-model-detail': {
+    id: 'priority-model-detail',
+    label: 'Model Scrapping Guide',
+    title: 'Two-Wheeler Model Scrap Guide Delhi NCR | SCRAP ROOT',
+    description:
+      'Dedicated two-wheeler model scrapping guide with variant year coverage, chassis identification, free pickup & on-the-spot payment in Delhi NCR.',
+    canonicalPath: '/bike-scooty-models',
+    parentPage: 'bike-scooty-models',
+  },
+  'brand-seo-page': {
+    id: 'brand-seo-page',
+    label: 'Brand Scrapping Hub',
+    title: 'Two-Wheeler Brand Scrap Dealer Delhi NCR | SCRAP ROOT',
+    description:
+      'Brand-wise bike and scooty scrapping in Delhi NCR for Hero, Honda, Bajaj, TVS, Yamaha, Suzuki & Royal Enfield with free doorstep pickup.',
+    canonicalPath: '/bike-scooty-models',
+    parentPage: 'bike-scooty-models',
   },
   'customer-reviews': {
     id: 'customer-reviews',

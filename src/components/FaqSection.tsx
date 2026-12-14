@@ -59,22 +59,8 @@ export const FaqSection: React.FC<FaqSectionProps> = ({
     return filteredFaqs;
   }, [compact, showAllInCompact, searchQuery, selectedCategory, filteredFaqs]);
 
-  // FAQPage JSON-LD schema strictly for visible FAQs
-  const visibleFaqSchema = useMemo(() => {
-    if (displayedFaqs.length === 0) return null;
-    return {
-      '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      mainEntity: displayedFaqs.map((f) => ({
-        '@type': 'Question',
-        name: f.question,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: f.answer,
-        },
-      })),
-    };
-  }, [displayedFaqs]);
+  // Visible FAQ accordion is preserved for users and semantic HTML crawlability;
+  // FAQPage JSON-LD is omitted because Google no longer displays FAQ rich results for commercial sites.
 
   return (
     <section
@@ -88,13 +74,6 @@ export const FaqSection: React.FC<FaqSectionProps> = ({
       } bg-[#F5F2E9] border-b border-[#D9E2D9]`}
       aria-labelledby="smart-faq-heading"
     >
-      {visibleFaqSchema && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(visibleFaqSchema) }}
-        />
-      )}
-
       <div className="max-w-5xl mx-auto px-4 sm:px-6">
         {/* Heading */}
         <div className="max-w-3xl mb-6">

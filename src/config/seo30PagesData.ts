@@ -1382,7 +1382,7 @@ export const SEO_30_PAGES_MANIFEST: CanonicalPageAuditItem[] = [
     pageGroup: 'Core & Services',
     pageIdOrRoute: 'home',
     canonicalPath: '/',
-    fullCanonicalUrl: 'https://scraproot.in/',
+    fullCanonicalUrl: 'https://scraproot.com/',
     targetKeyword: 'Two-wheeler bike & scooty scrapping Delhi NCR',
     seoTitle: 'SCRAP ROOT | Bike & Scooty Scrapping in Delhi NCR',
     metaDescription:
@@ -1399,7 +1399,7 @@ export const SEO_30_PAGES_MANIFEST: CanonicalPageAuditItem[] = [
     pageGroup: 'Core & Services',
     pageIdOrRoute: 'about',
     canonicalPath: '/about',
-    fullCanonicalUrl: 'https://scraproot.in/about',
+    fullCanonicalUrl: 'https://scraproot.com/about',
     targetKeyword: 'About SCRAP ROOT Mayapuri Delhi',
     seoTitle: 'About SCRAP ROOT | Two-Wheeler Scrapping in Delhi NCR',
     metaDescription:
@@ -1416,7 +1416,7 @@ export const SEO_30_PAGES_MANIFEST: CanonicalPageAuditItem[] = [
     pageGroup: 'Core & Services',
     pageIdOrRoute: 'bike-scrapping',
     canonicalPath: '/services/bike-scrapping',
-    fullCanonicalUrl: 'https://scraproot.in/services/bike-scrapping',
+    fullCanonicalUrl: 'https://scraproot.com/services/bike-scrapping',
     targetKeyword: 'Old bike scrapping Delhi NCR',
     seoTitle: 'Old Bike Scrapping in Delhi NCR | Free Pickup | SCRAP ROOT',
     metaDescription:
@@ -1433,7 +1433,7 @@ export const SEO_30_PAGES_MANIFEST: CanonicalPageAuditItem[] = [
     pageGroup: 'Core & Services',
     pageIdOrRoute: 'scooty-scrapping',
     canonicalPath: '/services/scooty-scrapping',
-    fullCanonicalUrl: 'https://scraproot.in/services/scooty-scrapping',
+    fullCanonicalUrl: 'https://scraproot.com/services/scooty-scrapping',
     targetKeyword: 'Scooty and scooter scrapping Delhi NCR',
     seoTitle: 'Scooty & Scooter Scrapping in Delhi NCR | SCRAP ROOT',
     metaDescription:
@@ -1450,7 +1450,7 @@ export const SEO_30_PAGES_MANIFEST: CanonicalPageAuditItem[] = [
     pageGroup: 'Core & Services',
     pageIdOrRoute: 'motorcycle-scrapping',
     canonicalPath: '/services/motorcycle-scrapping',
-    fullCanonicalUrl: 'https://scraproot.in/services/motorcycle-scrapping',
+    fullCanonicalUrl: 'https://scraproot.com/services/motorcycle-scrapping',
     targetKeyword: 'Motorcycle scrapping Delhi NCR',
     seoTitle: 'Motorcycle Scrapping in Delhi NCR | SCRAP ROOT',
     metaDescription:
@@ -1467,7 +1467,7 @@ export const SEO_30_PAGES_MANIFEST: CanonicalPageAuditItem[] = [
     pageGroup: 'Core & Services',
     pageIdOrRoute: 'how-it-works',
     canonicalPath: '/how-it-works',
-    fullCanonicalUrl: 'https://scraproot.in/how-it-works',
+    fullCanonicalUrl: 'https://scraproot.com/how-it-works',
     targetKeyword: 'How two-wheeler scrapping works',
     seoTitle: 'How Two-Wheeler Scrapping Works | 6 Steps | SCRAP ROOT',
     metaDescription:
@@ -1484,7 +1484,7 @@ export const SEO_30_PAGES_MANIFEST: CanonicalPageAuditItem[] = [
     pageGroup: 'Core & Services',
     pageIdOrRoute: 'no-misuse-commitment',
     canonicalPath: '/no-misuse-commitment',
-    fullCanonicalUrl: 'https://scraproot.in/no-misuse-commitment',
+    fullCanonicalUrl: 'https://scraproot.com/no-misuse-commitment',
     targetKeyword: '100% No-Misuse bike scrapping commitment',
     seoTitle: '100% No-Misuse Commitment | Zero Part Resale | SCRAP ROOT',
     metaDescription:
@@ -1501,7 +1501,7 @@ export const SEO_30_PAGES_MANIFEST: CanonicalPageAuditItem[] = [
     pageGroup: 'Local SEO (Delhi NCR)',
     pageIdOrRoute: 'delhi-scrapping',
     canonicalPath: '/locations/bike-scrap-dealer-delhi',
-    fullCanonicalUrl: 'https://scraproot.in/locations/bike-scrap-dealer-delhi',
+    fullCanonicalUrl: 'https://scraproot.com/locations/bike-scrap-dealer-delhi',
     targetKeyword: 'Bike scrap dealer Delhi',
     seoTitle: 'Bike Scrap Dealer in Delhi | Free Pickup | SCRAP ROOT',
     metaDescription:
@@ -1518,7 +1518,7 @@ export const SEO_30_PAGES_MANIFEST: CanonicalPageAuditItem[] = [
     pageGroup: 'Local SEO (Delhi NCR)',
     pageIdOrRoute: 'scooty-scrap-dealer-delhi',
     canonicalPath: '/locations/scooty-scrap-dealer-delhi',
-    fullCanonicalUrl: 'https://scraproot.in/locations/scooty-scrap-dealer-delhi',
+    fullCanonicalUrl: 'https://scraproot.com/locations/scooty-scrap-dealer-delhi',
     targetKeyword: 'Scooty scrap dealer Delhi',
     seoTitle: 'Scooty Scrap Dealer in Delhi | Free Pickup | SCRAP ROOT',
     metaDescription:
@@ -1535,7 +1535,7 @@ export const SEO_30_PAGES_MANIFEST: CanonicalPageAuditItem[] = [
     pageGroup: 'Local SEO (Delhi NCR)',
     pageIdOrRoute: 'mayapuri-scrapping',
     canonicalPath: '/locations/bike-scrapping-mayapuri',
-    fullCanonicalUrl: 'https://scraproot.in/locations/bike-scrapping-mayapuri',
+    fullCanonicalUrl: 'https://scraproot.com/locations/bike-scrapping-mayapuri',
     targetKeyword: 'Bike scrapping Mayapuri',
     seoTitle: 'Bike & Scooty Scrapping in Mayapuri (E-114) | SCRAP ROOT',
     metaDescription:
@@ -1552,7 +1552,7 @@ export const SEO_30_PAGES_MANIFEST: CanonicalPageAuditItem[] = [
     pageGroup: 'Local SEO (Delhi NCR)',
     pageIdOrRoute: 'dwarka-scrapping',
     canonicalPath: '/locations/bike-scrap-dealer-dwarka',
-    fullCanonicalUrl: 'https://scraproot.in/locations/bike-scrap-dealer-dwarka',
+    fullCanonicalUrl: 'https://scraproot.com/locations/bike-scrap-dealer-dwarka',
     targetKeyword: 'Bike scrap dealer Dwarka',
     seoTitle: 'Bike & Scooty Scrap Dealer in Dwarka, Delhi | SCRAP ROOT',
     metaDescription:
@@ -1569,7 +1569,7 @@ export const SEO_30_PAGES_MANIFEST: CanonicalPageAuditItem[] = [
     pageGroup: 'Local SEO (Delhi NCR)',
     pageIdOrRoute: 'najafgarh-scrapping',
     canonicalPath: '/locations/bike-scrap-dealer-najafgarh',
-    fullCanonicalUrl: 'https://scraproot.in/locations/bike-scrap-dealer-najafgarh',
+    fullCanonicalUrl: 'https://scraproot.com/locations/bike-scrap-dealer-najafgarh',
     targetKeyword: 'Bike scrap dealer Najafgarh',
     seoTitle: 'Bike & Scooty Scrap Dealer in Najafgarh | SCRAP ROOT',
     metaDescription:
@@ -1586,7 +1586,7 @@ export const SEO_30_PAGES_MANIFEST: CanonicalPageAuditItem[] = [
     pageGroup: 'Local SEO (Delhi NCR)',
     pageIdOrRoute: 'noida-scrapping',
     canonicalPath: '/locations/bike-scrapping-noida',
-    fullCanonicalUrl: 'https://scraproot.in/locations/bike-scrapping-noida',
+    fullCanonicalUrl: 'https://scraproot.com/locations/bike-scrapping-noida',
     targetKeyword: 'Bike scrapping Noida',
     seoTitle: 'Bike & Scooty Scrapping in Noida | Free Pickup | SCRAP ROOT',
     metaDescription:
@@ -1603,7 +1603,7 @@ export const SEO_30_PAGES_MANIFEST: CanonicalPageAuditItem[] = [
     pageGroup: 'Local SEO (Delhi NCR)',
     pageIdOrRoute: 'ghaziabad-scrapping',
     canonicalPath: '/locations/bike-scrapping-ghaziabad',
-    fullCanonicalUrl: 'https://scraproot.in/locations/bike-scrapping-ghaziabad',
+    fullCanonicalUrl: 'https://scraproot.com/locations/bike-scrapping-ghaziabad',
     targetKeyword: 'Bike scrapping Ghaziabad',
     seoTitle: 'Bike & Scooty Scrapping in Ghaziabad | SCRAP ROOT',
     metaDescription:
@@ -1620,7 +1620,7 @@ export const SEO_30_PAGES_MANIFEST: CanonicalPageAuditItem[] = [
     pageGroup: 'Local SEO (Delhi NCR)',
     pageIdOrRoute: 'gurugram-scrapping',
     canonicalPath: '/locations/bike-scrapping-gurugram',
-    fullCanonicalUrl: 'https://scraproot.in/locations/bike-scrapping-gurugram',
+    fullCanonicalUrl: 'https://scraproot.com/locations/bike-scrapping-gurugram',
     targetKeyword: 'Bike scrapping Gurugram',
     seoTitle: 'Bike & Scooty Scrapping in Gurugram | SCRAP ROOT',
     metaDescription:
@@ -1637,7 +1637,7 @@ export const SEO_30_PAGES_MANIFEST: CanonicalPageAuditItem[] = [
     pageGroup: 'Regulatory Guides',
     pageIdOrRoute: 'guides',
     canonicalPath: '/guides',
-    fullCanonicalUrl: 'https://scraproot.in/guides',
+    fullCanonicalUrl: 'https://scraproot.com/guides',
     targetKeyword: 'Two-wheeler scrapping guides CoD CVS RC cancellation',
     seoTitle: 'Two-Wheeler Scrapping Guides | CoD, CVS & RC | SCRAP ROOT',
     metaDescription:
@@ -1655,7 +1655,7 @@ export const SEO_30_PAGES_MANIFEST: CanonicalPageAuditItem[] = [
       pageGroup: 'Regulatory Guides',
       pageIdOrRoute: `guide:${g.slug}`,
       canonicalPath: g.canonicalPath,
-      fullCanonicalUrl: `https://scraproot.in${g.canonicalPath}`,
+      fullCanonicalUrl: `https://scraproot.com${g.canonicalPath}`,
       targetKeyword: g.shortTitle,
       seoTitle: g.seoTitle,
       metaDescription: g.seoDescription,
@@ -1672,7 +1672,7 @@ export const SEO_30_PAGES_MANIFEST: CanonicalPageAuditItem[] = [
     pageGroup: 'Blog & Resources',
     pageIdOrRoute: 'journal',
     canonicalPath: '/blog',
-    fullCanonicalUrl: 'https://scraproot.in/blog',
+    fullCanonicalUrl: 'https://scraproot.com/blog',
     targetKeyword: 'Two-wheeler bike & scooty scrapping blog Delhi NCR',
     seoTitle: 'Blog & Resources | Two-Wheeler Scrapping | SCRAP ROOT',
     metaDescription:
@@ -1690,7 +1690,7 @@ export const SEO_30_PAGES_MANIFEST: CanonicalPageAuditItem[] = [
       pageGroup: 'Blog & Resources',
       pageIdOrRoute: `blog:${b.slug}`,
       canonicalPath: b.canonicalPath,
-      fullCanonicalUrl: `https://scraproot.in${b.canonicalPath}`,
+      fullCanonicalUrl: `https://scraproot.com${b.canonicalPath}`,
       targetKeyword: b.title,
       seoTitle: b.seoTitle,
       metaDescription: b.seoDescription,
@@ -1731,4 +1731,5 @@ export const URL_REDIRECT_MAP: Record<string, string> = {
     '/guides/two-wheeler-scrapping-document-checklist',
   '/journal/vehicle-scrapping-rules-and-documents-in-india':
     '/guides/15-year-and-20-year-vehicle-rules-explained',
+  '/bike-scrapping/yamaha-fz-s': '/bike-scrapping/yamaha-fzs',
 };

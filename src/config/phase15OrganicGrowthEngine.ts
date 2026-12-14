@@ -54,7 +54,7 @@ export interface GscConnectionState {
 
 export const INITIAL_GSC_CONNECTION_STATE: GscConnectionState = {
   status: 'DISCONNECTED',
-  siteUrl: 'sc-domain:scraproot.in',
+  siteUrl: 'sc-domain:scraproot.com',
   lastSyncedAt: null,
   dateRangeLabel: 'Last 28 Days',
   errorMessage: null,
@@ -254,7 +254,7 @@ export function parseOfficialGscCsvExport(
       }
       nextPages.push({
         pagePath,
-        fullUrl: key.startsWith('http') ? key : `https://scraproot.in${pagePath}`,
+        fullUrl: key.startsWith('http') ? key : `https://scraproot.com${pagePath}`,
         clicks,
         impressions,
         ctr,
@@ -947,7 +947,7 @@ export const ETHICAL_BACKLINK_STRATEGY: EthicalBacklinkTarget[] = [
     platformExamples:
       'Google Business Profile, Bing Places for Business, Apple Business Connect, IndiaMART Verified Supplier Profile, Justdial, Sulekha Delhi NCR',
     exactNapRequirement:
-      'Name: SCRAP ROOT | Address: E-114, Mayapuri, New Delhi, Delhi 110064 | URL: https://scraproot.in/',
+      'Name: SCRAP ROOT | Address: E-114, Mayapuri, New Delhi, Delhi 110064 | URL: https://scraproot.com/',
     acquisitionMethod:
       'Owner-verified business profile creation using consistent E-114 Mayapuri address and primary category "Recycling Center".',
     antiSpamRule:

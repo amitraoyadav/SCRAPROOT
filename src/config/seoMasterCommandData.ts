@@ -21,6 +21,8 @@ export interface TwoWheelerModelSeoProfile {
   documentRequirements: string[];
   pickupProcedure: string;
   noMisuseNote: string;
+  /** When a dedicated transactional /bike-scrapping/* or /scooty-scrapping/* page exists, link upward to prevent keyword cannibalization */
+  primaryTransactionalPath?: string;
 }
 
 export const TWO_WHEELER_MODEL_PROFILES: TwoWheelerModelSeoProfile[] = [
@@ -33,10 +35,10 @@ export const TWO_WHEELER_MODEL_PROFILES: TwoWheelerModelSeoProfile[] = [
     displacementClass: '102cc – 124cc Gearless Scooter',
     approxKerbWeightRange: '106 kg – 111 kg',
     bodyConstruction: 'Steel Metal Body Panels (High Ferrous Recovery)',
-    targetKeyword: 'Old Honda Activa scrap price Delhi NCR',
-    seoTitle: 'Honda Activa Scrapping in Delhi NCR | SCRAP ROOT',
+    targetKeyword: 'Honda Activa kerb weight & scrap valuation factors',
+    seoTitle: 'Honda Activa Scrap Weight & Valuation Guide | SCRAP ROOT',
     metaDescription:
-      'Scrap your old or 15-year-old Honda Activa in Delhi, Noida, Gurugram, Ghaziabad & Faridabad. Metal-body kerb-weight valuation, free doorstep pickup, instant payment & 100% No-Misuse.',
+      'Educational guide to Honda Activa scrap valuation factors: 106–111 kg metal body kerb weight, ferrous steel vs aluminium recovery & RC documents in Delhi NCR.',
     eligibilitySummary:
       'All generations of Honda Activa (2001–2012+ 15-year ELV units, non-running units, rusted floorboard units, or accident-damaged scooters) registered in DL, HR, or UP.',
     valuationFactors: [
@@ -55,6 +57,7 @@ export const TWO_WHEELER_MODEL_PROFILES: TwoWheelerModelSeoProfile[] = [
       'Our doorstep team loads non-running Activa scooters directly from society stilt parking or residential lanes, settles agreed payment via UPI/bank transfer before loading, and logs chassis details.',
     noMisuseNote:
       '100% No-Misuse Commitment: Your old Activa will never be used for illegal local deliveries. Neither engine, metal panels, nor tyres are resold.',
+    primaryTransactionalPath: '/scooty-scrapping/honda-activa',
   },
   {
     slug: 'honda-dio-scrapping',
@@ -64,10 +67,10 @@ export const TWO_WHEELER_MODEL_PROFILES: TwoWheelerModelSeoProfile[] = [
     displacementClass: '102cc – 109.5cc Gearless Scooter',
     approxKerbWeightRange: '103 kg – 105 kg',
     bodyConstruction: 'Underbone Steel Frame with High-Impact Fibre Bodywork',
-    targetKeyword: 'Old Honda Dio scooty scrap dealer Delhi NCR',
-    seoTitle: 'Honda Dio Scooty Scrapping in Delhi NCR | SCRAP ROOT',
+    targetKeyword: 'Honda Dio kerb weight & fibre vs metal scrap valuation',
+    seoTitle: 'Honda Dio Scrap Weight & Valuation Guide | SCRAP ROOT',
     metaDescription:
-      'Retire your old Honda Dio scooty in Delhi NCR with free doorstep pickup, payment at pickup, transparent valuation, and our 100% No-Misuse Commitment.',
+      'Learn how Honda Dio scrap value is calculated: 103–105 kg kerb weight, fibre panel vs underbone steel frame weight, aluminium engine mass & RC requirements.',
     eligibilitySummary:
       'Eligible for 15+ year end-of-life Honda Dio units, long-parked college commuters, and mechanically seized or accidental scooters across Delhi NCR.',
     valuationFactors: [
@@ -86,6 +89,7 @@ export const TWO_WHEELER_MODEL_PROFILES: TwoWheelerModelSeoProfile[] = [
       'Scheduled doorstep pickup across Delhi, Noida, Gurugram, Ghaziabad, and Faridabad with on-spot UPI/bank payment.',
     noMisuseNote:
       'Every Honda Dio is permanently dismantled for metal recycling—zero spare parts or tyres are sold.',
+    primaryTransactionalPath: '/scooty-scrapping/honda-dio',
   },
   {
     slug: 'honda-shine-scrapping',
@@ -95,10 +99,10 @@ export const TWO_WHEELER_MODEL_PROFILES: TwoWheelerModelSeoProfile[] = [
     displacementClass: '124.7cc Geared Commuter Motorcycle',
     approxKerbWeightRange: '113 kg – 122 kg',
     bodyConstruction: 'Diamond Steel Frame, Metal Fuel Tank & Alloy/Spoke Wheels',
-    targetKeyword: 'Old Honda Shine bike scrap value Delhi NCR',
-    seoTitle: 'Honda CB Shine Bike Scrapping in Delhi NCR | SCRAP ROOT',
+    targetKeyword: 'Honda Shine 125 kerb weight & scrap valuation factors',
+    seoTitle: 'Honda Shine 125 Scrap Value & Weight Guide | SCRAP ROOT',
     metaDescription:
-      'Scrap your old Honda CB Shine 125 bike across Delhi NCR with transparent kerb-weight valuation, free doorstep pickup, payment at handover & 100% No-Misuse.',
+      'Understand Honda CB Shine 125 scrap valuation: 113–122 kg kerb weight, diamond steel frame, 125cc aluminium engine recovery & Delhi NCR handover checklist.',
     eligibilitySummary:
       'All 15-year-old, seized-engine, or damaged Honda CB Shine motorcycles across Delhi, Noida, Greater Noida, Gurugram, Ghaziabad, and Faridabad.',
     valuationFactors: [
@@ -117,6 +121,7 @@ export const TWO_WHEELER_MODEL_PROFILES: TwoWheelerModelSeoProfile[] = [
       'Free doorstep pickup with chassis imprint verification, instant payment before loading, and written handover receipt.',
     noMisuseNote:
       'Your Honda Shine engine and frame are permanently cut and recycled—never resold in rural second-hand markets.',
+    primaryTransactionalPath: '/bike-scrapping/honda-shine',
   },
   {
     slug: 'honda-unicorn-scrapping',
@@ -155,10 +160,10 @@ export const TWO_WHEELER_MODEL_PROFILES: TwoWheelerModelSeoProfile[] = [
     displacementClass: '109.7cc – 124.8cc Gearless Scooter',
     approxKerbWeightRange: '107 kg – 109 kg',
     bodyConstruction: 'High-Rigidity Underbone Frame with Metal Body Panels',
-    targetKeyword: 'Old TVS Jupiter scooty scrapping Delhi NCR',
-    seoTitle: 'TVS Jupiter Scooty Scrapping in Delhi NCR | SCRAP ROOT',
+    targetKeyword: 'TVS Jupiter kerb weight & metal body scrap valuation',
+    seoTitle: 'TVS Jupiter Scrap Weight & Valuation Guide | SCRAP ROOT',
     metaDescription:
-      'Scrap your old, non-running, or accidental TVS Jupiter scooty across Delhi NCR with free doorstep pickup, payment at handover & 100% No-Misuse Commitment.',
+      'Educational breakdown of TVS Jupiter scrap valuation: 107–109 kg metal-panel kerb weight, 12-inch wheel & CVT engine metal recovery factors in Delhi NCR.',
     eligibilitySummary:
       'Old, accidental, or non-running TVS Jupiter scooters across all Delhi NCR sectors.',
     valuationFactors: [
@@ -171,6 +176,7 @@ export const TWO_WHEELER_MODEL_PROFILES: TwoWheelerModelSeoProfile[] = [
     pickupProcedure:
       'Free apartment or house doorstep collection with instant payment before vehicle loading.',
     noMisuseNote: 'Zero part or tyre resale—100% material recycling.',
+    primaryTransactionalPath: '/scooty-scrapping/tvs-jupiter',
   },
   {
     slug: 'tvs-apache-scrapping',
@@ -180,10 +186,10 @@ export const TWO_WHEELER_MODEL_PROFILES: TwoWheelerModelSeoProfile[] = [
     displacementClass: '150cc – 197.7cc Performance Motorcycle',
     approxKerbWeightRange: '136 kg – 148 kg',
     bodyConstruction: 'Double Cradle SynchroSTIFF Steel Frame & Alloy Wheels',
-    targetKeyword: 'TVS Apache bike scrapping Delhi NCR',
-    seoTitle: 'TVS Apache RTR Bike Scrapping in Delhi NCR | SCRAP ROOT',
+    targetKeyword: 'TVS Apache RTR kerb weight & scrap valuation factors',
+    seoTitle: 'TVS Apache RTR Scrap Value & Weight Guide | SCRAP ROOT',
     metaDescription:
-      'Retire your old or accidental TVS Apache RTR 160/180/200 motorcycle in Delhi NCR. Kerb-weight valuation, free doorstep pickup & 100% No-Misuse protection.',
+      'Explore TVS Apache RTR 160/180/200 scrap valuation factors: 136–148 kg double-cradle steel frame, alloy wheel & RTR engine metal recovery guide.',
     eligibilitySummary:
       '15-year-old first-gen Apache 150/160/180 motorcycles as well as accidental or engine-seized performance units.',
     valuationFactors: [
@@ -197,6 +203,7 @@ export const TWO_WHEELER_MODEL_PROFILES: TwoWheelerModelSeoProfile[] = [
       'Scheduled doorstep pickup across Delhi NCR with payment at handover and written acknowledgement.',
     noMisuseNote:
       'Performance bike engines are never resold or swapped; 100% permanent chassis and engine destruction.',
+    primaryTransactionalPath: '/bike-scrapping/tvs-apache-rtr-160',
   },
   {
     slug: 'tvs-scooty-pep-scrapping',
@@ -258,10 +265,10 @@ export const TWO_WHEELER_MODEL_PROFILES: TwoWheelerModelSeoProfile[] = [
     displacementClass: '97.2cc – 124.7cc Commuter Bike',
     approxKerbWeightRange: '109 kg – 122 kg',
     bodyConstruction: 'Tubular Double Cradle Steel Frame & Metal Fuel Tank',
-    targetKeyword: 'Old Hero Splendor bike scrap price Delhi NCR',
-    seoTitle: 'Hero Splendor Bike Scrapping in Delhi NCR | SCRAP ROOT',
+    targetKeyword: 'Hero Splendor kerb weight & scrap valuation factors',
+    seoTitle: 'Hero Splendor Scrap Value & Weight Guide | SCRAP ROOT',
     metaDescription:
-      'Scrap your old 15-year-old Hero Honda Splendor or Splendor Plus in Delhi NCR. Free doorstep pickup, instant payment at handover & 100% No-Misuse Commitment.',
+      'Understand Hero Splendor & Splendor Plus scrap valuation: 109–122 kg steel frame weight, aluminium engine recovery, completeness factors & document checklist.',
     eligibilitySummary:
       'Delhi NCR’s most common 15+ year end-of-life commuter bike—including Hero Honda Splendor, Splendor+, NXG, and Super Splendor.',
     valuationFactors: [
@@ -276,6 +283,7 @@ export const TWO_WHEELER_MODEL_PROFILES: TwoWheelerModelSeoProfile[] = [
       'Free doorstep pickup across Delhi, Dwarka, Najafgarh, Mayapuri, Noida, Gurugram, Ghaziabad & Faridabad.',
     noMisuseNote:
       'Old Splendor bikes are heavily targeted by informal buyers for unrecorded rural resale. SCRAP ROOT permanently cuts the frame and resells zero parts or tyres.',
+    primaryTransactionalPath: '/bike-scrapping/hero-splendor-plus',
   },
   {
     slug: 'hero-hf-deluxe-scrapping',
@@ -383,10 +391,10 @@ export const TWO_WHEELER_MODEL_PROFILES: TwoWheelerModelSeoProfile[] = [
     displacementClass: '135cc – 220cc Performance Motorcycle',
     approxKerbWeightRange: '138 kg – 156 kg',
     bodyConstruction: 'Heavy Double Cradle / Perimeter Steel Frame & Alloy Wheels',
-    targetKeyword: 'Old Bajaj Pulsar 150 180 220 scrap price Delhi NCR',
-    seoTitle: 'Bajaj Pulsar 150/180/220 Scrapping Delhi NCR | SCRAP ROOT',
+    targetKeyword: 'Bajaj Pulsar 150 180 220 kerb weight & scrap valuation',
+    seoTitle: 'Bajaj Pulsar Scrap Weight & Value Guide | SCRAP ROOT',
     metaDescription:
-      'Scrap your old Bajaj Pulsar 150, 180, 200NS, or 220F in Delhi NCR. Higher kerb-weight valuation, free doorstep pickup, payment at pickup & 100% No-Misuse.',
+      'Educational breakdown of Bajaj Pulsar 150/180/220 scrap valuation: 138–156 kg kerb weight, steel perimeter frame & DTS-i aluminium engine recovery factors.',
     eligibilitySummary:
       '15+ year classic Pulsar 150/180/220 DTS-i motorcycles and non-running or accidental Pulsar units across Delhi NCR.',
     valuationFactors: [
@@ -401,6 +409,7 @@ export const TWO_WHEELER_MODEL_PROFILES: TwoWheelerModelSeoProfile[] = [
       'Heavy-duty ramp loading from your home or basement parking with instant payment at pickup.',
     noMisuseNote:
       'Pulsar engines and alloy wheels are prime targets for illegal part swaps in informal markets. SCRAP ROOT guarantees zero part or tyre resale.',
+    primaryTransactionalPath: '/bike-scrapping/bajaj-pulsar-150',
   },
   {
     slug: 'bajaj-platina-scrapping',
@@ -410,10 +419,10 @@ export const TWO_WHEELER_MODEL_PROFILES: TwoWheelerModelSeoProfile[] = [
     displacementClass: '99.2cc – 115cc Commuter Bike',
     approxKerbWeightRange: '108 kg – 117 kg',
     bodyConstruction: 'Tubular Single Down-Tube Steel Frame',
-    targetKeyword: 'Old Bajaj Platina CT100 bike scrap dealer Delhi',
-    seoTitle: 'Bajaj Platina & CT100 Bike Scrap Delhi NCR | SCRAP ROOT',
+    targetKeyword: 'Bajaj Platina CT100 kerb weight & scrap valuation',
+    seoTitle: 'Bajaj Platina Scrap Weight & Value Guide | SCRAP ROOT',
     metaDescription:
-      'Retire your old Bajaj Platina, CT100, or Boxer commuter bike in Delhi NCR with free doorstep pickup, spot payment, and our 100% No-Misuse Commitment.',
+      'Learn what drives Bajaj Platina 100/110 & CT100 scrap value: 108–117 kg commuter steel weight, aluminium engine completeness & Delhi NCR RC checklist.',
     eligibilitySummary:
       '15-year-old Bajaj Boxer, CT100, and Platina commuter motorcycles across Delhi NCR.',
     valuationFactors: [
@@ -425,6 +434,7 @@ export const TWO_WHEELER_MODEL_PROFILES: TwoWheelerModelSeoProfile[] = [
     documentRequirements: ['Original RC', 'Owner ID', 'Handover Form'],
     pickupProcedure: 'Free doorstep pickup across Delhi, Noida, Gurugram, Ghaziabad & Faridabad.',
     noMisuseNote: 'Permanent frame destruction; not even tyres are resold.',
+    primaryTransactionalPath: '/bike-scrapping/bajaj-platina-100',
   },
   {
     slug: 'bajaj-discover-scrapping',
@@ -484,10 +494,10 @@ export const TWO_WHEELER_MODEL_PROFILES: TwoWheelerModelSeoProfile[] = [
     displacementClass: '124cc Gearless Scooter',
     approxKerbWeightRange: '102 kg – 112 kg',
     bodyConstruction: 'Underbone Frame with Steel Fender / Mixed Body Panels',
-    targetKeyword: 'Old Suzuki Access 125 scooty scrap dealer Delhi NCR',
-    seoTitle: 'Suzuki Access 125 Scooty Scrap Delhi NCR | SCRAP ROOT',
+    targetKeyword: 'Suzuki Access 125 kerb weight & scrap valuation guide',
+    seoTitle: 'Suzuki Access 125 Scrap Value & Weight Guide | SCRAP ROOT',
     metaDescription:
-      'Scrap your old 1st-gen or non-running Suzuki Access 125 or Swish 125 scooty in Delhi NCR. Free doorstep pickup, payment at pickup & 100% No-Misuse.',
+      'Educational guide to Suzuki Access 125 & Swish scrap valuation: 102–112 kg kerb weight, 125cc aluminium CVT engine mass & steel fender recovery factors.',
     eligibilitySummary:
       '2007–2012+ 15-year-old Suzuki Access 125 and Swish 125 gearless scooters across Delhi NCR.',
     valuationFactors: [
@@ -499,6 +509,7 @@ export const TWO_WHEELER_MODEL_PROFILES: TwoWheelerModelSeoProfile[] = [
     documentRequirements: ['Original RC', 'Owner Photo ID', 'Signed Handover Form'],
     pickupProcedure: 'Free doorstep loading from society or independent house parking.',
     noMisuseNote: 'Zero resale of parts, panels, or tyres.',
+    primaryTransactionalPath: '/scooty-scrapping/suzuki-access-125',
   },
   {
     slug: 'suzuki-burgman-scrapping',
@@ -534,10 +545,10 @@ export const TWO_WHEELER_MODEL_PROFILES: TwoWheelerModelSeoProfile[] = [
     displacementClass: '149cc – 153cc Street Motorcycle',
     approxKerbWeightRange: '135 kg – 141 kg',
     bodyConstruction: 'Diamond Steel Frame, Wide 41mm Front Forks & Wide Alloy Wheels',
-    targetKeyword: 'Old Yamaha FZ Fazer 150 bike scrapping Delhi NCR',
-    seoTitle: 'Yamaha FZ-16, FZ-S & Fazer Scrap Delhi NCR | SCRAP ROOT',
+    targetKeyword: 'Yamaha FZ-16 & FZ-S kerb weight & scrap valuation',
+    seoTitle: 'Yamaha FZ & FZ-S Scrap Weight & Value Guide | SCRAP ROOT',
     metaDescription:
-      'Scrap your old 15-year-old Yamaha FZ-16, FZ-S, or Fazer 150 motorcycle in Delhi NCR. Kerb-weight valuation, free doorstep pickup & 100% No-Misuse Commitment.',
+      'Understand Yamaha FZ-16, FZ-S & Fazer 150 scrap valuation: 135–141 kg kerb weight, 41mm front forks, wide cast-alloy wheels & steel frame metal recovery.',
     eligibilitySummary:
       '2008–2012+ first-generation Yamaha FZ-16, FZ-S, and Fazer 150 motorcycles reaching 15 years in Delhi NCR.',
     valuationFactors: [
@@ -549,6 +560,7 @@ export const TWO_WHEELER_MODEL_PROFILES: TwoWheelerModelSeoProfile[] = [
     documentRequirements: ['Original RC', 'Owner Photo ID', 'Handover Declaration'],
     pickupProcedure: 'Free doorstep pickup across Delhi NCR with spot payment.',
     noMisuseNote: 'We never resell FZ alloy wheels, forks, engines, or tyres.',
+    primaryTransactionalPath: '/bike-scrapping/yamaha-fz',
   },
   {
     slug: 'yamaha-r15-scrapping',
@@ -585,10 +597,10 @@ export const TWO_WHEELER_MODEL_PROFILES: TwoWheelerModelSeoProfile[] = [
     displacementClass: '346cc – 499cc Heavy Cruiser Motorcycle',
     approxKerbWeightRange: '187 kg – 195 kg',
     bodyConstruction: 'Heavy Single Down-Tube Steel Frame & All-Metal Bodywork',
-    targetKeyword: 'Old Royal Enfield Classic 350 scrap value Delhi NCR',
-    seoTitle: 'Royal Enfield Classic 350 Scrap Delhi NCR | SCRAP ROOT',
+    targetKeyword: 'Royal Enfield Classic 350 kerb weight & scrap valuation',
+    seoTitle: 'Classic 350 Scrap Weight & Valuation Guide | SCRAP ROOT',
     metaDescription:
-      'Retire your 15-year-old or damaged Royal Enfield Classic 350/500 or Thunderbird in Delhi NCR. Heavy 192kg kerb-weight valuation, free pickup & 100% No-Misuse.',
+      'Educational guide to Royal Enfield Classic 350/500 & Thunderbird scrap valuation: 187–195 kg all-metal kerb weight, steel/aluminium recovery & RC checklist.',
     eligibilitySummary:
       '15+ year UCE Royal Enfield Classic 350, Classic 500, and Thunderbird motorcycles across Delhi NCR.',
     valuationFactors: [
@@ -603,6 +615,7 @@ export const TWO_WHEELER_MODEL_PROFILES: TwoWheelerModelSeoProfile[] = [
       'Two-man heavy-motorcycle recovery team picks up from your doorstep with instant payment before loading.',
     noMisuseNote:
       'Royal Enfield frames and engines are never re-stamped or resold—100% documented frame cutting.',
+    primaryTransactionalPath: '/bike-scrapping/royal-enfield-classic-350',
   },
   {
     slug: 'royal-enfield-bullet-scrapping',
@@ -612,10 +625,10 @@ export const TWO_WHEELER_MODEL_PROFILES: TwoWheelerModelSeoProfile[] = [
     displacementClass: '346cc – 499cc Heavy Motorcycle',
     approxKerbWeightRange: '185 kg – 196 kg',
     bodyConstruction: 'Heavy Tubular Steel Frame, Cast-Iron/Aluminium Engine & All-Steel Panels',
-    targetKeyword: 'Old Royal Enfield Bullet 350 scrap dealer Delhi NCR',
-    seoTitle: 'Royal Enfield Bullet 350 Scrap Delhi NCR | SCRAP ROOT',
+    targetKeyword: 'Royal Enfield Bullet 350 kerb weight & scrap valuation',
+    seoTitle: 'Bullet 350 Scrap Weight & Valuation Guide | SCRAP ROOT',
     metaDescription:
-      'Scrap your old 15-year-old Royal Enfield Bullet 350 or Electra in Delhi NCR with fair heavy-metal kerb-weight valuation, free doorstep pickup & 100% No-Misuse.',
+      'Learn how Royal Enfield Bullet 350 & Electra scrap value is calculated: 185–196 kg heavy steel & cast-iron engine weight, completeness & Delhi NCR handover.',
     eligibilitySummary:
       '15+ year Royal Enfield Bullet Standard 350, Electra 350/5S, and Machismo motorcycles in Delhi NCR.',
     valuationFactors: [
@@ -629,6 +642,7 @@ export const TWO_WHEELER_MODEL_PROFILES: TwoWheelerModelSeoProfile[] = [
       'Free heavy-duty doorstep pickup across Delhi, Noida, Gurugram, Ghaziabad & Faridabad.',
     noMisuseNote:
       'Your Bullet chassis and engine are permanently destroyed for raw metal recovery—zero parts or tyres resold.',
+    primaryTransactionalPath: '/bike-scrapping/royal-enfield-bullet-350',
   },
 ];
 
@@ -660,10 +674,10 @@ export const MASTER_30_PAGE_BLUEPRINT: Master30PageBlueprintItem[] = [
     primaryKeyword: 'Two wheeler scrapping Delhi NCR',
     secondaryKeywords: ['Bike scrap dealer in Delhi', 'Scooty scrap dealer in Delhi', 'Free scrap bike pickup'],
     searchIntent: 'Transactional',
-    seoTitle: 'SCRAP ROOT | Bike & Scooty Scrapping in Delhi NCR',
+    seoTitle: 'Old Bike & Scooty Scrap Dealer in Delhi NCR | Free Pickup – SCRAP ROOT',
     metaDescription:
-      'Scrap your old bike, scooty, scooter, or motorcycle in Delhi NCR with complete peace of mind. Free doorstep pickup, payment at pickup, transparent valuation & 100% No-Misuse Commitment.',
-    h1: 'Scrap your old Two-Wheeler. With complete peace of mind.',
+      'Sell your old bike or scooty for scrap in Delhi NCR. Free pickup, on-the-spot payment and scrapping certificate support. Call or WhatsApp for a quote.',
+    h1: 'Scrap Your Old Bike or Scooty in Delhi NCR – Free Doorstep Pickup & On-the-Spot Payment',
   },
   {
     number: 2,
@@ -1665,8 +1679,8 @@ export const GSC_AND_BING_SETUP_STEPS = [
   {
     platform: 'Google Search Console (GSC)',
     steps: [
-      '1. Open search.google.com/search-console and add Property -> Domain (scraproot.in) via DNS TXT verification in cPanel Zone Editor, OR URL Prefix (https://scraproot.in/) via HTML meta tag <meta name="google-site-verification" content="YOUR_TOKEN" />.',
-      '2. Navigate to Sitemaps in the left menu and submit: https://scraproot.in/sitemap.xml (contains all 45+ canonical two-wheeler pages, guides, and blog URLs).',
+      '1. Open search.google.com/search-console and add Property -> Domain (scraproot.com) via DNS TXT verification in cPanel Zone Editor, OR URL Prefix (https://scraproot.com/) via HTML meta tag <meta name="google-site-verification" content="YOUR_TOKEN" />.',
+      '2. Navigate to Sitemaps in the left menu and submit: https://scraproot.com/sitemap.xml (contains all 45+ canonical two-wheeler pages, guides, and blog URLs).',
       '3. Use URL Inspection tool to request priority indexing for top revenue pages: /, /services/bike-scrapping, /services/scooty-scrapping, /locations/bike-scrap-dealer-delhi, /locations/scooty-scrap-dealer-delhi, /locations/bike-scrapping-mayapuri.',
       '4. Monitor Page Indexing -> Why pages aren’t indexed weekly to ensure zero soft-404s or duplicate non-canonical URLs.',
     ],
@@ -1675,7 +1689,7 @@ export const GSC_AND_BING_SETUP_STEPS = [
     platform: 'Bing Webmaster Tools',
     steps: [
       '1. Sign in at bing.com/webmasters and click "Import from Google Search Console" for 1-click verification.',
-      '2. Confirm https://scraproot.in/sitemap.xml is imported and active.',
+      '2. Confirm https://scraproot.com/sitemap.xml is imported and active.',
       '3. Enable IndexNow or use URL Submission for instant Bing/Yahoo/DuckDuckGo discovery of Delhi NCR location pages.',
     ],
   },
@@ -1720,11 +1734,11 @@ export const LOCAL_SEO_CITATION_CHECKLIST = [
   'Bing Places for Business (Synced with GBP).',
   'Apple Business Connect (Apple Maps pin for iOS users in Delhi NCR).',
   'Justdial, IndiaMART (Service Category: Two-Wheeler Scrap Buyer / Bike Recycling), and Sulekha Business Profile.',
-  'LinkedIn Company Page, Instagram Business Profile, and Facebook Page with matching website URL https://scraproot.in/.',
+  'LinkedIn Company Page, Instagram Business Profile, and Facebook Page with matching website URL https://scraproot.com/.',
 ];
 
 export const PENDING_OWNER_ACTIONS_CHECKLIST = [
-  '1. Verify Google Search Console ownership token in Owner Settings or DNS TXT record and submit https://scraproot.in/sitemap.xml.',
+  '1. Verify Google Search Console ownership token in Owner Settings or DNS TXT record and submit https://scraproot.com/sitemap.xml.',
   '2. Claim/verify Google Business Profile at E-114, Mayapuri, New Delhi and upload real photos of your E-114 Mayapuri office sign, pickup van, and two-wheeler loading team.',
   '3. Paste your live Google Business Profile Review Shortlink in the Customer Reviews Post-Pickup WhatsApp Generator to collect authentic Google reviews after every completed bike/scooty pickup.',
   '4. (Optional for Meta Ads) Add your Meta Pixel ID in index.html / Owner Settings when running Facebook or Instagram lead campaigns for Delhi NCR bike and scooty owners.',

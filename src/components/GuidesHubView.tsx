@@ -85,19 +85,19 @@ export const GuidesHubView: React.FC<GuidesHubViewProps> = ({
           '@type': 'ListItem',
           position: 1,
           name: 'Home',
-          item: 'https://scraproot.in/',
+          item: 'https://scraproot.com/',
         },
         {
           '@type': 'ListItem',
           position: 2,
           name: 'Two-Wheeler Scrapping Guides',
-          item: 'https://scraproot.in/guides',
+          item: 'https://scraproot.com/guides',
         },
         {
           '@type': 'ListItem',
           position: 3,
           name: activeGuide.shortTitle,
-          item: `https://scraproot.in${activeGuide.canonicalPath}`,
+          item: `https://scraproot.com${activeGuide.canonicalPath}`,
         },
       ],
     };
@@ -116,20 +116,7 @@ export const GuidesHubView: React.FC<GuidesHubViewProps> = ({
         name: 'SCRAP ROOT',
       },
       datePublished: '2026-12-07',
-      mainEntityOfPage: `https://scraproot.in${activeGuide.canonicalPath}`,
-    };
-
-    const faqJsonLd = {
-      '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      mainEntity: activeGuide.faqs.map((f) => ({
-        '@type': 'Question',
-        name: f.q,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: f.a,
-        },
-      })),
+      mainEntityOfPage: `https://scraproot.com${activeGuide.canonicalPath}`,
     };
 
     return (
@@ -141,10 +128,6 @@ export const GuidesHubView: React.FC<GuidesHubViewProps> = ({
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
         />
 
         {/* Breadcrumb Navigation Bar */}

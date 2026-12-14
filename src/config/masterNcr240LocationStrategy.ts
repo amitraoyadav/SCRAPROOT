@@ -866,7 +866,7 @@ export const TEN_MASTER_AGENCY_REPORTS: MasterAgencyReportDeliverable[] = [
     successMeasurement: 'GBP direction requests, call clicks, website clicks, and verified post-pickup reviews.',
     executiveChallengeAndFindings: [
       'HOW ONE VERIFIED LOCATION WINS ALL OF DELHI NCR: Configure Google Business Profile as a Hybrid Physical + Service-Area Business at E-114, Mayapuri, New Delhi 110064, listing Delhi, Noida, Greater Noida, Ghaziabad, Gurugram, and Faridabad under GBP "Service Areas".',
-      'Connect GBP Website URL to https://scraproot.in/?utm_source=google&utm_medium=organic&utm_campaign=gbp_listing so every Google Maps lead is tracked in the Phase 16 attribution dashboard.',
+      'Connect GBP Website URL to https://scraproot.com/?utm_source=google&utm_medium=organic&utm_campaign=gbp_listing so every Google Maps lead is tracked in the Phase 16 attribution dashboard.',
       'Use the Phase 16 Honest Post-Pickup Review Workflow to request genuine reviews via WhatsApp after every completed pickup—mentioning the vehicle model and locality naturally.',
     ],
   },
@@ -896,7 +896,7 @@ export const TEN_MASTER_AGENCY_REPORTS: MasterAgencyReportDeliverable[] = [
     implementationEffort: 'Completed in vite.config.ts, vercel.json, public/_headers & .htaccess',
     requiredData: 'Build output in dist/ + Search Console Core Web Vitals telemetry',
     canBeAutomated: 'Yes — every npm run build prerenders all static HTML route folders automatically.',
-    successMeasurement: 'HTTP 200 status, < 2.5s mobile LCP, < 0.1 CLS, and valid Rich Results Test for LocalBusiness, Service, FAQPage & BreadcrumbList.',
+    successMeasurement: 'HTTP 200 status, <= 2.5s mobile LCP, <= 200ms INP, <= 0.1 CLS, and valid structured data for Organization, LocalBusiness, Service & BreadcrumbList.',
     executiveChallengeAndFindings: [
       'Static HTML Prerendering: vite.config.ts outputs dedicated index.html files for every route so Googlebot, Bingbot, and AI crawlers receive complete <title>, <meta name="description">, canonical, hreflang="en-IN", and JSON-LD without waiting for client JS.',
       'cPanel Production Readiness: Complete Apache .htaccess configuration with HTTPS enforcement, 301 legacy redirects, X-Robots-Tag noindex headers for internal routes, and SPA fallback is ready to copy from /seo-audit-report.',

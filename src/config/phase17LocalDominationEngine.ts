@@ -207,7 +207,7 @@ export function parseGscCoverageCsvExport(csvText: string): {
     const rawStatus = cols[1];
     const lastCrawled = cols[2] || 'Reported in GSC CSV';
 
-    const pathOnly = rawUrl.replace(/^https?:\/\/(www\.)?scraproot\.in/i, '') || '/';
+    const pathOnly = rawUrl.replace(/^https?:\/\/(www\.)?scraproot\.(com|in)/i, '') || '/';
     result[pathOnly] = {
       urlOrPath: pathOnly,
       rawStatus,
@@ -246,7 +246,7 @@ export function classifyAll100UrlsForPhase17(
   ) {
     for (const p of gscState.pages) {
       const normalizedPath =
-        p.pagePath || p.fullUrl.replace(/^https?:\/\/(www\.)?scraproot\.in/i, '') || '/';
+        p.pagePath || p.fullUrl.replace(/^https?:\/\/(www\.)?scraproot\.(com|in)/i, '') || '/';
       gscPageMetricsMap.set(normalizedPath, {
         impressions: p.impressions,
         clicks: p.clicks,
@@ -265,7 +265,7 @@ export function classifyAll100UrlsForPhase17(
   };
 
   const records: Phase17UrlIndexingRecord[] = COMPLETE_URL_INVENTORY.map((u) => {
-    const fullCanonicalUrl = `https://scraproot.in${u.path === '/' ? '' : u.path}`;
+    const fullCanonicalUrl = `https://scraproot.com${u.path === '/' ? '' : u.path}`;
     const perf = gscPageMetricsMap.get(u.path);
     const cov = coverageMap[u.path];
 
@@ -653,7 +653,7 @@ export const PHASE_17_BACKLINK_OPPORTUNITIES: Phase17BacklinkOpportunity[] = [
     targetOrganizationOrPlatform:
       'Google Business Profile, Bing Places, Apple Maps, Justdial, Sulekha, IndiaMART, TradeIndia',
     linkTypeAndAnchorStrategy:
-      'Exact NAP Citation: SCRAP ROOT, E-114, Mayapuri, New Delhi 110064 → Brand link to https://scraproot.in/',
+      'Exact NAP Citation: SCRAP ROOT, E-114, Mayapuri, New Delhi 110064 → Brand link to https://scraproot.com/',
     targetCanonicalPage: '/',
     acquisitionMethod: 'Submit identical business name, E-114 Mayapuri address, and phone across all 7 directories.',
     status: 'PENDING',
@@ -892,7 +892,7 @@ export const PHASE_17_NINETY_DAY_PLAN: Phase17NinetyDayMilestone[] = [
     window: 'Days 1–30: Indexation & GBP Foundation',
     taskTitle: 'Verify Google Search Console & Submit /sitemap.xml',
     deliverableAndOwnerAction:
-      'Verify sc-domain:scraproot.in via DNS TXT, submit https://scraproot.in/sitemap.xml, and request URL Inspection indexing on the top 15 commercial & city pages.',
+      'Verify sc-domain:scraproot.com via DNS TXT, submit https://scraproot.com/sitemap.xml, and request URL Inspection indexing on the top 15 commercial & city pages.',
     kpiMeasurement: 'GSC Page Indexing report transitions 98 routes from Unknown to Indexed.',
     status: 'NOT VERIFIED',
   },

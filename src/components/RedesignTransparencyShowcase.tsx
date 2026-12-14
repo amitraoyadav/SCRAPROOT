@@ -21,13 +21,19 @@ interface RedesignTransparencyShowcaseProps {
   config: BusinessConfig;
   onUpdateMedia: (updates: Partial<BusinessConfig['mediaAssets']>) => void;
   onNavigateFaq?: () => void;
+  isStandalonePage?: boolean;
 }
 
 export const RedesignTransparencyShowcase: React.FC<RedesignTransparencyShowcaseProps> = ({
   config,
   onUpdateMedia,
   onNavigateFaq,
+  isStandalonePage = false,
 }) => {
+  const rvsfLabel =
+    config.rvsfPartnerName?.trim() && !config.rvsfPartnerName.includes('[')
+      ? config.rvsfPartnerName.trim()
+      : 'an authorised RVSF partner';
   const [activeDocStage, setActiveDocStage] = useState<number>(0);
   const [isCertModalOpen, setIsCertModalOpen] = useState(false);
   const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
@@ -109,18 +115,29 @@ export const RedesignTransparencyShowcase: React.FC<RedesignTransparencyShowcase
                 CERTIFICATE &amp; DOCUMENTATION EXPLAINER
               </span>
             </div>
-            <h2
-              id="documents-explainer-heading"
-              className="font-heading text-3xl sm:text-5xl font-bold text-[#18211D] tracking-tight"
-              style={{ textWrap: 'balance' }}
-            >
-              YOUR DOCUMENTS. CLEARLY EXPLAINED.
-            </h2>
+            {isStandalonePage ? (
+              <h1
+                id="documents-explainer-heading"
+                className="font-heading text-3xl sm:text-5xl font-bold text-[#18211D] tracking-tight"
+                style={{ textWrap: 'balance' }}
+              >
+                SCRAPPING CERTIFICATE &amp; DOCUMENTS EXPLAINED.
+              </h1>
+            ) : (
+              <h2
+                id="documents-explainer-heading"
+                className="font-heading text-3xl sm:text-5xl font-bold text-[#18211D] tracking-tight"
+                style={{ textWrap: 'balance' }}
+              >
+                YOUR DOCUMENTS. CLEARLY EXPLAINED.
+              </h2>
+            )}
             <p className="mt-4 text-base sm:text-lg text-[#77827A] leading-relaxed">
-              We believe in complete clarity about vehicle scrapping paperwork—explaining which
-              document is issued at which stage, and clearly distinguishing{' '}
-              <strong className="text-[#18211D]">SCRAP ROOT&apos;s role</strong> from the{' '}
-              <strong className="text-[#18211D]">authorised RVSF&apos;s role</strong>.
+              We believe in complete clarity about vehicle scrapping paperwork—providing a written
+              doorstep Handover Acknowledgement from{' '}
+              <strong className="text-[#18211D]">SCRAP ROOT</strong> and statutory scrapping
+              certificate (CoD/CVS) support through{' '}
+              <strong className="text-[#18211D]">{rvsfLabel}</strong> where applicable.
             </p>
           </div>
 
@@ -135,14 +152,6 @@ export const RedesignTransparencyShowcase: React.FC<RedesignTransparencyShowcase
                 <span>Read Documentation FAQs →</span>
               </button>
             )}
-            <button
-              type="button"
-              onClick={() => setShowMediaReplacer((prev) => !prev)}
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-heading font-bold text-[#18211D] bg-[#F5F2E9] hover:bg-[#D9E2D9] border border-[#D9E2D9] rounded-xl transition-colors cursor-pointer"
-            >
-              <SlidersHorizontal className="w-4 h-4 text-[#176B52]" />
-              <span>{showMediaReplacer ? 'Close Media Settings' : 'Owner: Replace Sample Media'}</span>
-            </button>
           </div>
         </div>
 

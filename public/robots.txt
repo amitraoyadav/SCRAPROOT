@@ -3,4 +3,4 @@ Allow: /
 Disallow: /404
 Disallow: /*?q=
 
-Sitemap: https://scraproot.in/sitemap.xml
+Sitemap: https://scraproot.com/sitemap.xml

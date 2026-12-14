@@ -2,207 +2,192 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
-import {defineConfig} from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import {
   COMPLETE_URL_INVENTORY,
   generateSitemapXmlFromInventory,
-} from './src/config/finalSeoEngineData';
+} from './src/config/finalSeoEngineData.ts';
+import {
+  buildRouteJsonLdGraph,
+  renderStaticPrerenderHtml,
+} from './src/config/seoSchemaAndPrerender.ts';
 
-const CLEAN_ROUTE_PRERENDER_ALIASES: Record<
-  string,
-  {
-    targetPath: string;
-    seoTitle: string;
-    metaDescription: string;
-  }
-> = {
-  '/sell-scrap-bike': {
-    targetPath: '/services/bike-scrapping',
-    seoTitle: 'Sell Scrap Bike in Delhi NCR | Free Pickup | SCRAP ROOT',
-    metaDescription:
-      'Scrap your old, damaged, or non-running bike in Delhi NCR. Free doorstep pickup, competitive scrap valuation, instant payment at pickup & safe document handling.',
-  },
-  '/sell-scrap-scooty': {
-    targetPath: '/services/scooty-scrapping',
-    seoTitle: 'Sell Scrap Scooty in Delhi NCR | Free Pickup | SCRAP ROOT',
-    metaDescription:
-      'Retire your old scooty or gearless scooter in Delhi NCR. Free doorstep pickup, competitive scrap valuation, instant payment at pickup & responsible recycling.',
-  },
-  '/delhi': {
-    targetPath: '/locations/bike-scrap-dealer-delhi',
-    seoTitle: 'Scrap Bike & Scooty Pickup in Delhi | SCRAP ROOT Mayapuri',
-    metaDescription:
-      'Doorstep old bike and scooty scrapping pickup across Delhi from E-114, Mayapuri, New Delhi. Free pickup, instant payment at handover & safe document handling.',
-  },
-  '/noida': {
-    targetPath: '/locations/bike-scrapping-noida',
-    seoTitle: 'Scrap Bike & Scooty Pickup in Noida | SCRAP ROOT',
-    metaDescription:
-      'Request doorstep pickup for old bikes and scooties in Noida, subject to pickup availability. Competitive valuation, instant payment & responsible recycling.',
-  },
-  '/ghaziabad': {
-    targetPath: '/locations/bike-scrapping-ghaziabad',
-    seoTitle: 'Scrap Bike & Scooty Pickup in Ghaziabad | SCRAP ROOT',
-    metaDescription:
-      'Doorstep old bike and scooty scrapping pickup in Ghaziabad, subject to pickup availability. Free pickup, instant payment at handover & transparent process.',
-  },
-  '/gurugram': {
-    targetPath: '/locations/bike-scrapping-gurugram',
-    seoTitle: 'Scrap Bike & Scooty Pickup in Gurugram | SCRAP ROOT',
-    metaDescription:
-      'Doorstep old bike and scooty scrapping pickup in Gurugram, subject to pickup availability. Free pickup, competitive valuation & instant payment at pickup.',
-  },
-  '/faridabad': {
-    targetPath: '/locations/faridabad-scrapping',
-    seoTitle: 'Scrap Bike & Scooty Pickup in Faridabad | SCRAP ROOT',
-    metaDescription:
-      'Doorstep old bike and scooty scrapping pickup in Faridabad, subject to pickup availability. Free pickup, instant payment at pickup & responsible recycling.',
-  },
-  '/price-guide': {
-    targetPath: '/guides/bike-scrap-price-guide',
-    seoTitle: 'Two-Wheeler Scrap Price Guide Delhi NCR | SCRAP ROOT',
-    metaDescription:
-      'Learn what affects a bike or scooty scrap valuation in Delhi NCR: model, age, condition, documents, metal weight, and current scrap rates calculated at pickup.',
-  },
-  '/documents': {
-    targetPath: '/guides/two-wheeler-scrapping-document-checklist',
-    seoTitle: 'Documents Needed for Bike & Scooty Scrapping | SCRAP ROOT',
-    metaDescription:
-      'Checklist of documents typically needed for two-wheeler scrapping in Delhi NCR. Verify current requirements with official sources before relying on this.',
-  },
-  '/terms': {
-    targetPath: '/terms-and-conditions',
-    seoTitle: 'Terms of Service | Two-Wheeler Scrapping | SCRAP ROOT',
-    metaDescription:
-      'Review SCRAP ROOT terms for two-wheeler scrapping pickup requests, ownership verification, valuation at pickup, and responsible recycling in Delhi NCR.',
-  },
-  '/responsible-recycling': {
-    targetPath: '/no-misuse-commitment',
-    seoTitle: 'Responsible Two-Wheeler Recycling Process | SCRAP ROOT',
-    metaDescription:
-      'How SCRAP ROOT responsibly recycles end-of-life bikes and scooties at E-114, Mayapuri, New Delhi with safe depollution and documented vehicle handling.',
-  },
-};
+function isValidEnvToken(val: string | undefined): val is string {
+  if (!val) return false;
+  const trimmed = val.trim();
+  return (
+    trimmed.length > 4 &&
+    !trimmed.startsWith('[') &&
+    !trimmed.includes('REPLACE') &&
+    !trimmed.includes('PLACEHOLDER')
+  );
+}
 
-function injectRouteSeoIntoHtml(html: string, routePath: string): string {
+function escapeAttr(val: string): string {
+  return val.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+}
+
+function injectRouteSeoIntoHtml(
+  html: string,
+  routePath: string,
+  env: Record<string, string>
+): string {
   const cleanPath =
     routePath.length > 1 && routePath.endsWith('/')
       ? routePath.slice(0, -1)
       : routePath || '/';
 
-  const aliasSpec = CLEAN_ROUTE_PRERENDER_ALIASES[cleanPath];
   const matched =
     COMPLETE_URL_INVENTORY.find((p) => p.path === cleanPath) ||
-    (aliasSpec
-      ? COMPLETE_URL_INVENTORY.find((p) => p.path === aliasSpec.targetPath)
-      : undefined);
+    COMPLETE_URL_INVENTORY.find((p) => p.path === '/');
 
   if (!matched) {
     return html;
   }
 
-  const finalTitle = aliasSpec ? aliasSpec.seoTitle : matched.seoTitle;
-  const finalDesc = aliasSpec ? aliasSpec.metaDescription : matched.metaDescription;
-  const finalCanonical = aliasSpec
-    ? `https://scraproot.in${cleanPath}`
-    : matched.canonicalUrl;
+  const gscToken = env.VITE_GSC_VERIFICATION_CODE;
+  const gaId = env.VITE_GA_ID;
+
+  const gscMetaTag = isValidEnvToken(gscToken)
+    ? `<meta name="google-site-verification" content="${escapeAttr(gscToken.trim())}" />`
+    : '';
+
+  const gaScriptTag =
+    isValidEnvToken(gaId) && /^G-[A-Z0-9]+$/i.test(gaId.trim())
+      ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${escapeAttr(
+          gaId.trim()
+        )}"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', '${escapeAttr(gaId.trim())}', { anonymize_ip: true });
+    </script>`
+      : '';
+
+  const jsonLdScript = `<script id="scrap-root-jsonld" type="application/ld+json">${JSON.stringify(
+    buildRouteJsonLdGraph(matched.path)
+  )}</script>`;
+
+  const prerenderBodyHtml = renderStaticPrerenderHtml(matched.path);
 
   return html
-    .replace(/<title>[\s\S]*?<\/title>/, `<title>${finalTitle}</title>`)
+    .replace('<!--__GSC_META__-->', gscMetaTag)
+    .replace('<!--__GA4_SCRIPT__-->', gaScriptTag)
+    .replace(/<title>[\s\S]*?<\/title>/, `<title>${matched.seoTitle}</title>`)
     .replace(
       /<meta\s+name="description"\s+content="[^"]*"\s*\/>/,
-      `<meta name="description" content="${finalDesc}" />`
+      `<meta name="description" content="${escapeAttr(matched.metaDescription)}" />`
     )
     .replace(
       /<meta\s+name="robots"\s+content="[^"]*"\s*\/>/,
-      `<meta name="robots" content="${matched.robotsMeta}" />`
+      `<meta name="robots" content="${escapeAttr(matched.robotsMeta)}" />`
     )
     .replace(
       /<link\s+rel="canonical"\s+href="[^"]*"\s*\/>/,
-      `<link rel="canonical" href="${finalCanonical}" />`
+      `<link rel="canonical" href="${escapeAttr(matched.canonicalUrl)}" />`
     )
     .replace(
       /<link\s+rel="alternate"\s+hreflang="en-IN"\s+href="[^"]*"\s*\/>/,
-      `<link rel="alternate" hreflang="en-IN" href="${finalCanonical}" />`
+      `<link rel="alternate" hreflang="en-IN" href="${escapeAttr(matched.canonicalUrl)}" />`
     )
     .replace(
       /<meta\s+property="og:type"\s+content="[^"]*"\s*\/>/,
-      `<meta property="og:type" content="${matched.ogType}" />`
+      `<meta property="og:type" content="${escapeAttr(matched.ogType)}" />`
     )
     .replace(
       /<meta\s+property="og:title"\s+content="[^"]*"\s*\/>/,
-      `<meta property="og:title" content="${finalTitle}" />`
+      `<meta property="og:title" content="${escapeAttr(matched.seoTitle)}" />`
     )
     .replace(
       /<meta\s+property="og:description"\s+content="[^"]*"\s*\/>/,
-      `<meta property="og:description" content="${finalDesc}" />`
+      `<meta property="og:description" content="${escapeAttr(matched.metaDescription)}" />`
     )
     .replace(
       /<meta\s+property="og:url"\s+content="[^"]*"\s*\/>/,
-      `<meta property="og:url" content="${finalCanonical}" />`
+      `<meta property="og:url" content="${escapeAttr(matched.canonicalUrl)}" />`
     )
     .replace(
       /<meta\s+property="og:image"\s+content="[^"]*"\s*\/>/,
-      `<meta property="og:image" content="${matched.ogImage}" />`
+      `<meta property="og:image" content="${escapeAttr(matched.ogImage)}" />`
     )
     .replace(
       /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/>/,
-      `<meta name="twitter:title" content="${finalTitle}" />`
+      `<meta name="twitter:title" content="${escapeAttr(matched.seoTitle)}" />`
     )
     .replace(
       /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/>/,
-      `<meta name="twitter:description" content="${finalDesc}" />`
+      `<meta name="twitter:description" content="${escapeAttr(matched.metaDescription)}" />`
     )
     .replace(
       /<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/>/,
-      `<meta name="twitter:image" content="${matched.ogImage}" />`
-    );
+      `<meta name="twitter:image" content="${escapeAttr(matched.ogImage)}" />`
+    )
+    .replace(
+      /<script id="scrap-root-jsonld" type="application\/ld\+json">[\s\S]*?<\/script>/,
+      jsonLdScript
+    )
+    .replace('<!--__PRERENDER_CONTENT__-->', prerenderBodyHtml);
 }
 
-export default defineConfig(() => {
+export default defineConfig(({ mode }) => {
+  const rootDir = import.meta.dirname;
+  const env = loadEnv(mode, rootDir, '');
+
   return {
     plugins: [
       react(),
       tailwindcss(),
       {
-        name: 'scrap-root-100-route-seo-prerenderer',
+        name: 'scrap-root-static-seo-prerenderer',
         transformIndexHtml(html, ctx) {
           const reqPath = (ctx.originalUrl || '/').split('?')[0];
-          return injectRouteSeoIntoHtml(html, reqPath);
+          return injectRouteSeoIntoHtml(html, reqPath, env);
         },
         closeBundle(error?: Error): void {
           if (error) {
             return;
           }
           const sitemapXml = generateSitemapXmlFromInventory();
-          const publicSitemapPath = path.resolve(__dirname, 'public/sitemap.xml');
+          const publicSitemapPath = path.resolve(rootDir, 'public/sitemap.xml');
           fs.writeFileSync(publicSitemapPath, sitemapXml, 'utf-8');
 
-          const distDir = path.resolve(__dirname, 'dist');
+          const distDir = path.resolve(rootDir, 'dist');
           const baseIndexPath = path.resolve(distDir, 'index.html');
           if (!fs.existsSync(baseIndexPath)) {
             return;
           }
           fs.writeFileSync(path.resolve(distDir, 'sitemap.xml'), sitemapXml, 'utf-8');
 
-          const baseHtml = fs.readFileSync(baseIndexPath, 'utf-8');
-          const allPrerenderPaths = new Set<string>([
-            ...COMPLETE_URL_INVENTORY.map((p) => p.path),
-            ...Object.keys(CLEAN_ROUTE_PRERENDER_ALIASES),
-          ]);
-          for (const routePath of allPrerenderPaths) {
-            if (routePath === '/') continue;
-            const relDir = routePath.replace(/^\//, '');
+          // Base HTML already has transformIndexHtml applied for '/', so reset <div id="root">...</div> cleanly
+          const rawBuiltHtml = fs.readFileSync(baseIndexPath, 'utf-8');
+          const baseShellHtml = rawBuiltHtml.replace(
+            /<div id="root">[\s\S]*?<\/body>/,
+            '<div id="root"><!--__PRERENDER_CONTENT__--></div>\n  </body>'
+          );
+
+          // Write fully prerendered HTML for homepage '/'
+          fs.writeFileSync(baseIndexPath, injectRouteSeoIntoHtml(baseShellHtml, '/', env), 'utf-8');
+
+          // Write prerendered HTML for all canonical routes in COMPLETE_URL_INVENTORY
+          for (const record of COMPLETE_URL_INVENTORY) {
+            if (record.path === '/') continue;
+            const pageHtml = injectRouteSeoIntoHtml(baseShellHtml, record.path, env);
+
+            if (record.path === '/404') {
+              // Standard static 404.html so Vercel/CDN serves real HTTP 404 for unknown URLs
+              fs.writeFileSync(path.resolve(distDir, '404.html'), pageHtml, 'utf-8');
+            }
+
+            const relDir = record.path.replace(/^\//, '');
             const targetDir = path.resolve(distDir, relDir);
-            fs.mkdirSync(targetDir, {recursive: true});
-            const pageHtml = injectRouteSeoIntoHtml(baseHtml, routePath);
+            fs.mkdirSync(targetDir, { recursive: true });
             fs.writeFileSync(path.resolve(targetDir, 'index.html'), pageHtml, 'utf-8');
           }
         },
       },
       // Copies src/assets into dist/ so root-relative URLs like
-      // "/src/assets/images/..." (e.g. generate_image output) still resolve
-      // in production builds. Do not remove.
+      // "/src/assets/images/..." still resolve in production builds.
       {
         name: 'copy-unbundled-src-assets',
         apply: 'build',
@@ -210,25 +195,22 @@ export default defineConfig(() => {
           if (error) {
             return;
           }
-          const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
+          const distDir = path.resolve(rootDir, 'dist');
+          const srcAssets = path.resolve(rootDir, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
-            fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+            fs.cpSync(srcAssets, distAssets, { recursive: true, force: true });
           }
         },
       },
     ],
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': path.resolve(rootDir, '.'),
       },
     },
     server: {
-      // HMR is disabled in AI Studio via DISABLE_HMR env var.
-      // Do not modify—file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',
-      // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
     },
   };

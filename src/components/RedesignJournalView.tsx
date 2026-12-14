@@ -97,57 +97,45 @@ export const RedesignJournalView: React.FC<RedesignJournalViewProps> = ({
       '@graph': [
         {
           '@type': 'BlogPosting',
-          '@id': `https://scraproot.in${activeArticle.canonicalPath}#article`,
+          '@id': `https://scraproot.com${activeArticle.canonicalPath}#article`,
           headline: activeArticle.h1,
           description: activeArticle.seoDescription,
-          image: `https://scraproot.in${activeArticle.heroImage}`,
+          image: `https://scraproot.com${activeArticle.heroImage}`,
           author: {
             '@type': 'Organization',
-            '@id': 'https://scraproot.in/#organization',
+            '@id': 'https://scraproot.com/#organization',
             name: activeArticle.author,
           },
           publisher: {
-            '@id': 'https://scraproot.in/#organization',
+            '@id': 'https://scraproot.com/#organization',
           },
           datePublished: '2026-12-08',
           dateModified: '2026-12-08',
-          mainEntityOfPage: `https://scraproot.in${activeArticle.canonicalPath}`,
+          mainEntityOfPage: `https://scraproot.com${activeArticle.canonicalPath}`,
         },
         {
           '@type': 'BreadcrumbList',
-          '@id': `https://scraproot.in${activeArticle.canonicalPath}#breadcrumb`,
+          '@id': `https://scraproot.com${activeArticle.canonicalPath}#breadcrumb`,
           itemListElement: [
             {
               '@type': 'ListItem',
               position: 1,
               name: 'Home',
-              item: 'https://scraproot.in/',
+              item: 'https://scraproot.com/',
             },
             {
               '@type': 'ListItem',
               position: 2,
               name: 'Blog & Resources',
-              item: 'https://scraproot.in/blog',
+              item: 'https://scraproot.com/blog',
             },
             {
               '@type': 'ListItem',
               position: 3,
               name: activeArticle.title,
-              item: `https://scraproot.in${activeArticle.canonicalPath}`,
+              item: `https://scraproot.com${activeArticle.canonicalPath}`,
             },
           ],
-        },
-        {
-          '@type': 'FAQPage',
-          '@id': `https://scraproot.in${activeArticle.canonicalPath}#faq`,
-          mainEntity: activeArticle.faqs.map((f) => ({
-            '@type': 'Question',
-            name: f.q,
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: f.a,
-            },
-          })),
         },
       ],
     };
@@ -627,8 +615,8 @@ export const RedesignJournalView: React.FC<RedesignJournalViewProps> = ({
             </div>
             <p className="text-xs sm:text-sm text-[#4F6659] leading-relaxed">
               Every article in <code>ALL_30_BLOG_ARTICLES</code> automatically inherits connected
-              <code>@graph</code> JSON-LD (<code>BlogPosting</code>, <code>BreadcrumbList</code>,{' '}
-              <code>FAQPage</code>), H1/H2/H3 structure, Hindi/Hinglish summary block, related guide
+              <code>@graph</code> JSON-LD (<code>BlogPosting</code>, <code>BreadcrumbList</code>),
+              H1/H2/H3 structure, Hindi/Hinglish summary block, visible FAQ answers, related guide
               links, and Book Pickup + WhatsApp CTAs:
             </p>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
