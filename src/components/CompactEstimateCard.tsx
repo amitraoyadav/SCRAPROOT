@@ -6,10 +6,12 @@ import {
   User,
   Bike,
   CheckCircle2,
+  AlertTriangle,
   MessageSquare,
   Copy,
   Check,
   RotateCcw,
+  RefreshCw,
 } from 'lucide-react';
 import {
   BusinessConfig,
@@ -18,7 +20,12 @@ import {
 } from '../config/businessConfig';
 import { trackScrapRootConversion } from '../config/seoMasterCommandData';
 import { trackGA4Event } from '../config/finalSeoEngineData';
-import { recordAttributedEnquiryLead } from '../config/phase16LeadBiEngine';
+import {
+  EnquirySubmissionResult,
+  openWhatsAppUrl,
+  submitEnquiryToGoogleSheets,
+  validateEnquiryInput,
+} from '../config/googleSheetsEnquiryService';
 
 export type CompactVehicleOption = 'Scooty' | 'Bike';
 
@@ -44,9 +51,6 @@ const QUICK_NCR_CITIES = [
   'Faridabad',
 ];
 
-const LAST_SUBMIT_TS_KEY = 'scrap_root_last_pickup_submit_ts';
-const RATE_LIMIT_COOLDOWN_MS = 30_000; // 30 seconds spam rate limit
-
 export const CompactEstimateCard: React.FC<CompactEstimateCardProps> = ({
   config,
   presetCategory,
@@ -58,11 +62,12 @@ export const CompactEstimateCard: React.FC<CompactEstimateCardProps> = ({
   const [mobileNumber, setMobileNumber] = useState<string>('');
   const [personName, setPersonName] = useState<string>('');
   const [cityLocation, setCityLocation] = useState<string>(presetCity || 'Delhi');
+  const [contactConsent, setContactConsent] = useState<boolean>(false);
   // Honeypot anti-spam field (must remain empty for human visitors)
   const [honeypotWebsite, setHoneypotWebsite] = useState<string>('');
   const [isSending, setIsSending] = useState<boolean>(false);
   const [error, setError] = useState<string>('');
-  const [submittedText, setSubmittedText] = useState<string | null>(null);
+  const [submissionResult, setSubmissionResult] = useState<EnquirySubmissionResult | null>(null);
   const [copied, setCopied] = useState<boolean>(false);
   const [formStarted, setFormStarted] = useState<boolean>(false);
 
@@ -120,133 +125,72 @@ export const CompactEstimateCard: React.FC<CompactEstimateCardProps> = ({
     ].join('\n');
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const executeSubmission = async (isRetry = false, existingEnquiryId?: string) => {
     setError('');
+    const mappedCategory: 'Scooty / Scooter' | 'Bike / Motorcycle' =
+      vehicleType === 'Scooty' ? 'Scooty / Scooter' : 'Bike / Motorcycle';
 
-    // 1. Honeypot spam protection check
-    if (honeypotWebsite.trim().length > 0) {
-      setError('Spam check triggered. Please clear automated fields and try again.');
-      return;
-    }
+    const input = {
+      customerName: personName,
+      mobileNumber,
+      vehicleType: mappedCategory,
+      model: vehicleName,
+      locationCity: cityLocation,
+      sourceForm: 'CompactEstimateCard' as const,
+      contactConsent,
+      honeypotValue: honeypotWebsite,
+      isRetry,
+      existingEnquiryId,
+    };
 
-    // 2. Rate-limiting spam protection check (30s cooldown)
-    try {
-      const lastTs = Number(sessionStorage.getItem(LAST_SUBMIT_TS_KEY) || '0');
-      if (lastTs > 0 && Date.now() - lastTs < RATE_LIMIT_COOLDOWN_MS) {
-        const waitSec = Math.ceil((RATE_LIMIT_COOLDOWN_MS - (Date.now() - lastTs)) / 1000);
-        setError(`Please wait ${waitSec} seconds before sending another pickup request.`);
-        return;
-      }
-    } catch {
-      // ignore storage restrictions
-    }
-
-    const cleanPersonName = personName.trim();
-    if (!cleanPersonName || cleanPersonName.length < 2) {
-      setError('Please enter your Name.');
-      return;
-    }
-
-    const cleanMobile = mobileNumber.replace(/[^\d]/g, '');
-    if (!/^[6-9]\d{9}$/.test(cleanMobile) && cleanMobile.length !== 10) {
-      setError('Please enter a valid 10-digit Phone Number.');
-      return;
-    }
-
-    const cleanCity = cityLocation.trim();
-    if (!cleanCity || cleanCity.length < 2) {
-      setError('Please enter or select your Area (e.g. Delhi, Dwarka, Rohini, Noida, Gurgaon).');
-      return;
-    }
-
-    const cleanVehicleName = vehicleName.trim();
-    if (!cleanVehicleName || cleanVehicleName.length < 2) {
-      setError('Please enter your Vehicle Model & Year (e.g. Honda Activa 2012, Hero Splendor 2011).');
+    const validation = validateEnquiryInput(input);
+    if (!validation.valid) {
+      setError(validation.error || 'Please check your entered details.');
       return;
     }
 
     setIsSending(true);
-
-    const message = [
-      'Hello SCRAP ROOT,',
-      '',
-      'I want to check doorstep pickup availability and get a free two-wheeler scrapping estimate.',
-      '',
-      `• Two-Wheeler Category: ${vehicleType === 'Scooty' ? 'Scooty / Scooter' : 'Bike / Motorcycle'}`,
-      `• Vehicle Name: ${cleanVehicleName}`,
-      `• Mobile Number: +91 ${cleanMobile}`,
-      `• Person Name: ${cleanPersonName}`,
-      `• Location / City: ${cleanCity}`,
-      '',
-      'Please share the transparent valuation and pickup schedule.',
-    ].join('\n');
-
-    // Placeholder / configurable backend endpoint submission before showing success state
-    if (config.leadEndpointUrl && config.leadEndpointUrl.trim().startsWith('http')) {
-      try {
-        await fetch(config.leadEndpointUrl.trim(), {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            source: 'SCRAP ROOT Two-Wheeler Pickup Form',
-            vehicleType,
-            vehicleName: cleanVehicleName,
-            mobileNumber: cleanMobile,
-            personName: cleanPersonName,
-            locationCity: cleanCity,
-            submittedAt: new Date().toISOString(),
-          }),
-        });
-      } catch {
-        // Fallback to local attributed lead store + WhatsApp handoff
-      }
-    }
-
-    recordAttributedEnquiryLead({
-      vehicleCategory: vehicleType === 'Scooty' ? 'Scooty / Scooter' : 'Bike / Motorcycle',
-      vehicleName: cleanVehicleName,
-      mobileNumber: cleanMobile,
-      personName: cleanPersonName,
-      cityLocation: cleanCity,
-      sourceFormComponent: 'CompactEstimateCard',
-    });
-
-    trackScrapRootConversion('Lead', {
-      vehicleCategory: `${vehicleType} (${cleanVehicleName})`,
-      city: cleanCity,
-      sourceComponent: 'CompactEstimateCard',
-    });
-    trackScrapRootConversion('PickupBookingSubmission', {
-      vehicleCategory: `${vehicleType} (${cleanVehicleName})`,
-      city: cleanCity,
-      sourceComponent: 'CompactEstimateCard',
-    });
-
-    // PII-safe GA4 events (never sends mobile number or person name)
-    trackGA4Event('form_submit', {
-      form_id: 'compact_4_field_estimate',
-      vehicle_category: vehicleType,
-      city_region: cleanCity,
-    });
-    trackGA4Event('generate_lead', {
-      vehicle_category: vehicleType,
-      city_region: cleanCity,
-      lead_channel: 'whatsapp_and_web',
-    });
-    trackGA4Event('pickup_booking', {
-      vehicle_category: vehicleType,
-      city_region: cleanCity,
-    });
-
-    try {
-      sessionStorage.setItem(LAST_SUBMIT_TS_KEY, String(Date.now()));
-    } catch {
-      // ignore
-    }
-
+    const result = await submitEnquiryToGoogleSheets(input, config);
     setIsSending(false);
-    setSubmittedText(message);
+    setSubmissionResult(result);
+
+    if (result.status === 'saved') {
+      trackScrapRootConversion('Lead', {
+        vehicleCategory: `${vehicleType} (${result.payload.model})`,
+        city: result.payload.locationCity,
+        sourceComponent: 'CompactEstimateCard',
+      });
+      trackScrapRootConversion('PickupBookingSubmission', {
+        vehicleCategory: `${vehicleType} (${result.payload.model})`,
+        city: result.payload.locationCity,
+        sourceComponent: 'CompactEstimateCard',
+      });
+
+      // PII-safe GA4 events (allowlisted keys only — never sends mobile number or name)
+      trackGA4Event('form_submit', {
+        form_id: 'compact_4_field_estimate',
+        vehicle_category: vehicleType,
+        vehicle_model: result.payload.model,
+        city_region: result.payload.locationCity,
+      });
+      trackGA4Event('generate_lead', {
+        vehicle_category: vehicleType,
+        vehicle_model: result.payload.model,
+        city_region: result.payload.locationCity,
+        channel: 'google_sheets_and_whatsapp',
+      });
+      trackGA4Event('pickup_booking', {
+        vehicle_category: vehicleType,
+        city_region: result.payload.locationCity,
+      });
+
+      openWhatsAppUrl(result.whatsappUrl);
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await executeSubmission(false);
   };
 
   const vehicleOptions: Array<{
@@ -309,29 +253,65 @@ export const CompactEstimateCard: React.FC<CompactEstimateCardProps> = ({
         </p>
       </div>
 
-      {submittedText ? (
+      {submissionResult ? (
         <div className="space-y-3 animate-step-enter">
-          <div className="p-3 rounded-xl bg-[#EAF7EE] border border-[#36A66A]/40 flex items-start gap-2.5">
-            <CheckCircle2 className="w-4 h-4 text-[#0D6838] shrink-0 mt-0.5" />
-            <div>
-              <h3 className="font-heading text-xs sm:text-sm font-bold text-[#0B3829]">
-                Opened in WhatsApp
-              </h3>
-              <p className="text-[11px] text-[#18211D]/80 mt-0.5 leading-snug">
-                {personName} · {vehicleName} ({vehicleType}) · {cityLocation}
-              </p>
+          {submissionResult.status === 'saved' ? (
+            <div className="p-3 rounded-xl bg-[#EAF7EE] border border-[#36A66A]/40 flex items-start gap-2.5">
+              <CheckCircle2 className="w-4 h-4 text-[#0D6838] shrink-0 mt-0.5" />
+              <div>
+                <h3 className="font-heading text-xs sm:text-sm font-bold text-[#0B3829]">
+                  Enquiry Saved ({submissionResult.enquiryId}) — Opening WhatsApp
+                </h3>
+                <p className="text-[11px] text-[#18211D]/80 mt-0.5 leading-snug">
+                  Your details were recorded in SCRAP ROOT&apos;s Google Sheet. Tap WhatsApp below
+                  if the chat did not open automatically.
+                </p>
+              </div>
             </div>
-          </div>
+          ) : (
+            <div
+              role="alert"
+              className={`p-3 rounded-xl border flex items-start gap-2.5 ${
+                submissionResult.status === 'failed'
+                  ? 'bg-red-50 border-red-200'
+                  : 'bg-amber-50 border-amber-300'
+              }`}
+            >
+              <AlertTriangle
+                className={`w-4 h-4 shrink-0 mt-0.5 ${
+                  submissionResult.status === 'failed' ? 'text-red-700' : 'text-amber-700'
+                }`}
+              />
+              <div>
+                <h3
+                  className={`font-heading text-xs sm:text-sm font-bold ${
+                    submissionResult.status === 'failed' ? 'text-red-900' : 'text-amber-900'
+                  }`}
+                >
+                  {submissionResult.status === 'failed'
+                    ? 'Could Not Confirm Sheet Save — Use WhatsApp or Retry'
+                    : 'Send Directly on WhatsApp (Sheet Sync Pending Setup)'}
+                </h3>
+                <p
+                  className={`text-[11px] mt-0.5 leading-snug ${
+                    submissionResult.status === 'failed' ? 'text-red-800' : 'text-amber-900/90'
+                  }`}
+                >
+                  {submissionResult.errorMessage}
+                </p>
+              </div>
+            </div>
+          )}
 
           <div className="bg-[#F4FAF6] border border-[#CBE5D4] rounded-xl p-2.5">
             <div className="flex items-center justify-between mb-1">
               <span className="font-mono-num text-[10px] font-bold text-[#0D6838] uppercase">
-                SUMMARY
+                ENQUIRY SUMMARY · {submissionResult.enquiryId}
               </span>
               <button
                 type="button"
                 onClick={() => {
-                  navigator.clipboard.writeText(submittedText);
+                  navigator.clipboard.writeText(submissionResult.whatsappMessage);
                   setCopied(true);
                   setTimeout(() => setCopied(false), 2000);
                 }}
@@ -351,13 +331,25 @@ export const CompactEstimateCard: React.FC<CompactEstimateCardProps> = ({
               </button>
             </div>
             <pre className="text-[11px] font-mono-num text-[#18211D] whitespace-pre-wrap leading-snug">
-              {submittedText}
+              {submissionResult.whatsappMessage}
             </pre>
           </div>
 
+          {submissionResult.status === 'failed' && (
+            <button
+              type="button"
+              disabled={isSending}
+              onClick={() => executeSubmission(true, submissionResult.enquiryId)}
+              className="w-full min-h-[40px] py-2 px-3 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-heading text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isSending ? 'animate-spin' : ''}`} />
+              <span>{isSending ? 'Retrying Save...' : 'Retry Saving to Google Sheets'}</span>
+            </button>
+          )}
+
           <div className="grid grid-cols-2 gap-2">
             <a
-              href={buildWhatsAppLink(config.whatsappNumber, submittedText)}
+              href={submissionResult.whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
               onClick={() =>
@@ -369,7 +361,9 @@ export const CompactEstimateCard: React.FC<CompactEstimateCardProps> = ({
               className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 text-xs font-heading font-bold text-white bg-[#0D6838] hover:bg-[#094D29] rounded-xl transition-colors"
             >
               <MessageSquare className="w-3.5 h-3.5 text-[#C7F36B]" />
-              <span>WhatsApp →</span>
+              <span>
+                {submissionResult.status === 'saved' ? 'Open WhatsApp →' : 'Send on WhatsApp →'}
+              </span>
             </a>
 
             <a
@@ -390,7 +384,7 @@ export const CompactEstimateCard: React.FC<CompactEstimateCardProps> = ({
           <div className="pt-1.5 border-t border-[#CBE5D4] flex items-center justify-between text-[11px]">
             <button
               type="button"
-              onClick={() => setSubmittedText(null)}
+              onClick={() => setSubmissionResult(null)}
               className="font-semibold text-[#0D6838] hover:underline cursor-pointer"
             >
               ← Edit
@@ -398,11 +392,12 @@ export const CompactEstimateCard: React.FC<CompactEstimateCardProps> = ({
             <button
               type="button"
               onClick={() => {
-                setSubmittedText(null);
+                setSubmissionResult(null);
                 setVehicleName('');
                 setMobileNumber('');
                 setPersonName('');
                 setCityLocation(presetCity || 'Delhi');
+                setContactConsent(false);
               }}
               className="inline-flex items-center gap-1 text-[#4F6659] hover:text-[#18211D] cursor-pointer"
             >
@@ -605,7 +600,7 @@ export const CompactEstimateCard: React.FC<CompactEstimateCardProps> = ({
                     setError('');
                     trackGA4Event('vehicle_selector_use', {
                       vehicle_category: vehicleType,
-                      model_selected: quickModel,
+                      vehicle_model: quickModel,
                       source_component: 'CompactEstimateCard_QuickModel',
                     });
                   }}
@@ -616,6 +611,24 @@ export const CompactEstimateCard: React.FC<CompactEstimateCardProps> = ({
               ))}
             </div>
           </div>
+
+          {/* Explicit Enquiry Contact Consent */}
+          <label className="flex items-start gap-2 pt-0.5 cursor-pointer select-none">
+            <input
+              id="compact-contact-consent"
+              type="checkbox"
+              checked={contactConsent}
+              onChange={(e) => {
+                setContactConsent(e.target.checked);
+                setError('');
+              }}
+              className="mt-0.5 h-3.5 w-3.5 rounded border-[#0D6838] text-[#0D6838] focus:ring-[#0D6838] shrink-0 cursor-pointer"
+            />
+            <span className="text-[10.5px] text-[#355343] leading-snug">
+              I agree for SCRAP ROOT to save this enquiry and contact me via Phone or WhatsApp (+91
+              85069 25495) for valuation and pickup coordination.
+            </span>
+          </label>
 
           {/* Hidden Honeypot Anti-Spam Field (ignored by screen readers and human users) */}
           <div className="sr-only" aria-hidden="true">
@@ -651,7 +664,7 @@ export const CompactEstimateCard: React.FC<CompactEstimateCardProps> = ({
             disabled={isSending}
             className="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#0B5D34] to-[#0D6838] hover:from-[#094D2B] hover:to-[#0B5D34] text-white font-heading text-xs sm:text-sm font-bold shadow-sm flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-60"
           >
-            <span>{isSending ? 'Submitting Request...' : 'Request Pickup'}</span>
+            <span>{isSending ? 'Saving Enquiry...' : 'Request Pickup & Open WhatsApp'}</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
 
@@ -689,12 +702,6 @@ export const CompactEstimateCard: React.FC<CompactEstimateCardProps> = ({
               <span>Call Now</span>
             </a>
           </div>
-
-          {/* Short Privacy Note */}
-          <p className="text-[10px] text-[#4F6659] text-center leading-snug pt-0.5">
-            Privacy Note: Your details are used only to coordinate your two-wheeler valuation and
-            doorstep pickup. Never shared or sold.
-          </p>
         </form>
       )}
     </div>

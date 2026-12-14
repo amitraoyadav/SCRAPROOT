@@ -101,9 +101,11 @@ export const OwnerConfigModal: React.FC<OwnerConfigModalProps> = ({
           {activeTab === 'contact' && (
             <form id="owner-config-form" onSubmit={handleSave} className="space-y-5">
               <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
-                <strong>Owner Placeholder Notice:</strong> Following your instructions, no business
-                phone numbers, emails, or working hours were invented. Replace the placeholders below
-                to test live on the site, or update <code>src/config/businessConfig.ts</code> directly.
+                <strong>Owner Configuration Notice:</strong> SCRAP ROOT&apos;s verified phone and
+                WhatsApp number (<code>+91 85069 25495</code>) and office address (
+                <code>E-114, Mayapuri, New Delhi</code>) are preconfigured. Add your Google Sheets
+                Apps Script <code>/exec</code> URL, verified Google Business Profile Review link,
+                working hours, or RVSF partner name below, or set them via <code>.env</code>.
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -201,6 +203,30 @@ export const OwnerConfigModal: React.FC<OwnerConfigModalProps> = ({
                 </div>
                 <div className="sm:col-span-2">
                   <label className="block text-xs font-semibold text-[#1C1F23] mb-1">
+                    Verified Google Business Profile Reviews URL (e.g. https://g.page/r/.../review)
+                  </label>
+                  <input
+                    type="url"
+                    value={draft.googleReviewsUrl}
+                    onChange={(e) => setDraft({ ...draft, googleReviewsUrl: e.target.value })}
+                    placeholder="https://g.page/r/YOUR_GBP_ID/review"
+                    className="w-full px-3.5 py-2 text-sm border border-neutral-300 rounded-lg"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-semibold text-[#1C1F23] mb-1">
+                    Google Sheets Apps Script Web App URL (ends with /exec — see docs/google-apps-script-sheets.gs)
+                  </label>
+                  <input
+                    type="url"
+                    value={draft.leadEndpointUrl || ''}
+                    onChange={(e) => setDraft({ ...draft, leadEndpointUrl: e.target.value })}
+                    placeholder="https://script.google.com/macros/s/.../exec"
+                    className="w-full px-3.5 py-2 text-sm border border-neutral-300 rounded-lg"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-semibold text-[#1C1F23] mb-1">
                     Authorised RVSF Partner Name (Optional)
                   </label>
                   <input
@@ -292,7 +318,7 @@ export const OwnerConfigModal: React.FC<OwnerConfigModalProps> = ({
                   '5. 4-Step Customer Journey: Connected desktop horizontal cards + mobile vertical timeline with mutual valuation assurance.',
                   '6. Honest Certificate & Video Proof: Sample clearly watermarked as specimen; interactive full-screen lightbox & MP4/YouTube player.',
                   '7. Sticky Contact Experience: Functional tel: and wa.me links in header and mobile fixed bottom bar (CALL | WHATSAPP | BOOK PICKUP).',
-                  '8. 13-Field WhatsApp Booking System: Validated form launches formatted WhatsApp message + backup email & click-to-call.',
+                  '8. Unified Google Sheets + WhatsApp Enquiry System: Validated forms save enquiries to Google Sheets via Apps Script, enforce honeypot/duplicate protection, and open WhatsApp (+91 85069 25495) pre-filled.',
                   '9. Responsive Viewport Checks: Verified layout integrity across 360px, 375px, 390px, 768px, 1024px, and 1440px with zero horizontal overflow.',
                   '10. Zero Fabricated Data: All owner placeholders explicitly marked; verified review manager starts clean with zero fake testimonials.',
                 ].map((check) => (

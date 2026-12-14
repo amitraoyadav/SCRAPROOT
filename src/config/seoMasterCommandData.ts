@@ -268,7 +268,7 @@ export const TWO_WHEELER_MODEL_PROFILES: TwoWheelerModelSeoProfile[] = [
     targetKeyword: 'Hero Splendor kerb weight & scrap valuation factors',
     seoTitle: 'Hero Splendor Scrap Value & Weight Guide | SCRAP ROOT',
     metaDescription:
-      'Understand Hero Splendor & Splendor Plus scrap valuation: 109–122 kg steel frame weight, aluminium engine recovery, completeness factors & document checklist.',
+      'Hero Splendor scrap valuation guide: 109–122 kg steel frame weight, aluminium engine recovery, completeness factors, and Delhi NCR pickup checklist.',
     eligibilitySummary:
       'Delhi NCR’s most common 15+ year end-of-life commuter bike—including Hero Honda Splendor, Splendor+, NXG, and Super Splendor.',
     valuationFactors: [
@@ -628,7 +628,7 @@ export const TWO_WHEELER_MODEL_PROFILES: TwoWheelerModelSeoProfile[] = [
     targetKeyword: 'Royal Enfield Bullet 350 kerb weight & scrap valuation',
     seoTitle: 'Bullet 350 Scrap Weight & Valuation Guide | SCRAP ROOT',
     metaDescription:
-      'Learn how Royal Enfield Bullet 350 & Electra scrap value is calculated: 185–196 kg heavy steel & cast-iron engine weight, completeness & Delhi NCR handover.',
+      'Royal Enfield Bullet 350 scrap value guide: 185–196 kg heavy steel and cast-iron engine weight, completeness factors, and Delhi NCR handover.',
     eligibilitySummary:
       '15+ year Royal Enfield Bullet Standard 350, Electra 350/5S, and Machismo motorcycles in Delhi NCR.',
     valuationFactors: [

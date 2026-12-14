@@ -16,6 +16,7 @@ import {
   findModelProfileBySlug,
 } from './finalSeoEngineData';
 import { GUIDES_DATA } from './seo30PagesData';
+import { SERVICE_BLUEPRINTS } from './redesignData';
 import { TWO_WHEELER_MODEL_PROFILES } from './seoMasterCommandData';
 import {
   ALL_CATALOGUE_MANUFACTURERS,
@@ -408,7 +409,13 @@ export function renderStaticPrerenderHtml(routePath: string): string {
       `;
     }
   } else if (cleanPath.startsWith('/guides/')) {
-    const guide = GUIDES_DATA.find((g) => g.slug === cleanPath.replace('/guides/', ''));
+    const guideSlug = cleanPath.replace('/guides/', '');
+    const guide = GUIDES_DATA.find((g) => g.slug === guideSlug);
+    const serviceGuideBlueprint =
+      guideSlug === 'bike-scrap-price-guide' || guideSlug === 'scooty-scrap-price-guide'
+        ? SERVICE_BLUEPRINTS[guideSlug]
+        : undefined;
+
     if (guide) {
       bodySectionsHtml = `
         <p>${escapeHtml(guide.summary)}</p>
@@ -422,6 +429,29 @@ export function renderStaticPrerenderHtml(routePath: string): string {
           )
           .join('')}
         ${guide.faqs.length > 0 ? `<section><h2>Frequently Asked Questions</h2>${guide.faqs.map((f) => `<h3>${escapeHtml(f.q)}</h3><p>${escapeHtml(f.a)}</p>`).join('')}</section>` : ''}
+      `;
+    } else if (serviceGuideBlueprint) {
+      bodySectionsHtml = `
+        <p>${escapeHtml(serviceGuideBlueprint.description)}</p>
+        <section>
+          <h2>Two-Wheeler Categories &amp; Kerb Weight Reference</h2>
+          <ul>${serviceGuideBlueprint.vehiclesCovered.map((v) => `<li>${escapeHtml(v)}</li>`).join('')}</ul>
+        </section>
+        <section>
+          <h2>Key Scrap Valuation Factors in Delhi NCR</h2>
+          <ul>${serviceGuideBlueprint.valuationFactors.map((vf) => `<li><strong>${escapeHtml(vf.factor)}:</strong> ${escapeHtml(vf.explanation)}</li>`).join('')}</ul>
+        </section>
+        <section>
+          <h2>Doorstep Pickup, Payment &amp; Documents Required</h2>
+          <ul>${serviceGuideBlueprint.pickupInfo.map((p) => `<li>${escapeHtml(p)}</li>`).join('')}</ul>
+          <p><strong>Documents Required:</strong> ${serviceGuideBlueprint.requiredDocuments.map((d) => escapeHtml(d)).join(' · ')}</p>
+          <p><strong>No-Misuse Policy:</strong> ${escapeHtml(serviceGuideBlueprint.noMisuseStatement)}</p>
+        </section>
+        ${
+          serviceGuideBlueprint.serviceFaqs.length > 0
+            ? `<section><h2>Frequently Asked Questions</h2>${serviceGuideBlueprint.serviceFaqs.map((f) => `<h3>${escapeHtml(f.q)}</h3><p>${escapeHtml(f.a)}</p>`).join('')}</section>`
+            : ''
+        }
       `;
     }
   } else if (cleanPath.startsWith('/models/')) {
@@ -534,8 +564,41 @@ export function renderStaticPrerenderHtml(routePath: string): string {
     bodySectionsHtml = `
       <p>${escapeHtml(record.metaDescription)}</p>
       <section>
-        <h2>Scrapping Documentation &amp; Policy Guides</h2>
-        <ul>${GUIDES_DATA.map((g) => `<li><a href="/guides/${g.slug}">${escapeHtml(g.h1)}</a></li>`).join('')}</ul>
+        <h2>Two-Wheeler Scrap Valuation &amp; Price Guides</h2>
+        <ul>
+          <li><a href="/guides/bike-scrap-price-guide">Old Bike Scrap Price Guide in Delhi NCR</a> — How kerb weight, engine aluminium, steel frame mass, and completeness determine fair motorcycle valuation.</li>
+          <li><a href="/guides/scooty-scrap-price-guide">Old Scooty Scrap Price Guide in Delhi NCR</a> — Metal-body Honda Activa &amp; TVS Jupiter vs fibre-panel scooter valuation explained.</li>
+        </ul>
+      </section>
+      <section>
+        <h2>Scrapping Documentation, Certificate &amp; Policy Guides</h2>
+        <ul>${GUIDES_DATA.map((g) => `<li><a href="/guides/${g.slug}">${escapeHtml(g.h1)}</a> — ${escapeHtml(g.summary)}</li>`).join('')}</ul>
+      </section>
+    `;
+  } else if (cleanPath === '/customer-reviews') {
+    bodySectionsHtml = `
+      <p>${escapeHtml(record.metaDescription)}</p>
+      <section>
+        <h2>Zero-Fabrication Customer Review Policy</h2>
+        <p>SCRAP ROOT publishes genuine Delhi NCR two-wheeler owner experiences only. We never invent customer identities, display fake star ratings, or inject unverified AggregateRating schema.</p>
+        <p>Completed a bike or scooty scrapping pickup with SCRAP ROOT? Share your genuine experience on our Google Business Profile or message our Mayapuri desk on WhatsApp at <a href="https://wa.me/918506925495">+91 85069 25495</a>.</p>
+      </section>
+      <section>
+        <h2>Delhi NCR Service Areas Covered from E-114, Mayapuri</h2>
+        <ul>${locationLinks.map((l) => `<li><a href="${l.href}">${escapeHtml(l.label)}</a></li>`).join('')}</ul>
+      </section>
+    `;
+  } else if (cleanPath === '/privacy-policy') {
+    bodySectionsHtml = `
+      <p>${escapeHtml(record.metaDescription)}</p>
+      <section>
+        <h2>How SCRAP ROOT Handles Enquiry Data</h2>
+        <ul>
+          <li><strong>Data Minimisation:</strong> Only voluntary enquiry details (name, 10-digit mobile number, bike/scooty model &amp; year, Delhi NCR area, and consent confirmation) are collected. No Aadhaar or RC image uploads are required online.</li>
+          <li><strong>Google Sheets &amp; WhatsApp Processing:</strong> Submitted enquiries are recorded in SCRAP ROOT's Google Sheets enquiry log over HTTPS and then hand off to WhatsApp (+91 85069 25495) with a pre-filled summary.</li>
+          <li><strong>Strict Opt-In Analytics:</strong> GA4 and Meta Pixel stay disabled by default and load only after explicit opt-in consent; personal identifiers are never sent to analytics tags.</li>
+          <li><strong>Deletion &amp; Access Requests:</strong> Contact SCRAP ROOT at E-114, Mayapuri, New Delhi or +91 85069 25495.</li>
+        </ul>
       </section>
     `;
   } else {
@@ -616,6 +679,7 @@ export function renderStaticPrerenderHtml(routePath: string): string {
         <a href="/guides/bike-scrap-price-guide">Scrap Price Guide</a> ·
         <a href="/service-areas">Areas We Serve</a> ·
         <a href="/faqs">FAQ</a> ·
+        <a href="/customer-reviews">Customer Reviews</a> ·
         <a href="/contact">Contact</a> ·
         <a href="/privacy-policy">Privacy Policy</a> ·
         <a href="/terms-and-conditions">Terms</a>

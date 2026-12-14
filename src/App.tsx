@@ -23,8 +23,6 @@ import {
   FileCheck2,
   Menu,
   X,
-  PlusCircle,
-  Trash2,
 } from 'lucide-react';
 import {
   BusinessConfig,
@@ -56,7 +54,6 @@ import {
   trackGA4Event,
 } from './config/finalSeoEngineData';
 import { buildRouteJsonLdGraph } from './config/seoSchemaAndPrerender';
-import { captureSessionFirstTouchAttribution } from './config/phase16LeadBiEngine';
 import { initPhase31CwvObservers } from './config/phase31RefinementEngine';
 import {
   MODEL_LOCATION_CONTEXTUAL_LINKS,
@@ -141,6 +138,10 @@ export default function App() {
           emailDisplay: clearPlaceholder(parsed.emailDisplay),
           workingHours: clearPlaceholder(parsed.workingHours),
           rvsfPartnerName: clearPlaceholder(parsed.rvsfPartnerName),
+          googleReviewsUrl:
+            clearPlaceholder(parsed.googleReviewsUrl) || DEFAULT_BUSINESS_CONFIG.googleReviewsUrl,
+          leadEndpointUrl:
+            clearPlaceholder(parsed.leadEndpointUrl) || DEFAULT_BUSINESS_CONFIG.leadEndpointUrl,
           mediaAssets: {
             ...DEFAULT_BUSINESS_CONFIG.mediaAssets,
             ...(parsed.mediaAssets || {}),
@@ -153,7 +154,7 @@ export default function App() {
     return DEFAULT_BUSINESS_CONFIG;
   });
 
-  const [reviews, setReviews] = useState<VerifiedCustomerReview[]>(() => {
+  const [reviews] = useState<VerifiedCustomerReview[]>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY_REVIEWS);
       if (saved) {
@@ -184,13 +185,6 @@ export default function App() {
   const [isOwnerModalOpen, setIsOwnerModalOpen] = useState(false);
   const [showDetailedWizardModal, setShowDetailedWizardModal] = useState(false);
   const [isConsentPrefsOpen, setIsConsentPrefsOpen] = useState(false);
-
-  // Verified Review Form State
-  const [showReviewForm, setShowReviewForm] = useState(false);
-  const [revName, setRevName] = useState('');
-  const [revVehicle, setRevVehicle] = useState('');
-  const [revLocality, setRevLocality] = useState('');
-  const [revFeedback, setRevFeedback] = useState('');
 
   // Resolve any URL pathname into our 100-route SEO architecture + handle legacy redirects & 404s
   const applyUrlPathname = (rawPathname: string, replaceHistory = false) => {
@@ -376,7 +370,6 @@ export default function App() {
   };
 
   useEffect(() => {
-    captureSessionFirstTouchAttribution();
     initPhase31CwvObservers();
     initializeConsentGatedTrackers();
     applyUrlPathname(window.location.pathname, true);
@@ -655,30 +648,6 @@ export default function App() {
         ...updates,
       },
     }));
-  };
-
-  const handleAddVerifiedReview = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!revName.trim() || !revVehicle.trim() || !revLocality.trim() || !revFeedback.trim()) {
-      return;
-    }
-    const newEntry: VerifiedCustomerReview = {
-      id: `rev_${Date.now()}`,
-      customerName: revName.trim(),
-      vehicleType: revVehicle.trim(),
-      locality: revLocality.trim(),
-      feedback: revFeedback.trim(),
-      verifiedDate: new Date().toLocaleDateString('en-IN', {
-        month: 'short',
-        year: 'numeric',
-      }),
-    };
-    setReviews((prev) => [newEntry, ...prev]);
-    setRevName('');
-    setRevVehicle('');
-    setRevLocality('');
-    setRevFeedback('');
-    setShowReviewForm(false);
   };
 
   const generalWhatsAppLink = buildWhatsAppLink(
@@ -1000,6 +969,8 @@ export default function App() {
               bookingPresetCity={bookingPresetCity}
               activeModelSlug={activeModelSlug}
               onOpenModel={handleOpenModel}
+              reviews={reviews}
+              onOpenConsentPreferences={() => setIsConsentPrefsOpen(true)}
             />
           </Suspense>
         </main>
@@ -1040,7 +1011,7 @@ export default function App() {
                       scrap valuation, instant UPI/cash payment at pickup, and scrapping
                       certificate support through{' '}
                       <strong className="text-[#072318]">
-                        {config.rvsfPartnerName || 'an authorised RVSF partner'}
+                        {config.rvsfPartnerName || 'an authorised RVSF channel (where applicable)'}
                       </strong>
                       .
                     </p>
@@ -1658,117 +1629,88 @@ export default function App() {
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
                 <div>
                   <span className="font-mono-num text-[10px] font-bold tracking-widest uppercase text-[#0D6838]">
-                    AUTHENTIC FEEDBACK
+                    GENUINE FEEDBACK · ZERO FABRICATION
                   </span>
                   <h2
                     id="customer-reviews-heading"
                     className="font-heading text-lg sm:text-2xl font-extrabold text-[#072318] tracking-tight mt-0.5"
                   >
-                    Customer Reviews
+                    Verified Customer Reviews
                   </h2>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => setShowReviewForm((prev) => !prev)}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 text-[11px] font-heading font-bold text-white bg-[#0D6838] hover:bg-[#094D29] rounded-xl transition-colors cursor-pointer self-start sm:self-auto"
-                >
-                  <PlusCircle className="w-3.5 h-3.5 text-[#C7F36B]" />
-                  <span>{showReviewForm ? 'Close' : 'Add Review'}</span>
-                </button>
+                <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                  {config.googleReviewsUrl &&
+                    config.googleReviewsUrl.trim().startsWith('https://') && (
+                      <a
+                        href={config.googleReviewsUrl.trim()}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[11px] font-heading font-bold text-white bg-[#0D6838] hover:bg-[#094D29] rounded-xl transition-colors"
+                      >
+                        <span>Write a Google Review</span>
+                        <ExternalLink className="w-3 h-3 text-[#C7F36B]" />
+                      </a>
+                    )}
+                  <a
+                    href="/customer-reviews"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavigatePage('customer-reviews');
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[11px] font-heading font-bold text-[#072318] bg-[#E6F7EB] hover:bg-[#CBE5D4] border border-[#CBE5D4] rounded-xl transition-colors cursor-pointer"
+                  >
+                    <span>Reviews &amp; Share Feedback →</span>
+                  </a>
+                </div>
               </div>
 
-              {showReviewForm && (
-                <form
-                  onSubmit={handleAddVerifiedReview}
-                  className="bg-white border border-[#CBE5D4] rounded-xl p-3.5 space-y-2.5"
-                >
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    <input
-                      type="text"
-                      required
-                      value={revName}
-                      onChange={(e) => setRevName(e.target.value)}
-                      placeholder="Customer Name *"
-                      className="px-2.5 py-2 text-xs bg-[#F4FAF6] border border-[#CBE5D4] rounded-lg"
-                    />
-                    <input
-                      type="text"
-                      required
-                      value={revVehicle}
-                      onChange={(e) => setRevVehicle(e.target.value)}
-                      placeholder="Two-Wheeler (e.g. Activa) *"
-                      className="px-2.5 py-2 text-xs bg-[#F4FAF6] border border-[#CBE5D4] rounded-lg"
-                    />
-                    <input
-                      type="text"
-                      required
-                      value={revLocality}
-                      onChange={(e) => setRevLocality(e.target.value)}
-                      placeholder="City / Area *"
-                      className="px-2.5 py-2 text-xs bg-[#F4FAF6] border border-[#CBE5D4] rounded-lg"
-                    />
-                  </div>
-                  <textarea
-                    rows={2}
-                    required
-                    value={revFeedback}
-                    onChange={(e) => setRevFeedback(e.target.value)}
-                    placeholder="Verified customer review..."
-                    className="w-full px-2.5 py-2 text-xs bg-[#F4FAF6] border border-[#CBE5D4] rounded-lg"
-                  />
-                  <div className="flex justify-end">
-                    <button
-                      type="submit"
-                      className="px-3.5 py-1.5 text-xs font-heading font-bold text-white bg-[#0D6838] rounded-lg cursor-pointer"
-                    >
-                      Save Review
-                    </button>
-                  </div>
-                </form>
-              )}
-
               {reviews.length === 0 ? (
-                <div className="bg-white border border-[#CBE5D4] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="space-y-0.5 max-w-xl">
+                <div className="bg-white border border-[#CBE5D4] rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="space-y-1 max-w-2xl">
                     <span className="font-mono-num text-[10px] font-bold uppercase tracking-wider text-[#0D6838]">
                       REAL REVIEWS ONLY
                     </span>
                     <h3 className="font-heading text-xs sm:text-sm font-bold text-[#072318]">
-                      Verified Google Reviews &amp; Customer Feedback
+                      Verified Google Reviews &amp; Post-Pickup Customer Feedback
                     </h3>
-                    <p className="text-[11px] text-[#4F6659] leading-snug">
-                      No fabricated reviews. Connect your Google Business Profile link or add
-                      verified pickup feedback.
+                    <p className="text-[11px] sm:text-xs text-[#4F6659] leading-relaxed">
+                      SCRAP ROOT never displays fake star ratings or invented customer testimonials.
+                      Scrapped a bike or scooty with us in Delhi NCR? Share your honest experience
+                      on Google or via our verified feedback page.
                     </p>
                   </div>
-                  <div className="shrink-0">
-                    {config.googleReviewsUrl ? (
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    {config.googleReviewsUrl &&
+                    config.googleReviewsUrl.trim().startsWith('https://') ? (
                       <a
-                        href={config.googleReviewsUrl}
+                        href={config.googleReviewsUrl.trim()}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 px-3.5 py-2 text-xs font-heading font-bold text-white bg-[#0D6838] rounded-xl"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-heading font-bold text-white bg-[#0D6838] hover:bg-[#094D29] rounded-xl transition-colors"
                       >
                         <span>Google Reviews</span>
-                        <ExternalLink className="w-3 h-3" />
+                        <ExternalLink className="w-3.5 h-3.5" />
                       </a>
                     ) : (
                       <a
-                        href={generalWhatsAppLink}
+                        href={buildWhatsAppLink(
+                          config.whatsappNumber,
+                          'Hello SCRAP ROOT, I recently scrapped my bike/scooty and would like to share my genuine feedback.'
+                        )}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 px-3.5 py-2 text-xs font-heading font-bold text-[#072318] bg-[#F4FAF6] border border-[#CBE5D4] hover:border-[#0D6838] rounded-xl"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-heading font-bold text-[#072318] bg-[#F4FAF6] border border-[#CBE5D4] hover:border-[#0D6838] rounded-xl transition-colors"
                       >
-                        <MessageSquare className="w-3 h-3 text-[#0D6838]" />
-                        <span>Share Pickup Feedback</span>
+                        <MessageSquare className="w-3.5 h-3.5 text-[#0D6838]" />
+                        <span>Share Feedback on WhatsApp</span>
                       </a>
                     )}
                   </div>
                 </div>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  {reviews.map((r) => (
+                  {reviews.slice(0, 3).map((r) => (
                     <article
                       key={r.id}
                       className="bg-white border border-[#CBE5D4] rounded-xl p-3.5 flex flex-col justify-between"
@@ -1784,25 +1726,13 @@ export default function App() {
                           &ldquo;{r.feedback}&rdquo;
                         </p>
                       </div>
-                      <div className="pt-2 border-t border-[#E2EFE6] flex items-center justify-between">
-                        <div>
-                          <p className="font-heading font-bold text-xs text-[#072318]">
-                            {r.customerName}
-                          </p>
-                          <p className="text-[11px] text-[#4F6659]">
-                            {r.vehicleType} · {r.locality}
-                          </p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setReviews((prev) => prev.filter((item) => item.id !== r.id))
-                          }
-                          className="p-1 text-[#4F6659] hover:text-red-600 cursor-pointer"
-                          aria-label="Delete review"
-                        >
-                          <Trash2 className="w-3 h-3" />
-                        </button>
+                      <div className="pt-2 border-t border-[#E2EFE6]">
+                        <p className="font-heading font-bold text-xs text-[#072318]">
+                          {r.customerName}
+                        </p>
+                        <p className="text-[11px] text-[#4F6659]">
+                          {r.vehicleType} · {r.locality}
+                        </p>
                       </div>
                     </article>
                   ))}
@@ -2329,6 +2259,18 @@ export default function App() {
                 </li>
                 <li>
                   <a
+                    href="/customer-reviews"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavigatePage('customer-reviews');
+                    }}
+                    className="hover:text-[#C7F36B] transition-colors text-left cursor-pointer font-semibold"
+                  >
+                    Customer Reviews
+                  </a>
+                </li>
+                <li>
+                  <a
                     href="/contact"
                     onClick={(e) => {
                       e.preventDefault();
@@ -2479,14 +2421,6 @@ export default function App() {
               >
                 Blog
               </a>
-              <span aria-hidden="true">·</span>
-              <button
-                type="button"
-                onClick={() => handleNavigatePage('seo-audit-report')}
-                className="hover:text-white cursor-pointer text-[#C7F36B] font-semibold"
-              >
-                SEO Audit Report
-              </button>
               <span aria-hidden="true">·</span>
               <a
                 href="/privacy-policy"

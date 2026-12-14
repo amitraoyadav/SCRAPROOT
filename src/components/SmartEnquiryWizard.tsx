@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import {
   ArrowRight,
   CheckCircle2,
+  AlertTriangle,
   ShieldCheck,
   PhoneCall,
   MessageSquare,
@@ -9,6 +10,7 @@ import {
   Copy,
   Check,
   RotateCcw,
+  RefreshCw,
   Bike,
   User,
   MapPin,
@@ -18,11 +20,16 @@ import {
 } from 'lucide-react';
 import {
   BusinessConfig,
-  buildWhatsAppLink,
   buildTelLink,
 } from '../config/businessConfig';
 import { trackGA4Event } from '../config/finalSeoEngineData';
-import { recordAttributedEnquiryLead } from '../config/phase16LeadBiEngine';
+import { trackScrapRootConversion } from '../config/seoMasterCommandData';
+import {
+  EnquirySubmissionResult,
+  openWhatsAppUrl,
+  submitEnquiryToGoogleSheets,
+  validateEnquiryInput,
+} from '../config/googleSheetsEnquiryService';
 import {
   ALL_CATALOGUE_MANUFACTURERS,
   INDIA_VEHICLE_CATALOGUE,
@@ -129,12 +136,11 @@ export const SmartEnquiryWizard: React.FC<SmartEnquiryWizardProps> = ({
     return DEFAULT_WIZARD_DATA;
   });
 
+  const [contactConsent, setContactConsent] = useState<boolean>(false);
+  const [honeypotWebsite, setHoneypotWebsite] = useState<string>('');
   const [error, setError] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
-  const [submissionState, setSubmissionState] = useState<{
-    message: string;
-    endpointSaved: boolean;
-  } | null>(null);
+  const [submissionResult, setSubmissionResult] = useState<EnquirySubmissionResult | null>(null);
   const [copied, setCopied] = useState<boolean>(false);
 
   // Sync structured vehicle selection from /bike-scooty-models or /bike-scrapping/:slug
@@ -161,7 +167,7 @@ export const SmartEnquiryWizard: React.FC<SmartEnquiryWizardProps> = ({
       vehicleName: combinedName || prev.vehicleName,
       city: presetSelection.city || prev.city,
     }));
-    setSubmissionState(null);
+    setSubmissionResult(null);
     setError('');
   }, [presetSelection]);
 
@@ -231,115 +237,71 @@ export const SmartEnquiryWizard: React.FC<SmartEnquiryWizardProps> = ({
     return structured || data.vehicleName.trim();
   }, [data.manufacturer, data.model, data.variant, data.vehicleName]);
 
-  const validateForm = (): boolean => {
+  const executeSubmission = async (isRetry = false, existingEnquiryId?: string) => {
     setError('');
-    if (!resolvedVehicleSummary || resolvedVehicleSummary.length < 2) {
-      setError('Please select or enter your Vehicle Model (e.g. Honda Activa, Bajaj Pulsar 150).');
-      return false;
-    }
-    const phoneDigits = data.mobileNumber.replace(/[^\d]/g, '');
-    if (phoneDigits.length !== 10) {
-      setError('Please enter a valid 10-digit Mobile Number.');
-      return false;
-    }
-    if (!data.personName.trim() || data.personName.trim().length < 2) {
-      setError('Please enter your Name.');
-      return false;
-    }
-    if (!data.city.trim() || data.city.trim().length < 2) {
-      setError('Please enter or select your City / Locality in Delhi NCR.');
-      return false;
-    }
-    return true;
-  };
+    const modelValue = data.model.trim() || data.vehicleName.trim();
+    const input = {
+      customerName: data.personName,
+      mobileNumber: data.mobileNumber,
+      vehicleType: data.vehicleType,
+      manufacturer: data.manufacturer || 'Not specified',
+      model: modelValue,
+      variant: data.variant.trim(),
+      manufacturingYear: data.manufacturingYear || 'Unknown Year',
+      vehicleCondition: data.condition,
+      rcAvailability: data.rcAvailability,
+      locationCity: data.city,
+      sourceForm: 'SmartEnquiryWizard' as const,
+      contactConsent,
+      honeypotValue: honeypotWebsite,
+      isRetry,
+      existingEnquiryId,
+    };
 
-  const buildPrefilledEnquiryText = (): string => {
-    return [
-      'Hello SCRAP ROOT,',
-      '',
-      'I would like to request a two-wheeler scrapping estimate and free doorstep pickup:',
-      '',
-      `• Vehicle Type: ${data.vehicleType}`,
-      `• Manufacturer: ${data.manufacturer || 'Not specified'}`,
-      `• Model: ${data.model.trim() || data.vehicleName.trim()}`,
-      ...(data.variant.trim() ? [`• Variant: ${data.variant.trim()}`] : []),
-      `• Manufacturing Year: ${data.manufacturingYear || 'Unknown Year'}`,
-      `• Condition: ${data.condition}`,
-      `• RC Availability: ${data.rcAvailability}`,
-      `• City / Locality: ${data.city.trim()}`,
-      `• Owner Name: ${data.personName.trim()}`,
-      `• Mobile Number: +91 ${data.mobileNumber.trim()}`,
-      '',
-      'Please share the transparent scrap valuation and available doorstep pickup slot.',
-    ].join('\n');
+    const validation = validateEnquiryInput(input);
+    if (!validation.valid) {
+      setError(validation.error || 'Please verify all required fields.');
+      return;
+    }
+
+    setIsSubmitting(true);
+    const result = await submitEnquiryToGoogleSheets(input, config);
+    setIsSubmitting(false);
+    setSubmissionResult(result);
+
+    if (result.status === 'saved') {
+      trackScrapRootConversion('Lead', {
+        vehicleCategory: `${data.vehicleType} (${resolvedVehicleSummary})`,
+        city: result.payload.locationCity,
+        sourceComponent: 'SmartEnquiryWizard',
+      });
+      trackScrapRootConversion('PickupBookingSubmission', {
+        vehicleCategory: `${data.vehicleType} (${resolvedVehicleSummary})`,
+        city: result.payload.locationCity,
+        sourceComponent: 'SmartEnquiryWizard',
+      });
+      trackGA4Event('generate_lead', {
+        vehicle_category: data.vehicleType,
+        vehicle_model: modelValue,
+        city_region: result.payload.locationCity,
+        channel: 'google_sheets_and_whatsapp',
+        source_component: 'SmartEnquiryWizard',
+      });
+
+      openWhatsAppUrl(result.whatsappUrl);
+    }
   };
 
   const handleFinalSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validateForm()) return;
-
-    setIsSubmitting(true);
-    const message = buildPrefilledEnquiryText();
-    let endpointSaved = false;
-
-    const recordedVehicleLabel = `${resolvedVehicleSummary} (${data.manufacturingYear || 'Unknown Year'}) — ${data.condition}, ${data.rcAvailability}`;
-
-    recordAttributedEnquiryLead({
-      vehicleCategory: data.vehicleType,
-      vehicleName: recordedVehicleLabel,
-      mobileNumber: data.mobileNumber.replace(/[^\d]/g, '').slice(0, 10),
-      personName: data.personName.trim(),
-      cityLocation: data.city.trim(),
-      sourceFormComponent: 'SmartEnquiryWizard',
-    });
-
-    trackGA4Event('generate_lead', {
-      vehicle_category: data.vehicleType,
-      vehicle_manufacturer: data.manufacturer,
-      vehicle_model: data.model || data.vehicleName,
-      manufacturing_year: data.manufacturingYear,
-      vehicle_condition: data.condition,
-      rc_availability: data.rcAvailability,
-      city_region: data.city.trim(),
-      source_component: 'SmartEnquiryWizard',
-    });
-
-    if (config.leadEndpointUrl && config.leadEndpointUrl.trim().startsWith('http')) {
-      try {
-        const res = await fetch(config.leadEndpointUrl.trim(), {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            source: 'SCRAP ROOT Two-Wheeler Estimate Form',
-            submittedAt: new Date().toISOString(),
-            ...data,
-            vehicleName: resolvedVehicleSummary,
-          }),
-        });
-        if (res.ok) {
-          endpointSaved = true;
-        }
-      } catch {
-        endpointSaved = false;
-      }
-    }
-
-    setIsSubmitting(false);
-    setSubmissionState({ message, endpointSaved });
-
-    const waUrl = buildWhatsAppLink(config.whatsappNumber, message);
-    const linkEl = document.createElement('a');
-    linkEl.href = waUrl;
-    linkEl.target = '_blank';
-    linkEl.rel = 'noopener noreferrer';
-    document.body.appendChild(linkEl);
-    linkEl.click();
-    document.body.removeChild(linkEl);
+    await executeSubmission(false);
   };
 
   const handleReset = () => {
-    setSubmissionState(null);
+    setSubmissionResult(null);
     setData(DEFAULT_WIZARD_DATA);
+    setContactConsent(false);
+    setError('');
     try {
       sessionStorage.removeItem(SESSION_STORAGE_KEY);
     } catch {
@@ -347,11 +309,13 @@ export const SmartEnquiryWizard: React.FC<SmartEnquiryWizardProps> = ({
     }
   };
 
-  const mailtoUrl = submissionState
-    ? `mailto:${config.emailAddress}?subject=${encodeURIComponent(
-        `SCRAP ROOT Two-Wheeler Estimate Request - ${resolvedVehicleSummary}`
-      )}&body=${encodeURIComponent(submissionState.message)}`
-    : `mailto:${config.emailAddress}`;
+  const hasEmail = Boolean(config.emailAddress && config.emailAddress.includes('@'));
+  const mailtoUrl =
+    hasEmail && submissionResult
+      ? `mailto:${config.emailAddress}?subject=${encodeURIComponent(
+          `SCRAP ROOT Two-Wheeler Estimate Request (${submissionResult.enquiryId}) - ${resolvedVehicleSummary}`
+        )}&body=${encodeURIComponent(submissionResult.whatsappMessage)}`
+      : `mailto:${config.emailAddress}`;
 
   return (
     <div
@@ -374,34 +338,72 @@ export const SmartEnquiryWizard: React.FC<SmartEnquiryWizardProps> = ({
 
       {/* Form Body */}
       <div className="p-5 sm:p-6">
-        {submissionState ? (
+        {submissionResult ? (
           <div className="space-y-4">
-            <div className="p-4 rounded-xl bg-[#F4FBF6] border border-[#CBE5D4] flex items-start gap-3">
-              <div className="w-9 h-9 rounded-xl bg-[#072318] text-[#C7F36B] flex items-center justify-center shrink-0">
-                <CheckCircle2 className="w-5 h-5" />
+            {submissionResult.status === 'saved' ? (
+              <div className="p-4 rounded-xl bg-[#F4FBF6] border border-[#CBE5D4] flex items-start gap-3">
+                <div className="w-9 h-9 rounded-xl bg-[#072318] text-[#C7F36B] flex items-center justify-center shrink-0">
+                  <CheckCircle2 className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-heading text-base font-bold text-[#072318]">
+                    Enquiry Saved ({submissionResult.enquiryId}) &amp; WhatsApp Opened
+                  </h3>
+                  <p className="text-xs text-[#4F6659] mt-1 leading-relaxed">
+                    Your enquiry for {resolvedVehicleSummary} ({data.manufacturingYear}) in{' '}
+                    {data.city} has been saved to SCRAP ROOT&apos;s Google Sheet. If WhatsApp did
+                    not open automatically, use the button below.
+                  </p>
+                </div>
               </div>
-              <div>
-                <h3 className="font-heading text-base font-bold text-[#072318]">
-                  {submissionState.endpointSaved
-                    ? 'Estimate Request Submitted & Opened in WhatsApp'
-                    : 'Estimate Request Ready — Complete via WhatsApp or Call'}
-                </h3>
-                <p className="text-xs text-[#4F6659] mt-1 leading-relaxed">
-                  Details for {resolvedVehicleSummary} ({data.manufacturingYear}) in {data.city} are
-                  prepared below.
-                </p>
+            ) : (
+              <div
+                role="alert"
+                className={`p-4 rounded-xl border flex items-start gap-3 ${
+                  submissionResult.status === 'failed'
+                    ? 'bg-red-50 border-red-200'
+                    : 'bg-amber-50 border-amber-300'
+                }`}
+              >
+                <div
+                  className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                    submissionResult.status === 'failed'
+                      ? 'bg-red-100 text-red-700'
+                      : 'bg-amber-100 text-amber-800'
+                  }`}
+                >
+                  <AlertTriangle className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3
+                    className={`font-heading text-base font-bold ${
+                      submissionResult.status === 'failed' ? 'text-red-900' : 'text-amber-950'
+                    }`}
+                  >
+                    {submissionResult.status === 'failed'
+                      ? 'Could Not Confirm Google Sheets Save — Send via WhatsApp or Retry'
+                      : 'Ready to Send via WhatsApp (Google Sheets Sync Pending Setup)'}
+                  </h3>
+                  <p
+                    className={`text-xs mt-1 leading-relaxed ${
+                      submissionResult.status === 'failed' ? 'text-red-800' : 'text-amber-900'
+                    }`}
+                  >
+                    {submissionResult.errorMessage}
+                  </p>
+                </div>
               </div>
-            </div>
+            )}
 
             <div className="bg-[#072318] text-white rounded-xl p-4">
               <div className="flex items-center justify-between border-b border-white/15 pb-2 mb-2">
                 <span className="text-[11px] font-mono-num font-bold text-[#C7F36B]">
-                  YOUR ENQUIRY SUMMARY
+                  YOUR ENQUIRY SUMMARY · {submissionResult.enquiryId}
                 </span>
                 <button
                   type="button"
                   onClick={() => {
-                    navigator.clipboard.writeText(submissionState.message);
+                    navigator.clipboard.writeText(submissionResult.whatsappMessage);
                     setCopied(true);
                     setTimeout(() => setCopied(false), 2000);
                   }}
@@ -421,31 +423,61 @@ export const SmartEnquiryWizard: React.FC<SmartEnquiryWizardProps> = ({
                 </button>
               </div>
               <pre className="text-xs font-mono-num text-white/90 whitespace-pre-wrap leading-relaxed">
-                {submissionState.message}
+                {submissionResult.whatsappMessage}
               </pre>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            {submissionResult.status === 'failed' && (
+              <button
+                type="button"
+                disabled={isSubmitting}
+                onClick={() => executeSubmission(true, submissionResult.enquiryId)}
+                className="w-full py-2.5 px-4 text-xs font-heading font-bold text-amber-950 bg-amber-100 hover:bg-amber-200 border border-amber-300 rounded-xl inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-60"
+              >
+                <RefreshCw className={`w-4 h-4 ${isSubmitting ? 'animate-spin' : ''}`} />
+                <span>{isSubmitting ? 'Retrying Save...' : 'Retry Saving to Google Sheets'}</span>
+              </button>
+            )}
+
+            <div
+              className={`grid grid-cols-1 ${hasEmail ? 'sm:grid-cols-3' : 'sm:grid-cols-2'} gap-2.5`}
+            >
               <a
-                href={buildWhatsAppLink(config.whatsappNumber, submissionState.message)}
+                href={submissionResult.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() =>
+                  trackGA4Event('click_whatsapp', {
+                    source_component: 'SmartEnquiryWizard_PostSubmit',
+                    vehicle_category: data.vehicleType,
+                    city_region: data.city,
+                  })
+                }
                 className="inline-flex items-center justify-center gap-2 py-3 px-4 text-xs font-heading font-bold text-[#072318] bg-[#C7F36B] hover:bg-[#b8e855] rounded-xl transition-colors whitespace-nowrap"
               >
                 <MessageSquare className="w-4 h-4" />
                 <span>Send on WhatsApp</span>
               </a>
 
-              <a
-                href={mailtoUrl}
-                className="inline-flex items-center justify-center gap-2 py-3 px-4 text-xs font-heading font-bold text-[#072318] bg-[#F4FBF6] hover:bg-[#E2EFE6] border border-[#CBE5D4] rounded-xl transition-colors whitespace-nowrap"
-              >
-                <Mail className="w-4 h-4 text-[#0D6838]" />
-                <span>Send via Email</span>
-              </a>
+              {hasEmail && (
+                <a
+                  href={mailtoUrl}
+                  className="inline-flex items-center justify-center gap-2 py-3 px-4 text-xs font-heading font-bold text-[#072318] bg-[#F4FBF6] hover:bg-[#E2EFE6] border border-[#CBE5D4] rounded-xl transition-colors whitespace-nowrap"
+                >
+                  <Mail className="w-4 h-4 text-[#0D6838]" />
+                  <span>Send via Email</span>
+                </a>
+              )}
 
               <a
                 href={buildTelLink(config.phoneDial)}
+                onClick={() =>
+                  trackGA4Event('click_phone', {
+                    source_component: 'SmartEnquiryWizard_PostSubmit',
+                    vehicle_category: data.vehicleType,
+                    city_region: data.city,
+                  })
+                }
                 className="inline-flex items-center justify-center gap-2 py-3 px-4 text-xs font-heading font-bold text-white bg-[#072318] hover:bg-[#0D6838] rounded-xl transition-colors whitespace-nowrap"
               >
                 <PhoneCall className="w-4 h-4 text-[#C7F36B]" />
@@ -456,7 +488,7 @@ export const SmartEnquiryWizard: React.FC<SmartEnquiryWizardProps> = ({
             <div className="pt-3 border-t border-[#E2EFE6] flex items-center justify-between">
               <button
                 type="button"
-                onClick={() => setSubmissionState(null)}
+                onClick={() => setSubmissionResult(null)}
                 className="text-xs font-semibold text-[#0D6838] hover:underline cursor-pointer"
               >
                 ← Edit Enquiry Details
@@ -750,6 +782,39 @@ export const SmartEnquiryWizard: React.FC<SmartEnquiryWizardProps> = ({
               </div>
             </div>
 
+            {/* Explicit Enquiry Consent */}
+            <label className="flex items-start gap-2.5 p-3 rounded-xl bg-[#F4FBF6] border border-[#CBE5D4] cursor-pointer select-none">
+              <input
+                id="wizard-contact-consent"
+                type="checkbox"
+                checked={contactConsent}
+                onChange={(e) => {
+                  setContactConsent(e.target.checked);
+                  setError('');
+                }}
+                className="mt-0.5 h-4 w-4 rounded border-[#0D6838] text-[#0D6838] focus:ring-[#0D6838] shrink-0 cursor-pointer"
+              />
+              <span className="text-xs text-[#2B4337] leading-relaxed">
+                I agree for SCRAP ROOT to store this enquiry in its enquiry sheet and contact me on
+                Phone or WhatsApp (+91 85069 25495) regarding valuation and doorstep pickup. Do not
+                upload Aadhaar or RC images here.
+              </span>
+            </label>
+
+            {/* Hidden Honeypot Anti-Spam Field */}
+            <div className="sr-only" aria-hidden="true">
+              <label htmlFor="wizard-hp-website">Company Website (Leave blank)</label>
+              <input
+                id="wizard-hp-website"
+                type="text"
+                name="wizard_company_website_hp"
+                tabIndex={-1}
+                autoComplete="off"
+                value={honeypotWebsite}
+                onChange={(e) => setHoneypotWebsite(e.target.value)}
+              />
+            </div>
+
             {error && (
               <div
                 role="alert"
@@ -762,10 +827,10 @@ export const SmartEnquiryWizard: React.FC<SmartEnquiryWizardProps> = ({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full py-3.5 px-5 text-sm font-heading font-extrabold text-[#072318] bg-[#C7F36B] hover:bg-[#b8e855] rounded-xl transition-colors flex items-center justify-center gap-2 shadow-xs cursor-pointer"
+              className="w-full py-3.5 px-5 text-sm font-heading font-extrabold text-[#072318] bg-[#C7F36B] hover:bg-[#b8e855] rounded-xl transition-colors flex items-center justify-center gap-2 shadow-xs cursor-pointer disabled:opacity-60"
             >
               <span>
-                {isSubmitting ? 'Preparing Estimate...' : 'Get Scrap Estimate & Book Free Pickup'}
+                {isSubmitting ? 'Saving Enquiry...' : 'Get Scrap Estimate & Open WhatsApp'}
               </span>
               <ArrowRight className="w-4 h-4" />
             </button>

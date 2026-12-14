@@ -53,12 +53,26 @@ export interface BusinessConfig {
   };
 }
 
+function readPublicViteEnv(key: string): string {
+  try {
+    const env =
+      typeof import.meta !== 'undefined' &&
+      (import.meta as unknown as { env?: Record<string, string> }).env
+        ? (import.meta as unknown as { env: Record<string, string> }).env
+        : {};
+    const val = env[key];
+    return typeof val === 'string' ? val.trim() : '';
+  } catch {
+    return '';
+  }
+}
+
 export const DEFAULT_BUSINESS_CONFIG: BusinessConfig = {
   businessName: 'SCRAP ROOT',
   tagline: 'The Best Way to Retire Your Vehicle.',
   primaryMarket: 'Delhi NCR, India',
   officeAddress: 'E-114, Mayapuri, New Delhi, India',
-  // Clearly marked placeholders for owner replacement, with dialable fallback for testing
+  // Verified SCRAP ROOT business contact numbers
   phoneDisplay: '+91 85069 25495',
   phoneDial: '+918506925495',
   whatsappDisplay: '+91 85069 25495',
@@ -70,9 +84,13 @@ export const DEFAULT_BUSINESS_CONFIG: BusinessConfig = {
     'https://www.google.com/maps/search/?api=1&query=E-114,+Mayapuri,+New+Delhi,+Delhi,+India',
   googleMapsEmbedUrl:
     'https://www.google.com/maps?q=E-114,+Mayapuri,+New+Delhi,+Delhi,+India&output=embed',
-  googleReviewsUrl: '', // Only displayed once owner provides verified Google Business Profile URL
+  googleReviewsUrl:
+    readPublicViteEnv('VITE_GOOGLE_REVIEWS_URL') || readPublicViteEnv('VITE_GBP_URL') || '',
   rvsfPartnerName: '', // Optional authorised RVSF partner name once confirmed
-  leadEndpointUrl: '',
+  leadEndpointUrl:
+    readPublicViteEnv('VITE_GOOGLE_SHEETS_WEBHOOK_URL') ||
+    readPublicViteEnv('VITE_LEAD_ENDPOINT_URL') ||
+    '',
   socialLinks: {
     instagram: 'https://instagram.com/',
     facebook: 'https://facebook.com/',

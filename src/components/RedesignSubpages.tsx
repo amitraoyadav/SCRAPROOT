@@ -16,6 +16,8 @@ import {
   BookOpen,
   ExternalLink,
   Recycle,
+  AlertTriangle,
+  SlidersHorizontal,
 } from 'lucide-react';
 import {
   PageId,
@@ -35,10 +37,15 @@ import {
 } from '../config/finalSeoEngineData';
 import {
   BusinessConfig,
+  VerifiedCustomerReview,
   SERVICE_AREA_CARDS,
   buildWhatsAppLink,
   buildTelLink,
 } from '../config/businessConfig';
+import {
+  CustomerReviewSubmissionResult,
+  submitCustomerReviewToGoogleSheets,
+} from '../config/googleSheetsEnquiryService';
 import { NCR_282_LOCATION_DATABASE } from '../config/masterNcr240LocationStrategy';
 import { PRIORITY_MODEL_DETAIL_PAGES } from '../config/indiaVehicleCatalogueData';
 import {
@@ -66,6 +73,8 @@ interface RedesignSubpagesProps {
   bookingPresetCity?: string;
   activeModelSlug?: string | null;
   onOpenModel?: (slug: string | null) => void;
+  reviews?: VerifiedCustomerReview[];
+  onOpenConsentPreferences?: () => void;
 }
 
 export const RedesignSubpages: React.FC<RedesignSubpagesProps> = ({
@@ -80,15 +89,22 @@ export const RedesignSubpages: React.FC<RedesignSubpagesProps> = ({
   bookingPresetCity,
   activeModelSlug,
   onOpenModel,
+  reviews = [],
+  onOpenConsentPreferences,
 }) => {
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const [contactFormMode, setContactFormMode] = useState<'compact' | 'wizard' | 'direct'>('compact');
   const [selectedBrandFilter, setSelectedBrandFilter] = useState<string>('All');
   const [selectedModelSlug, setSelectedModelSlug] = useState<string | null>(null);
-  const [reviewCustomerName, setReviewCustomerName] = useState('');
-  const [reviewCustomerPhone, setReviewCustomerPhone] = useState('');
-  const [reviewVehicleModel, setReviewVehicleModel] = useState('');
-  const [reviewGoogleLink, setReviewGoogleLink] = useState('https://g.page/r/scrap-root-mayapuri/review');
+  const [fbName, setFbName] = useState('');
+  const [fbVehicle, setFbVehicle] = useState('');
+  const [fbLocality, setFbLocality] = useState('');
+  const [fbMessage, setFbMessage] = useState('');
+  const [fbPermission, setFbPermission] = useState(false);
+  const [fbHoneypot, setFbHoneypot] = useState('');
+  const [fbSubmitting, setFbSubmitting] = useState(false);
+  const [fbError, setFbError] = useState('');
+  const [fbResult, setFbResult] = useState<CustomerReviewSubmissionResult | null>(null);
   const [ncrRegionFilter, setNcrRegionFilter] = useState<string>('All');
   const [ncrStatusFilter, setNcrStatusFilter] = useState<string>('All');
   const [ncrSearchQuery, setNcrSearchQuery] = useState<string>('');
@@ -2187,19 +2203,61 @@ export const RedesignSubpages: React.FC<RedesignSubpagesProps> = ({
     );
   }
 
-  // PAGE 14: CUSTOMER REVIEWS & POST-PICKUP REVIEW REQUEST WORKFLOW (/customer-reviews)
+  // PAGE 14: VERIFIED CUSTOMER REVIEWS & FEEDBACK (/customer-reviews)
   if (pageId === 'customer-reviews') {
-    const postPickupWhatsAppText = `Namaste ${
-      reviewCustomerName.trim() || 'Sir/Madam'
-    }, thank you for choosing SCRAP ROOT (E-114, Mayapuri, New Delhi) for retiring your old ${
-      reviewVehicleModel.trim() || 'two-wheeler'
-    } under our 100% No-Misuse Commitment. Your handover and doorstep pickup are complete. We would be grateful if you could share your genuine feedback on our official Google profile: ${reviewGoogleLink}`;
+    const verifiedGoogleReviewsUrl =
+      config.googleReviewsUrl && config.googleReviewsUrl.trim().startsWith('https://')
+        ? config.googleReviewsUrl.trim()
+        : '';
 
-    const customerPhoneDigits = reviewCustomerPhone.replace(/\D/g, '').slice(-10);
-    const postPickupReviewHref =
-      customerPhoneDigits.length === 10
-        ? `https://wa.me/91${customerPhoneDigits}?text=${encodeURIComponent(postPickupWhatsAppText)}`
-        : buildWhatsAppLink(config.whatsappNumber, postPickupWhatsAppText);
+    const whatsappFeedbackText = [
+      'Hello SCRAP ROOT,',
+      '',
+      'I would like to share genuine feedback about my two-wheeler scrapping pickup:',
+      fbName.trim() ? `• Name: ${fbName.trim()}` : '• Name: ',
+      fbVehicle.trim() ? `• Bike / Scooty: ${fbVehicle.trim()}` : '• Bike / Scooty: ',
+      fbLocality.trim() ? `• Locality: ${fbLocality.trim()}` : '• Locality: ',
+      fbMessage.trim() ? `• Feedback: ${fbMessage.trim()}` : '• Feedback: ',
+    ].join('\n');
+
+    const whatsappFeedbackHref = buildWhatsAppLink(config.whatsappNumber, whatsappFeedbackText);
+
+    const handleCustomerFeedbackSubmit = async (e: React.FormEvent) => {
+      e.preventDefault();
+      setFbError('');
+      setFbSubmitting(true);
+
+      const res = await submitCustomerReviewToGoogleSheets(
+        {
+          customerName: fbName,
+          vehicleModel: fbVehicle,
+          locality: fbLocality,
+          feedback: fbMessage,
+          publishPermission: fbPermission,
+          honeypotValue: fbHoneypot,
+        },
+        config
+      );
+
+      setFbSubmitting(false);
+
+      if (res.status === 'saved') {
+        setFbResult(res);
+        setFbName('');
+        setFbVehicle('');
+        setFbLocality('');
+        setFbMessage('');
+        setFbPermission(false);
+        return;
+      }
+
+      if (res.status === 'not_configured') {
+        setFbResult(res);
+        return;
+      }
+
+      setFbError(res.errorMessage || 'Please check your feedback details and try again.');
+    };
 
     return (
       <div className="bg-[#F5F2E9] min-h-screen pb-20">
@@ -2210,149 +2268,440 @@ export const RedesignSubpages: React.FC<RedesignSubpagesProps> = ({
         {renderBreadcrumbBar()}
 
         <section className="bg-[#102A24] text-white py-10 sm:py-12 border-b border-[#176B52]/40">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-3">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
             <span className="font-mono-num text-[10px] font-bold tracking-widest uppercase text-[#C7F36B]">
-              SECTION 9 · VERIFIED CUSTOMER REVIEWS &amp; ETHICAL FEEDBACK POLICY
+              GENUINE CUSTOMER FEEDBACK · ZERO FABRICATION POLICY
             </span>
             <h1 className="font-heading text-2xl sm:text-4xl font-bold text-white tracking-tight">
-              VERIFIED CUSTOMER REVIEWS &amp; POST-PICKUP FEEDBACK.
+              Verified Customer Reviews — SCRAP ROOT Delhi NCR
             </h1>
             <p className="text-xs sm:text-sm text-white/85 max-w-3xl leading-relaxed">
-              SCRAP ROOT follows a strict zero-fabrication policy: we never publish fake star
-              ratings, invented testimonials, or self-serving aggregate rating schema. Every review
-              on our platform is submitted by a genuine two-wheeler owner after a completed pickup
-              across Delhi NCR.
+              SCRAP ROOT publishes genuine customer experiences only. We never fabricate star
+              ratings, invent customer identities, or display unverified review counts. If you have
+              retired your bike or scooty with our team, you can leave a public Google review or
+              share feedback directly below.
             </p>
+
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              {verifiedGoogleReviewsUrl ? (
+                <a
+                  href={verifiedGoogleReviewsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#C7F36B] hover:bg-[#b8e855] text-[#072318] font-heading text-xs sm:text-sm font-extrabold transition-colors"
+                >
+                  <span>Write a Google Review</span>
+                  <ExternalLink className="w-4 h-4" />
+                </a>
+              ) : (
+                <a
+                  href={whatsappFeedbackHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#C7F36B] hover:bg-[#b8e855] text-[#072318] font-heading text-xs sm:text-sm font-extrabold transition-colors"
+                >
+                  <MessageSquare className="w-4 h-4" />
+                  <span>Share Pickup Feedback on WhatsApp</span>
+                </a>
+              )}
+
+              <a
+                href={buildTelLink(config.phoneDial)}
+                className="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white font-heading text-xs sm:text-sm font-bold transition-colors"
+              >
+                <PhoneCall className="w-4 h-4 text-[#C7F36B]" />
+                <span>Call {config.phoneDisplay}</span>
+              </a>
+            </div>
+
+            {!verifiedGoogleReviewsUrl && (
+              <p className="text-[11px] text-[#C7F36B]/90 max-w-2xl">
+                Note: Our direct Google Business Profile review link will be activated here once
+                connected by SCRAP ROOT. In the meantime, you can submit verified pickup feedback
+                below or via WhatsApp ({config.whatsappDisplay}).
+              </p>
+            )}
           </div>
         </section>
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            {/* Post-Pickup Review Request Generator (WhatsApp Workflow) */}
+          {/* Genuine Verified Testimonials Display */}
+          <section className="space-y-4" aria-labelledby="genuine-testimonials-heading">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+              <div>
+                <span className="font-mono-num text-[10px] font-bold uppercase tracking-widest text-[#0D6838]">
+                  PUBLISHED TESTIMONIALS
+                </span>
+                <h2
+                  id="genuine-testimonials-heading"
+                  className="font-heading text-xl sm:text-2xl font-bold text-[#102A24] mt-0.5"
+                >
+                  Genuine Delhi NCR Two-Wheeler Owner Experiences
+                </h2>
+              </div>
+              {verifiedGoogleReviewsUrl && (
+                <a
+                  href={verifiedGoogleReviewsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-heading font-bold text-[#0D6838] hover:underline"
+                >
+                  <span>Read &amp; Write Reviews on Google</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              )}
+            </div>
+
+            {reviews.length === 0 ? (
+              <div className="bg-white border border-[#D9E2D9] rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5">
+                <div className="space-y-2 max-w-2xl">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-mono-num font-bold uppercase text-[#0D6838]">
+                    <ShieldCheck className="w-4 h-4" />
+                    <span>Zero Fabricated Reviews Published</span>
+                  </span>
+                  <h3 className="font-heading text-base sm:text-lg font-bold text-[#102A24]">
+                    Only Verified Post-Pickup Testimonials Appear Here
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#526058] leading-relaxed">
+                    Rather than displaying placeholder quotes or invented 5-star badges, SCRAP ROOT
+                    publishes customer feedback only after verifying a genuine bike or scooty
+                    handover in Delhi NCR. Scrapped a vehicle with us recently? Share your honest
+                    experience below or on Google.
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2.5 shrink-0">
+                  {verifiedGoogleReviewsUrl && (
+                    <a
+                      href={verifiedGoogleReviewsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0D6838] hover:bg-[#094D29] text-white font-heading text-xs font-bold transition-colors"
+                    >
+                      <span>Write a Google Review</span>
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                  )}
+                  <a
+                    href="#submit-customer-feedback"
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#F4FAF6] hover:bg-[#E6F7EB] text-[#072318] border border-[#CBE5D4] font-heading text-xs font-bold transition-colors"
+                  >
+                    <span>Share Feedback Below ↓</span>
+                  </a>
+                </div>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {reviews.map((item) => (
+                  <article
+                    key={item.id}
+                    className="bg-white border border-[#D9E2D9] rounded-2xl p-5 flex flex-col justify-between shadow-2xs"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between text-[11px] text-[#526058] mb-2">
+                        <span className="font-mono-num font-bold text-[#0D6838]">
+                          VERIFIED PICKUP
+                        </span>
+                        <span>{item.verifiedDate}</span>
+                      </div>
+                      <p className="text-sm text-[#18211D] leading-relaxed mb-4">
+                        &ldquo;{item.feedback}&rdquo;
+                      </p>
+                    </div>
+                    <div className="pt-3 border-t border-[#E2EFE6]">
+                      <p className="font-heading font-bold text-sm text-[#102A24]">
+                        {item.customerName}
+                      </p>
+                      <p className="text-xs text-[#526058]">
+                        {item.vehicleType} · {item.locality}
+                      </p>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+
+          <div
+            id="submit-customer-feedback"
+            className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
+          >
+            {/* Customer Feedback Submission Form */}
             <div className="lg:col-span-7 bg-white border border-[#D9E2D9] rounded-2xl p-5 sm:p-6 space-y-4">
               <div>
                 <span className="font-mono-num text-[10px] font-bold uppercase text-[#0D6838]">
-                  POST-PICKUP REVIEW COLLECTION WORKFLOW
+                  CUSTOMER FEEDBACK FORM
                 </span>
-                <h2 className="font-heading text-lg font-bold text-[#102A24] mt-0.5">
-                  Send Post-Pickup Google Review Request via WhatsApp
+                <h2 className="font-heading text-lg sm:text-xl font-bold text-[#102A24] mt-0.5">
+                  Share Your Scrapping Experience with SCRAP ROOT
                 </h2>
-                <p className="text-xs text-[#526058] mt-1">
-                  For SCRAP ROOT pickup executives: generate a personalised WhatsApp review invite
-                  immediately after completing doorstep two-wheeler handover and payment.
+                <p className="text-xs text-[#526058] mt-1 leading-relaxed">
+                  Completed a bike or scooty pickup with us? Submit your honest feedback below. All
+                  submissions are reviewed against completed handover records before appearing on
+                  the website.
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-heading text-[11px] font-bold text-[#18211D] mb-1">
-                    Customer Name
-                  </label>
-                  <input
-                    type="text"
-                    value={reviewCustomerName}
-                    onChange={(e) => setReviewCustomerName(e.target.value)}
-                    placeholder="e.g. Rajesh Sharma"
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-[#D9E2D9] bg-[#F5F2E9]/50"
-                  />
-                </div>
-                <div>
-                  <label className="block font-heading text-[11px] font-bold text-[#18211D] mb-1">
-                    Customer 10-Digit Mobile (Optional)
-                  </label>
-                  <input
-                    type="tel"
-                    maxLength={10}
-                    value={reviewCustomerPhone}
-                    onChange={(e) =>
-                      setReviewCustomerPhone(e.target.value.replace(/\D/g, '').slice(0, 10))
-                    }
-                    placeholder="98XXXXXXXX"
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-[#D9E2D9] bg-[#F5F2E9]/50"
-                  />
-                </div>
-                <div>
-                  <label className="block font-heading text-[11px] font-bold text-[#18211D] mb-1">
-                    Scrapped Two-Wheeler Model
-                  </label>
-                  <input
-                    type="text"
-                    value={reviewVehicleModel}
-                    onChange={(e) => setReviewVehicleModel(e.target.value)}
-                    placeholder="e.g. Honda Activa / Hero Splendor"
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-[#D9E2D9] bg-[#F5F2E9]/50"
-                  />
-                </div>
-                <div>
-                  <label className="block font-heading text-[11px] font-bold text-[#18211D] mb-1">
-                    Official Google Review Shortlink
-                  </label>
-                  <input
-                    type="url"
-                    value={reviewGoogleLink}
-                    onChange={(e) => setReviewGoogleLink(e.target.value)}
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-[#D9E2D9] bg-[#F5F2E9]/50"
-                  />
-                </div>
-              </div>
+              {fbResult ? (
+                <div className="space-y-3">
+                  {fbResult.status === 'saved' ? (
+                    <div className="p-4 rounded-xl bg-[#EAF7EE] border border-[#36A66A]/40 flex items-start gap-3">
+                      <CheckCircle2 className="w-5 h-5 text-[#0D6838] shrink-0 mt-0.5" />
+                      <div>
+                        <h3 className="font-heading text-sm font-bold text-[#072318]">
+                          Thank You — Feedback Received ({fbResult.reviewId})
+                        </h3>
+                        <p className="text-xs text-[#18211D]/85 mt-1 leading-relaxed">
+                          Your genuine feedback has been recorded for owner verification before
+                          publication. You are also welcome to post your experience directly on
+                          Google.
+                        </p>
+                      </div>
+                    </div>
+                  ) : (
+                    <div
+                      role="alert"
+                      className="p-4 rounded-xl bg-amber-50 border border-amber-300 flex items-start gap-3"
+                    >
+                      <AlertTriangle className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
+                      <div>
+                        <h3 className="font-heading text-sm font-bold text-amber-950">
+                          Online Feedback Sheet Pending Setup
+                        </h3>
+                        <p className="text-xs text-amber-900 mt-1 leading-relaxed">
+                          {fbResult.errorMessage}
+                        </p>
+                      </div>
+                    </div>
+                  )}
 
-              <div className="p-3 rounded-xl bg-[#EFF9F2] border border-[#CBE5D4] text-xs text-[#072318] space-y-1">
-                <p className="font-mono-num text-[10px] font-bold text-[#0D6838]">
-                  MESSAGE PREVIEW:
-                </p>
-                <p className="leading-relaxed">{postPickupWhatsAppText}</p>
-              </div>
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    {verifiedGoogleReviewsUrl && (
+                      <a
+                        href={verifiedGoogleReviewsUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0D6838] hover:bg-[#094D29] text-white font-heading text-xs font-bold transition-colors"
+                      >
+                        <span>Write a Google Review</span>
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    )}
+                    <a
+                      href={whatsappFeedbackHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#C7F36B] hover:bg-[#b8e855] text-[#072318] font-heading text-xs font-bold transition-colors"
+                    >
+                      <MessageSquare className="w-3.5 h-3.5" />
+                      <span>Send Feedback via WhatsApp</span>
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => setFbResult(null)}
+                      className="px-3.5 py-2.5 rounded-xl bg-[#F5F2E9] hover:bg-[#D9E2D9] text-[#102A24] font-heading text-xs font-bold cursor-pointer"
+                    >
+                      Submit Another Note
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <form onSubmit={handleCustomerFeedbackSubmit} noValidate className="space-y-3.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                      <label
+                        htmlFor="review-fb-name"
+                        className="block font-heading text-xs font-bold text-[#18211D] mb-1"
+                      >
+                        Your Name / Initials *
+                      </label>
+                      <input
+                        id="review-fb-name"
+                        type="text"
+                        value={fbName}
+                        onChange={(e) => {
+                          setFbName(e.target.value);
+                          setFbError('');
+                        }}
+                        placeholder="e.g. Amit K."
+                        className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-[#D9E2D9] bg-[#F5F2E9]/50 focus:outline-none focus:ring-2 focus:ring-[#0D6838]"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="review-fb-vehicle"
+                        className="block font-heading text-xs font-bold text-[#18211D] mb-1"
+                      >
+                        Scrapped Bike / Scooty *
+                      </label>
+                      <input
+                        id="review-fb-vehicle"
+                        type="text"
+                        value={fbVehicle}
+                        onChange={(e) => {
+                          setFbVehicle(e.target.value);
+                          setFbError('');
+                        }}
+                        placeholder="e.g. Honda Activa 2011"
+                        className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-[#D9E2D9] bg-[#F5F2E9]/50 focus:outline-none focus:ring-2 focus:ring-[#0D6838]"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="review-fb-locality"
+                        className="block font-heading text-xs font-bold text-[#18211D] mb-1"
+                      >
+                        Delhi NCR Locality *
+                      </label>
+                      <input
+                        id="review-fb-locality"
+                        type="text"
+                        value={fbLocality}
+                        onChange={(e) => {
+                          setFbLocality(e.target.value);
+                          setFbError('');
+                        }}
+                        placeholder="e.g. Dwarka, Noida"
+                        className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-[#D9E2D9] bg-[#F5F2E9]/50 focus:outline-none focus:ring-2 focus:ring-[#0D6838]"
+                      />
+                    </div>
+                  </div>
 
-              <div className="flex flex-wrap items-center gap-3">
-                <a
-                  href={postPickupReviewHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0D6838] hover:bg-[#094D29] text-white font-heading text-xs font-bold transition-colors"
-                >
-                  <MessageSquare className="w-3.5 h-3.5" />
-                  <span>Send WhatsApp Review Invite</span>
-                </a>
-                <button
-                  type="button"
-                  onClick={() => onNavigatePage('home')}
-                  className="px-4 py-2.5 rounded-xl bg-[#F5F2E9] hover:bg-[#D9E2D9] text-[#102A24] font-heading text-xs font-bold transition-colors cursor-pointer"
-                >
-                  Submit Feedback on Homepage Review Wall →
-                </button>
-              </div>
+                  <div>
+                    <label
+                      htmlFor="review-fb-message"
+                      className="block font-heading text-xs font-bold text-[#18211D] mb-1"
+                    >
+                      Your Honest Experience (Pickup, Payment &amp; Documentation) *
+                    </label>
+                    <textarea
+                      id="review-fb-message"
+                      rows={3}
+                      value={fbMessage}
+                      onChange={(e) => {
+                        setFbMessage(e.target.value);
+                        setFbError('');
+                      }}
+                      placeholder="Share how the valuation, doorstep pickup, payment at handover, and documentation went..."
+                      className="w-full px-3 py-2.5 text-xs sm:text-sm rounded-xl border border-[#D9E2D9] bg-[#F5F2E9]/50 focus:outline-none focus:ring-2 focus:ring-[#0D6838]"
+                    />
+                  </div>
+
+                  <label className="flex items-start gap-2.5 cursor-pointer select-none">
+                    <input
+                      id="review-fb-permission"
+                      type="checkbox"
+                      checked={fbPermission}
+                      onChange={(e) => {
+                        setFbPermission(e.target.checked);
+                        setFbError('');
+                      }}
+                      className="mt-0.5 h-4 w-4 rounded border-[#0D6838] text-[#0D6838] focus:ring-[#0D6838] shrink-0 cursor-pointer"
+                    />
+                    <span className="text-xs text-[#37483F] leading-snug">
+                      I confirm this feedback is based on my genuine experience with SCRAP ROOT and
+                      grant permission to display it after verification.
+                    </span>
+                  </label>
+
+                  {/* Hidden Honeypot Anti-Spam Field */}
+                  <div className="sr-only" aria-hidden="true">
+                    <label htmlFor="review-hp-website">Website (Leave blank)</label>
+                    <input
+                      id="review-hp-website"
+                      type="text"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      value={fbHoneypot}
+                      onChange={(e) => setFbHoneypot(e.target.value)}
+                    />
+                  </div>
+
+                  {fbError && (
+                    <div
+                      role="alert"
+                      className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-medium text-red-700"
+                    >
+                      {fbError}
+                    </div>
+                  )}
+
+                  <div className="flex flex-wrap items-center gap-3 pt-1">
+                    <button
+                      type="submit"
+                      disabled={fbSubmitting}
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0D6838] hover:bg-[#094D29] text-white font-heading text-xs font-bold transition-colors cursor-pointer disabled:opacity-60"
+                    >
+                      <span>{fbSubmitting ? 'Submitting Feedback...' : 'Submit Genuine Feedback'}</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+
+                    <a
+                      href={whatsappFeedbackHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#F5F2E9] hover:bg-[#D9E2D9] text-[#102A24] border border-[#D9E2D9] font-heading text-xs font-bold transition-colors"
+                    >
+                      <MessageSquare className="w-3.5 h-3.5 text-[#0D6838]" />
+                      <span>Or Share on WhatsApp</span>
+                    </a>
+                  </div>
+                </form>
+              )}
             </div>
 
             {/* Moderation & Schema Policy Card */}
             <div className="lg:col-span-5 bg-white border border-[#D9E2D9] rounded-2xl p-5 sm:p-6 space-y-4">
               <h2 className="font-heading text-lg font-bold text-[#102A24]">
-                Review Moderation &amp; Google Schema Compliance
+                Ethical Review Policy &amp; Google Schema Standards
               </h2>
-              <ul className="space-y-2.5 text-xs text-[#526058]">
+              <ul className="space-y-3 text-xs text-[#526058]">
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-[#0D6838] shrink-0 mt-0.5" />
                   <span>
                     <strong className="text-[#18211D]">Zero Fabricated Testimonials:</strong> We
-                    never invent customer names, star ratings, or review counts.
+                    never invent customer names, fake star ratings, or inflated pickup/review
+                    counts.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-[#0D6838] shrink-0 mt-0.5" />
+                  <span>
+                    <strong className="text-[#18211D]">No Review Gating or Incentives:</strong>{' '}
+                    Customers are invited to leave honest feedback regardless of whether it is
+                    praise or constructive criticism.
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-[#0D6838] shrink-0 mt-0.5" />
                   <span>
                     <strong className="text-[#18211D]">No Self-Serving AggregateRating Spam:</strong>{' '}
-                    In accordance with Google Search Central structured data rules, we do not inject
-                    unverified AggregateRating JSON-LD on LocalBusiness pages.
+                    In line with Google Search Central guidelines, SCRAP ROOT does not inject
+                    unverified AggregateRating structured data into LocalBusiness pages.
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-[#0D6838] shrink-0 mt-0.5" />
                   <span>
-                    <strong className="text-[#18211D]">Handover Receipt Verification:</strong>{' '}
-                    Reviews submitted on our website record the customer’s name, two-wheeler model,
-                    and Delhi NCR pickup locality.
+                    <strong className="text-[#18211D]">Handover Verification:</strong> Website
+                    feedback submissions are reviewed against completed handover records before
+                    publication.
                   </span>
                 </li>
               </ul>
+
+              {verifiedGoogleReviewsUrl && (
+                <div className="pt-2 border-t border-[#E2EFE6]">
+                  <a
+                    href={verifiedGoogleReviewsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#102A24] hover:bg-[#0D6838] text-[#C7F36B] font-heading text-xs font-bold transition-colors"
+                  >
+                    <span>Leave a Verified Google Review</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+              )}
             </div>
           </div>
 
@@ -2375,29 +2724,110 @@ export const RedesignSubpages: React.FC<RedesignSubpagesProps> = ({
       {renderBreadcrumbBar()}
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-14">
         <div className="bg-white border border-[#D9E2D9] rounded-2xl p-6 sm:p-10 space-y-6">
-          <h1 className="font-heading text-3xl font-bold text-[#18211D]">{meta.label}</h1>
+          <div>
+            <span className="font-mono-num text-[11px] font-bold uppercase tracking-widest text-[#0D6838]">
+              SCRAP ROOT · DELHI NCR
+            </span>
+            <h1 className="font-heading text-3xl font-bold text-[#18211D] mt-1">{meta.label}</h1>
+          </div>
           {pageId === 'privacy-policy' ? (
-            <div className="space-y-4 text-sm sm:text-base text-[#77827A] leading-relaxed">
+            <div className="space-y-5 text-sm sm:text-base text-[#4A5A52] leading-relaxed">
               <p>
-                <strong className="text-[#18211D]">1. Information Collected:</strong> SCRAP ROOT
-                collects only the contact and vehicle details you voluntarily submit when requesting
-                a vehicle estimate or scheduling doorstep pickup across Delhi NCR. We do not demand
-                Aadhaar or sensitive identity document uploads at the initial estimate stage.
+                <strong className="text-[#18211D]">
+                  1. Information Collected &amp; Data Minimisation:
+                </strong>{' '}
+                SCRAP ROOT collects only the details you voluntarily enter when requesting a
+                two-wheeler scrap valuation, booking doorstep pickup, or submitting optional
+                post-pickup feedback: your name, 10-digit mobile number, bike/scooty model and year
+                (plus optional condition/RC status), pickup area in Delhi NCR, and your consent
+                confirmation. You do <strong>not</strong> need to upload Aadhaar, PAN, or RC images
+                on this website.
               </p>
               <p>
-                <strong className="text-[#18211D]">2. Purpose of Collection:</strong> Your name,
-                10-digit mobile number, vehicle particulars, and pickup locality are used strictly
-                to communicate your valuation offer, verify ownership eligibility at pickup,
-                schedule collection, and issue handover documentation.
+                <strong className="text-[#18211D]">
+                  2. Enquiry Processing via Google Sheets &amp; WhatsApp:
+                </strong>{' '}
+                When you submit an enquiry form with your consent, your enquiry details (along with
+                the enquiry reference ID, source page, and consent timestamp) are transmitted over
+                HTTPS to SCRAP ROOT&apos;s Google Sheets enquiry log via Google Apps Script so our
+                pickup desk can follow up reliably. After saving, the form opens WhatsApp to our
+                verified business desk (<strong>+91 85069 25495</strong>) with your enquiry summary
+                pre-filled so you can chat directly with us.
               </p>
               <p>
-                <strong className="text-[#18211D]">3. Zero Third-Party Sale of Data:</strong> We
-                never sell or rent customer contact numbers to third-party telemarketers.
+                <strong className="text-[#18211D]">
+                  3. Purpose Limitation &amp; Zero Sale of Contact Data:
+                </strong>{' '}
+                Your details are used exclusively to calculate a transparent scrap valuation,
+                confirm pickup slot availability, verify ownership documentation at handover, and
+                coordinate applicable scrapping paperwork. We never sell, rent, or trade customer
+                phone numbers to third-party telemarketers or data brokers.
               </p>
               <p>
-                <strong className="text-[#18211D]">4. Office Contact:</strong> SCRAP ROOT, E-114,
-                Mayapuri, New Delhi, India.
+                <strong className="text-[#18211D]">
+                  4. Optional Analytics &amp; Cookie Consent (Strict Opt-In):
+                </strong>{' '}
+                Submitting a pickup enquiry is completely separate from optional analytics or
+                advertising cookies. Google Analytics 4 and Meta Pixel scripts remain disabled by
+                default and load only if you explicitly grant opt-in consent. Even when analytics
+                consent is granted, personal identifiers (such as your name, mobile number, and
+                message text) are stripped and never transmitted to analytics or advertising
+                platforms.
               </p>
+              <p>
+                <strong className="text-[#18211D]">
+                  5. Spam &amp; Duplicate Submission Protection:
+                </strong>{' '}
+                To prevent automated spam and accidental double submissions, our forms use a hidden
+                honeypot field and store a short-lived cooldown timestamp and hashed submission key
+                in your browser&apos;s local session storage.
+              </p>
+              <p>
+                <strong className="text-[#18211D]">
+                  6. Data Retention, Correction &amp; Deletion Requests:
+                </strong>{' '}
+                Enquiry records are retained only as long as required to complete your valuation,
+                pickup coordination, and statutory handover record-keeping. You may request access,
+                correction, or deletion of your enquiry record at any time by calling or messaging
+                our desk on WhatsApp at <strong>+91 85069 25495</strong> or emailing{' '}
+                <strong>{config.emailAddress || 'contact@scraproot.com'}</strong>.
+              </p>
+              <p>
+                <strong className="text-[#18211D]">7. Business Contact:</strong> SCRAP ROOT, E-114,
+                Mayapuri, New Delhi, India · Phone / WhatsApp:{' '}
+                <a
+                  href={buildTelLink(config.phoneDial)}
+                  className="text-[#0D6838] font-semibold hover:underline"
+                >
+                  {config.phoneDisplay}
+                </a>
+                .
+              </p>
+
+              {onOpenConsentPreferences && (
+                <div className="pt-3 border-t border-[#E2EFE6] flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={onOpenConsentPreferences}
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#072318] hover:bg-[#0D6838] text-[#C7F36B] font-heading text-xs font-bold transition-colors cursor-pointer"
+                  >
+                    <SlidersHorizontal className="w-3.5 h-3.5" />
+                    <span>Manage Cookie &amp; Analytics Preferences</span>
+                  </button>
+                  <a
+                    href={buildWhatsAppLink(
+                      config.whatsappNumber,
+                      'Hello SCRAP ROOT, I have a privacy or data deletion question regarding my enquiry.'
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#F4FAF6] hover:bg-[#E6F7EB] text-[#072318] border border-[#CBE5D4] font-heading text-xs font-bold transition-colors"
+                  >
+                    <MessageSquare className="w-3.5 h-3.5 text-[#0D6838]" />
+                    <span>Contact Privacy Desk on WhatsApp</span>
+                  </a>
+                </div>
+              )}
             </div>
           ) : (
             <div className="space-y-4 text-sm sm:text-base text-[#77827A] leading-relaxed">

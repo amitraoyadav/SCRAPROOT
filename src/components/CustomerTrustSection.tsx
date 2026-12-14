@@ -172,7 +172,7 @@ export const CustomerTrustSection: React.FC<CustomerTrustSectionProps> = ({
             >
               BUILT ON TRUST, TRANSPARENCY &amp; TRACEABILITY.
             </h2>
-            <p className="mt-4 text-base sm:text-lg text-[#77827A] leading-relaxed">
+            <p className="mt-4 text-base sm:text-lg text-[#4B5D53] leading-relaxed">
               Retiring your old bike, scooty, or motorcycle should feel as reliable as booking a
               modern automotive service. Select each pillar below to see how we protect your
               interests.
@@ -256,7 +256,7 @@ export const CustomerTrustSection: React.FC<CustomerTrustSectionProps> = ({
               <h3 className="font-heading text-2xl sm:text-3xl font-bold text-[#18211D] tracking-tight">
                 {current.headline}
               </h3>
-              <p className="mt-3 text-sm sm:text-base text-[#77827A] leading-relaxed">
+              <p className="mt-3 text-sm sm:text-base text-[#4B5D53] leading-relaxed">
                 {current.summary}
               </p>
             </div>
@@ -271,7 +271,7 @@ export const CustomerTrustSection: React.FC<CustomerTrustSectionProps> = ({
                     <CheckCircle2 className="w-4 h-4 text-[#36A66A] shrink-0 mt-0.5" />
                     <span>{pt.title}</span>
                   </p>
-                  <p className="text-xs text-[#77827A] leading-relaxed pl-6">{pt.detail}</p>
+                  <p className="text-xs text-[#4B5D53] leading-relaxed pl-6">{pt.detail}</p>
                 </div>
               ))}
             </div>
